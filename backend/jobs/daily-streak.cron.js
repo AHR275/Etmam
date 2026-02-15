@@ -188,6 +188,28 @@ async function isAllTasksCompletedWithDue(user, prevDate) {
   return { totalDue, totalMissed, ok: totalDue > 0 && totalMissed === 0 };
 }
 
+async function DailyEvaluation(user, totalDue, totalMissed,prevDate) {
+  if (totalDue === 0) return; // ✅ safety guard
+  const totalDone= totalDue- totalMissed;
+  let status; 
+  if(totalDone===0){ status = 'missing';}
+  else{
+    if(totalDone===totalDue){ status='all_done'}
+    else{ status='partial_done'}
+  } 
+
+  await pool.query(`
+      INSERT INTO tasks_daily_evaluation
+      (user_id, day, total_due_tasks, total_done_tasks, status)
+      VALUES ($1, $2, $3, $4, $5)
+    
+    
+    `,[user.id, prevDate, totalDue,totalDue-totalMissed,status])
+
+  
+  
+}
+
 async function handleNewDayForUser(user, prevDate, todayLocal) {
   const { totalDue, totalMissed, ok } = await isAllTasksCompletedWithDue(
     user,
@@ -208,6 +230,8 @@ async function handleNewDayForUser(user, prevDate, todayLocal) {
     console.log("NO DUE TASKS", user.username, { todayLocal, prevDate });
     return;
   }
+
+  await DailyEvaluation(user,totalDue,totalMissed,prevDate)
 
   if (!ok) {
     await pool.query(

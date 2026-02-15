@@ -39,9 +39,9 @@ const getDateOffset = (baseDate, offset) => {
 function computeCount() {
   let copyW = window.innerWidth;
   let count = 0;
-  while (copyW > 70 && count < 10) {
+  while (copyW > 120 && count < 10) {
     count++;
-    copyW -= 95;
+    copyW -= 100;
   }
   return Math.max(1, count);
 }
@@ -124,7 +124,7 @@ export function DateNavigation({ selectedDate, onSelectDate }) {
         <ChevronLeft className="w-5 h-5" />
       </button>
 
-      <div className="flex gap-2 flex-1">
+      <div className="flex gap-2 flex-1 items-center justify-center">
         {DatesState.map((date, index) => {
           if (!date) return null;
 

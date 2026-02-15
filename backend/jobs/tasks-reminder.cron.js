@@ -20,7 +20,7 @@ import pool from "../shared/databases/db.js";
  *   If time_of_day is only TIME, tell me and I’ll rewrite the SQL to build a timestamp for today.
  */
 
-const WINDOW_MINUTES = 30;
+const WINDOW_MINUTES = 10;
 
 // ---------- Date helpers ----------
 
