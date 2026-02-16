@@ -10,7 +10,7 @@ import VerificationEmailDialog from "./components/verificationEmail-dialog";
 import Alert from "./components/alert";
 
 import IsAuth from "./js/Auth";
-import { getCategories, getTasks , updateUserData} from "./js/userData";
+import { getCategories, getDailyEvaluation, getTasks , updateUserData} from "./js/userData";
 import verificationEmail from "./js/verificationEmail";
 import { useEffect ,useContext} from "react";
 import { SERVER_URL } from "./js/config";
@@ -38,6 +38,30 @@ export default function App() {
       day: "2-digit",
     }).format(new Date(dateLike));
   };
+  const shiftDaysInTZ = (dateLike, days, tz = userTimeZone) => {
+  // Get YYYY-MM-DD in that timezone
+  const ymd = toYMDInTZ(dateLike, tz);
+
+  // Convert to UTC date at midnight to avoid DST issues
+  const [y, m, d] = ymd.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+
+  dt.setUTCDate(dt.getUTCDate() + days);
+
+  // Format again in timezone
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: tz,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(dt);
+};
+
+  const today = new Date();
+
+  const from = shiftDaysInTZ(today, -50);
+  const to = shiftDaysInTZ(today, 10);
+
 
 
   const [isUser,setIsUser]=useState(false)
@@ -50,6 +74,7 @@ export default function App() {
   })
   const [categories,setCategories]= useState([{}])
   const [tasks,setTasks]=useState([{}]);
+  const [dailyEvaluation,setDailyEvaluation]=useState([{}]);
 
   const [isCategoriesUpdated,setIsCategoriesUpdated]=useState(true);
   const [isTasksUpdated,setIsTasksUpdated]=useState(true);
@@ -103,14 +128,17 @@ useEffect(() => {
 
     const categoriesInfo = await getCategories(user.id);
     const tasksInfo = await getTasks(user.id);
+    const dailyEvaluationInfo = await  getDailyEvaluation(user.id,from,to);
     console.log(await updateUserData({
     timezone: userTimeZone,
     username: user.username,
      }));
     setCategories(categoriesInfo ?? []);
     setTasks(tasksInfo ?? []);
+    setDailyEvaluation(dailyEvaluationInfo ?? []);
     console.log("categoriesInfo :>" , categoriesInfo);
-    console.log("taslsInfo :>" , tasksInfo);
+    console.log("tasksInfo :>" , tasksInfo);
+    console.log("dailyEvaluationInfo :>" , dailyEvaluationInfo);
   })();
   setIsCategoriesUpdated(true);
   setIsTasksUpdated(true);
@@ -650,6 +678,7 @@ useEffect(() => {
               onEditTask:openEditDialog,
               onDeleteTask:handleDeleteTask,
               onToggleComplete:handleToggleComplete,
+              evaluations:dailyEvaluation,
             }}>
 
               <TaskList/>

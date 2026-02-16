@@ -156,32 +156,36 @@ UsersRoutes.post("/logout", (req, res) => {
 });
 
 
-// update a user 
-UsersRoutes.put("/:username", async (req, res) => {
-    try {
+// // update a user 
+// UsersRoutes.put("/:username", requireAuth,async (req, res) => {
+//   const user_id = req.user?.userId;
+
+//     try {
     
         
-        const t = fromBody(req.body);  
-        const result = await pool.query(
-                `UPDATE users
-                SET password=$1, updated_date= NOW()`,
-                [
-                    t.password
-                ]
-            );
+//         const t = fromBody(req.body);  
+//         const result = await pool.query(
+//                 `UPDATE users
+//                 SET password=$1, update_date= NOW()`,
+//                 [
+//                     t.password
+//                 ]
+//             );
 
-        res.json(toUser(result.rows[0]));
-    } catch (err) {
-        console.error(err.message);
-    }
+//         res.json(toUser(result.rows[0]));
+//     } catch (err) {
+//         console.error(err.message);
+//     }
 
 
     
-});
+// });
 
 
 // delete  a task  
-UsersRoutes.delete("/:username",async(req,res)=>{
+UsersRoutes.delete("/:username",requireAuth,async(req,res)=>{
+    const user_id = req.user?.userId;
+
     try {
         const {username} = req.params; 
         const result = await pool.query("DELETE FROM users WHERE username=$1",[username]);
@@ -191,7 +195,9 @@ UsersRoutes.delete("/:username",async(req,res)=>{
     }
 });
 
-UsersRoutes.put("/data/:username", async (req, res) => {
+UsersRoutes.put("/data",requireAuth, async (req, res) => {
+    const user_id = req.user?.userId;
+
   try {
     const { timezone } = req.body;
     const { username } = req.params;
@@ -205,9 +211,9 @@ UsersRoutes.put("/data/:username", async (req, res) => {
     const result = await pool.query(
       `UPDATE users
        SET timezone = $1, active_date = $2
-       WHERE username = $3
+       WHERE id = $3
        RETURNING username, timezone, active_date`,
-      [timezone, active_date, username]
+      [timezone, active_date, user_id]
     );
 
     if (result.rowCount === 0) {

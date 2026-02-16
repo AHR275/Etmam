@@ -1,153 +1,184 @@
-// import { Task } from '../App';
+import { useMemo, useState } from "react";
 
-export function MonthlyRateTracker({ tasks }) {
+export function MonthlyRateTracker({ evaluations = [] }) {
+  const [selected, setSelected] = useState(null);
+  console.log("monght evaty ", evaluations)
+  // Map DB data by date for O(1) lookup
+const evalMap = useMemo(() => {
+  const map = new Map();
+  evaluations.forEach((e) => {
+    // safest: parse ISO and store the DATE part in UTC
+    const key = new Date(e.day).toISOString().slice(0, 10); // "YYYY-MM-DD"
+    map.set(key, e);
+  });
+  return map;
+}, [evaluations]);
+
+  // ---- Date Helpers ----
+  const pad = (n) => String(n).padStart(2, "0");
+
+  const toYMD = (d) =>
+    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+  const addDays = (d, days) => {
+    const x = new Date(d);
+    x.setDate(x.getDate() + days);
+    return x;
+  };
+
+  const weekdayMon0 = (d) => (d.getDay() + 6) % 7; // Mon=0
+
+  const startOfWeekMon = (d) => addDays(d, -weekdayMon0(d));
+  const endOfWeekSun = (d) => addDays(d, 6 - weekdayMon0(d));
+
+  // ---- Range: 50 days before today + 2 weeks after this week ----
   const today = new Date();
-  const currentYear = today.getFullYear();
-  const currentMonth = today.getMonth();
+  const rangeStart = startOfWeekMon(addDays(today, -50));
+  const rangeEnd = addDays(endOfWeekSun(today), 14);
 
-  // Get days in current month
-  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-  const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay();
+  // ---- Build weeks ----
+  const weeks = useMemo(() => {
+    const out = [];
+    let cursor = new Date(rangeStart);
 
-  // Helper function to check if a task is due on a specific date
-  const isTaskDueOnDate = (task, dateStr) => {
-    const date = new Date(dateStr + 'T00:00:00');
-    const dayOfWeek = date.getDay();
-    const dayOfMonth = date.getDate();
-
-    if (task.scheduleType === 'one-time') {
-      return task.dueDate === dateStr;
-    }
-
-    if (task.scheduleType === 'daily') {
-      return true;
-    }
-
-    if (task.scheduleType === 'weekly' && task.recurrence?.daysOfWeek) {
-      return task.recurrence.daysOfWeek.includes(dayOfWeek);
-    }
-
-    if (task.scheduleType === 'monthly' && task.recurrence?.daysOfMonth) {
-      return task.recurrence.daysOfMonth.includes(dayOfMonth);
-    }
-
-    if (task.scheduleType === 'custom' && task.recurrence?.pattern === 'interval') {
-      return true;
-    }
-
-    return false;
-  };
-
-  // Calculate completion rate for a specific day
-  const getDayStatus = (day) => {
-    const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    const date = new Date(dateStr + 'T00:00:00');
-    const todayStr = new Date().toISOString().split('T')[0];
-
-    // Future day
-    if (dateStr > todayStr) {
-      return { color: '#9ca3af', label: 'Future', percentage: null };
-    }
-
-    // Get tasks due on this day
-    const tasksForDay = tasks.filter(task => isTaskDueOnDate(task, dateStr));
-
-    if (tasksForDay.length === 0) {
-      return { color: '#3b82f6', label: 'No tasks', percentage: null };
-    }
-
-    // Count completed tasks
-    const completedTasks = tasksForDay.filter(task => {
-      if (task.scheduleType === 'one-time') {
-        return task.completed;
+    while (cursor <= rangeEnd) {
+      const week = [];
+      for (let i = 0; i < 7; i++) {
+        week.push(toYMD(addDays(cursor, i)));
       }
-      return task.completedDates.includes(dateStr);
-    });
-
-    const completionRate = (completedTasks.length / tasksForDay.length) * 100;
-
-    if (completionRate === 100) {
-      return { color: '#fbbf24', label: 'All done', percentage: 100 };
-    } else if (completionRate > 0) {
-      return { color: '#10b981', label: 'Partial', percentage: Math.round(completionRate) };
-    } else {
-      return { color: '#ef4444', label: 'None done', percentage: 0 };
+      out.push(week);
+      cursor = addDays(cursor, 7);
     }
+
+    return out;
+  }, []);
+
+  // ---- Status logic from DB ----
+  const getStatus = (dateStr) => {
+    const todayStr = toYMD(today);
+
+    if (dateStr > todayStr) {
+      return { color: "#9ca3af", label: "Future", due: 0, done: 0 };
+    }
+
+    const row = evalMap.get(dateStr);
+
+    if (!row) {
+      return { color: "#3b82f6", label: "No tasks", due: 0, done: 0 };
+    }
+
+    const { total_due_tasks, total_done_tasks, status } = row;
+
+    if (status === "all_done") {
+      return { color: "#fbbf24", label: "All done", due: total_due_tasks, done: total_done_tasks };
+    }
+    if (status === "partial_done") {
+      return { color: "#10b981", label: "Partial", due: total_due_tasks, done: total_done_tasks };
+    }
+    return { color: "#ef4444", label: "None done", due: total_due_tasks, done: total_done_tasks };
   };
-
-  // Create calendar grid
-  const calendarDays = [];
-
-  // Add empty cells before first day
-  for (let i = 0; i < firstDayOfMonth; i++) {
-    calendarDays.push(
-      <div key={`empty-${i}`} className="aspect-square" />
-    );
-  }
-
-  // Add days of the month
-  for (let day = 1; day <= daysInMonth; day++) {
-    const status = getDayStatus(day);
-    calendarDays.push(
-      <div
-        key={day}
-        className="aspect-square rounded-lg flex flex-col items-center justify-center text-xs font-medium relative group transition-transform hover:scale-110 cursor-pointer"
-        style={{ backgroundColor: status.color }}
-        title={status.label}
-      >
-        <span className="text-white drop-shadow">
-          {status.percentage !== null ? `${status.percentage}%` : ''}
-        </span>
-        <div className="absolute bottom-full mb-2 hidden group-hover:block bg-black text-white px-2 py-1 rounded text-xs whitespace-nowrap z-10">
-          Day {day}: {status.label}
-        </div>
-      </div>
-    );
-  }
-
-  const monthName = new Date(currentYear, currentMonth).toLocaleDateString(
-    'en-US',
-    { month: 'long', year: 'numeric' }
-  );
 
   return (
     <div className="p-6">
-      <div className="max-w-4xl mx-auto">
-        <h2 className="text-2xl font-semibold mb-6">{monthName}</h2>
+      <div className="max-w-2xl mx-auto">
 
-        {/* Legend */}
-        <div className="flex flex-wrap gap-4 mb-6 text-sm">
-          <Legend color="#3b82f6" label="No tasks" />
-          <Legend color="#10b981" label="Partial completion" />
-          <Legend color="#fbbf24" label="All completed" />
-          <Legend color="#ef4444" label="None completed" />
-          <Legend color="#9ca3af" label="Future" />
+        <h2 className="text-3xl font-semibold text-center mb-6">الأسابيع</h2>
+
+        {/* Weekdays header */}
+        <div className="grid grid-cols-7 gap-2 mb-3 text-sm font-medium text-muted-foreground">
+          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
+            <div key={d} className="text-center">{d}</div>
+          ))}
         </div>
 
-        {/* Calendar Grid */}
-        <div className="bg-card border border-border rounded-lg p-6">
-          <div className="grid grid-cols-7 gap-2 mb-2">
-            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-              <div key={day} className="text-center text-sm font-medium text-muted-foreground">
-                {day}
+        <div className="space-y-4">
+          {weeks.map((week) => (
+            <div key={week[0]} className="relative">
+
+              {/* Month labels positioned exactly above first day of month */}
+              {week.map((dateStr, i) => {
+                const d = new Date(dateStr + "T12:00:00");
+                if (d.getDate() === 1) {
+                  const monthName = d.toLocaleDateString("ar", { month: "long" });
+
+                  return (
+                    <div
+                      key={"label-" + dateStr}
+                      className="absolute text-sm font-semibold"
+                      style={{
+                        top: -20,
+                        left: `calc(${(i * 100) / 7}% + 2px)`
+                      }}
+                    >
+                      {monthName}
+                    </div>
+                  );
+                }
+                return null;
+              })}
+
+              <div className="grid grid-cols-7 gap-1">
+                {week.map((dateStr) => {
+                  const status = getStatus(dateStr);
+                  const dayNum = Number(dateStr.slice(-2));
+                  const isSelected = selected?.dateStr === dateStr;
+
+                  return (
+                    <button
+                      key={dateStr}
+                      onClick={() =>
+                        setSelected({
+                          dateStr,
+                          ...status
+                        })
+                      }
+                      className={`h-13 w-13 flex items-center justify-center text-xs font-semibold
+                                  rounded-2 border transition hover:scale-105
+                                  ${isSelected ? "ring-2 ring-black/30" : ""}`}
+                      style={{
+                        backgroundColor: status.color,
+                        borderColor: "rgba(0,0,0,0.2)"
+                      }}
+                    >
+                      <span className="text-white drop-shadow">
+                        {dayNum}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-7 gap-2">
-            {calendarDays}
-          </div>
+            </div>
+          ))}
         </div>
-      </div>
-    </div>
-  );
-}
 
-function Legend({ color, label }) {
-  return (
-    <div className="flex items-center gap-2">
-      <div className="w-6 h-6 rounded" style={{ backgroundColor: color }} />
-      <span>{label}</span>
+        {/* Selected summary */}
+<div className="mt-8 flex justify-center">
+  <div
+    className="min-w-[220px] rounded-2xl px-6 py-3 bg-card text-center font-semibold border-2 transition-all"
+    style={{
+      borderColor: selected?.color || "#e5e7eb",
+      color: selected?.color || "inherit"
+    }}
+  >
+    {selected ? (
+      <>
+        <div className="text-sm opacity-80">{selected.dateStr}</div>
+        <div className="text-lg">
+          {selected.label === "Future"
+            ? "Future"
+            : selected.label === "No tasks"
+            ? "No tasks"
+            : `${selected.done} / ${selected.due}`}
+        </div>
+      </>
+    ) : (
+      <div>Select a day</div>
+    )}
+  </div>
+</div>
+
+
+      </div>
     </div>
   );
 }

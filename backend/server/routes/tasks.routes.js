@@ -6,9 +6,9 @@ import { requireAuth } from "../middleware/checkAuth.js";
 // const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
 const TasksRoutes = express.Router();
 
-TasksRoutes.post("/", async (req, res) => {
+TasksRoutes.post("/",requireAuth, async (req, res) => {
   try {
-    const {user_id} = req.body; // from auth middleware
+    const {user_id} = req.user?.userId; // from auth middleware
 
     const {
       title,
@@ -99,9 +99,9 @@ TasksRoutes.post("/", async (req, res) => {
 });
 
 // get tasks
-TasksRoutes.get("/:user_id", async (req, res) => {
+TasksRoutes.get("/", requireAuth,async (req, res) => {
   try {
-    const {user_id} = req.params; // from auth middleware
+    const user_id = req.user?.userId; // from auth middleware
 
 ;
 
@@ -149,8 +149,9 @@ TasksRoutes.get("/:user_id", async (req, res) => {
 
 
 
-TasksRoutes.post("/update/:id", async (req, res) => {
+TasksRoutes.post("/update/:id",requireAuth, async (req, res) => {
   try {
+    const userId=req.user?.userId
     const {id} = req.params; // from auth middleware
 
     const {
@@ -244,10 +245,11 @@ TasksRoutes.post("/update/:id", async (req, res) => {
 
 
 
-TasksRoutes.post("/delete/:id", async (req, res) => {
+TasksRoutes.post("/delete/:id",requireAuth, async (req, res) => {
   try {
     const {id} = req.params; // from auth middleware
 
+    const user_id = req.user?.userId;
 
 
     const result = await pool.query(

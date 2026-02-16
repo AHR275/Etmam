@@ -1,8 +1,8 @@
 import { SERVER_URL } from "./config";
 export async function getCategories(user_id) {
   try {
-    const res = await fetch(`${SERVER_URL}/categories/${user_id}`, {
-      method: "POST",
+    const res = await fetch(`${SERVER_URL}/categories`, {
+      method: "GET",
       credentials: "include",
     });
 
@@ -26,7 +26,7 @@ export async function getCategories(user_id) {
 
 export async function getTasks(user_id) {
   try {
-    const res = await fetch(`${SERVER_URL}/tasks/${user_id}`, {
+    const res = await fetch(`${SERVER_URL}/tasks/`, {
       method: "GET",
       credentials: "include",
     });
@@ -75,11 +75,41 @@ export async function getTasks(user_id) {
   }
 }
 
+
+export async function getDailyEvaluation(user_id,from,to) {
+  const body= {from,to}
+  try {
+    const res = await fetch(`${SERVER_URL}/evaluation/${from}/${to}`, {
+      method: "GET",
+      credentials: "include",
+      // body: JSON.stringify(body)
+    });
+
+    if (res.status === 401) {
+      return [];
+    }
+
+    if (!res.ok) {
+      console.error("get daily evaluation  failed:", res.status, await res.text());
+      return [];
+    }
+
+    const dailyEvaluation = await res.json();
+    if (!Array.isArray(dailyEvaluation)) return [];
+
+
+    return dailyEvaluation// ✅ always array
+  } catch (error) {
+    console.error(error.message);
+    return [];
+  }
+}
+
 export async function updateUserData({ timezone, username }) {
   console.log(timezone);
   const body = {timezone};
   try {
-    const res = await fetch(`${SERVER_URL}/users/data/${username}`, {
+    const res = await fetch(`${SERVER_URL}/users/data`, {
       method: "PUT",
       credentials: "include",
       headers: { "Content-Type": "application/json" },

@@ -206,7 +206,7 @@ export default async function tasksReminder() {
   );
 
   for (const user of usersRes.rows) {
-    console.log(user.username)
+    // console.log(user.username)
     const todayLocal = getLocalDateISO(user.timezone);
 
     const [oneTime, daily, weekly, monthly] = await Promise.all([
@@ -234,12 +234,12 @@ export default async function tasksReminder() {
 
       // For now just log tasks
       for (const t of due) {
-        console.log("TASK", {
-          task_name: t.task_name,
-          task_description: t.task_description,
-          category_name: t.category_name,
-          remind_time: t.remind_time,
-        });
+        // console.log("TASK", {
+        //   task_name: t.task_name,
+        //   task_description: t.task_description,
+        //   category_name: t.category_name,
+        //   remind_time: t.remind_time,
+        // });
 
         // sendEmail()
 
