@@ -47,7 +47,7 @@ const handleSubmit = async (e) => {
 
         // onClose();
         // window.location.reload(window.location.hostname)
-        // navigate("/dashboard")
+        navigate("/dashboard")
     }catch(err){
         console.error(err.message);
     }finally{

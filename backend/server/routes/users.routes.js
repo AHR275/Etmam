@@ -151,19 +151,19 @@ UsersRoutes.post("/signin", validateSignin, async (req, res) => {
 
 
 // check loggin 
-UsersRoutes.get("/profile",requireAuth,async(req,res)=>{
+UsersRoutes.get("/profile", requireAuth, async (req, res) => {
   try {
-    
-    const userId= req.user.userId
-    res = await pool.query(`
-      SELECT id ,name , username , eamil, email_verified FROM users WHERE id= $1
-      `,userId)
-      
-    return res.json(res.rows[0])
+    const userId = req.user.userId;
+    const result = await pool.query(
+      `SELECT id, name, username, email, email_verified, avatar_url, timezone
+       FROM users WHERE id = $1`,
+      [userId]
+    );
+    return res.json(result.rows[0]);
   } catch (error) {
-    return error.message; 
+    return res.status(500).json({ message: error.message });
   }
-})
+});
 
 
 UsersRoutes.patch("/profile", requireAuth, async (req, res) => {
