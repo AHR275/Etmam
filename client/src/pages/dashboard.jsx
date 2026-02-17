@@ -513,7 +513,7 @@ useEffect(() => {
         console.error(err.message);
     }finally{
         setIsLoading(false)
-        navigate("../")
+        navigate("/")
     }
   };
 
