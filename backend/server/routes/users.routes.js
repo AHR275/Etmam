@@ -93,52 +93,62 @@ UsersRoutes.post("/signup", validateSignup, async (req, res) => {
 // });
 
 // sign in with an account  
-UsersRoutes.post("/signin", validateSignin,async (req, res) => {
-    const {username,password}= req.validatedUser
-    
-    try {
-        
-        const result = await pool.query("SELECT * FROM users WHERE username= $1 OR email=$1 ORDER BY id DESC",[username]);
-        // const passwordHashed =  await bcrypt.hash(password, 10);
-        if (result.rows.length === 0) {
-            return res.status(401).json({ message: "Invalid credentials" ,
-                errors :{   email: "Email/Username or password is wrong" , 
-                    username: "Email/Username or password is wrong"  ,
-                    password: "Email/Username or password is wrong"  ,
+UsersRoutes.post("/signin", validateSignin, async (req, res) => {
+  const { username, password } = req.validatedUser;
 
-                },
-            });
-        }
+  try {
+    const result = await pool.query(
+      "SELECT id, password FROM users WHERE username=$1 OR email=$1 LIMIT 1",
+      [username]
+    );
 
-        const user = result.rows[0];
-
-          
-        
-        const isValid = await bcrypt.compare(password, user.password);
-
-        if (!isValid) {
-        return res.status(402).json({ message: "Invalid credentials", 
-            errors :{   email: "Email/Username or password is wrong" , 
-                        username: "Email/Username or password is wrong"  ,
-                        password: "Email/Username or password is wrong"  ,
-
-            },
-         });
-        }
-
-        const token = jwt.sign(
-            { userId: user.id },
-            process.env.JWT_SECRET,
-            { expiresIn: "7d" }
-        );
-        res.cookie("token", token, cookieOptions);
-
-        return res.json({ message: "Login successful" });
-
-    } catch (err) {
-        console.error(err.message);
+    if (result.rowCount === 0) {
+      return res.status(401).json({
+        message: "Invalid credentials",
+        errors: {
+          email: "Email/Username or password is wrong",
+          username: "Email/Username or password is wrong",
+          password: "Email/Username or password is wrong",
+        },
+      });
     }
+
+    const user = result.rows[0];
+
+    // If password is empty/null, set it once (optional behavior)
+    if (!user.password) {
+      const passwordHashed = await bcrypt.hash(password, 10);
+      await pool.query("UPDATE users SET password=$1 WHERE id=$2", [
+        passwordHashed,
+        user.id,
+      ]);
+      user.password = passwordHashed;
+    }
+
+    const isValid = await bcrypt.compare(password, user.password);
+    if (!isValid) {
+      return res.status(401).json({
+        message: "Invalid credentials",
+        errors: {
+          email: "Email/Username or password is wrong",
+          username: "Email/Username or password is wrong",
+          password: "Email/Username or password is wrong",
+        },
+      });
+    }
+
+    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, {
+      expiresIn: "7d",
+    });
+
+    res.cookie("token", token, cookieOptions);
+    return res.json({ message: "Login successful" });
+  } catch (err) {
+    console.error("SIGNIN ERROR:", err);
+    return res.status(500).json({ message: "Server error" });
+  }
 });
+
 
 // check loggin 
 UsersRoutes.get("/profile",requireAuth,async(req,res)=>{
