@@ -1,5 +1,5 @@
 import { useEffect,useState,useContext, Children } from "react";
-import { SidebarContext } from "../../App";
+import { SidebarContext } from "../../pages/dashboard";
 import {  Edit2, Trash2 } from "lucide-react"
 
 export default function ListGroup({children}){

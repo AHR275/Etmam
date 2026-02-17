@@ -1,0 +1,34 @@
+import { Routes, Route } from "react-router-dom";
+import { RequireAuth } from "./RequireAuth";
+// import { RequireAuth } from "./RequireAuth";
+// import IsAuth from "./js/Auth";
+
+import Home from "../pages/home";
+import Login from "../pages/login";
+import Dashboard from "../pages/dashboard";
+// import Admin from "../pages/admin";
+import NotFound from "../pages/notfound";
+import Forbidden from "../pages/forbidden";
+
+export default function AppRoutes() {
+  return (
+    <Routes>
+      {/* public */}
+      <Route path="/" element={<Home />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/403" element={<Forbidden />} />
+
+      {/* protected: any logged-in user */}
+      <Route element={<RequireAuth />}>
+        <Route path="/dashboard" element={<Dashboard />} />
+      </Route>
+
+      {/* protected: only admin */}
+      {/* <Route element={<RequireAuth allowedRoles={["admin"]} />}>
+        <Route path="/admin" element={<Admin />} />
+      </Route> */}
+
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+}

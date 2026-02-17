@@ -2,7 +2,9 @@ import { useState,useEffect,useContext } from "react";
 
 import { Plus } from "lucide-react"
 import ListGroup from "./baseComps/listGroup";
-import { SidebarContext } from "../App";
+// import { SidebarContext } from "../App";
+import { SidebarContext } from "../pages/dashboard";
+
 
 
 export default function Categories(){

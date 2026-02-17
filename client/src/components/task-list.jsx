@@ -3,7 +3,9 @@ import { TaskCard } from "./task-card";
 import { DateNavigation } from "./date-navigation";
 import { MonthlyRateTracker } from "./monthly-rate-tracker";
 import { useContext, useMemo } from "react";
-import { TasksContext } from "../App";
+import { TasksContext } from "../pages/dashboard";
+import { SidebarContext } from "../pages/dashboard";
+
 
 /**
  * IMPORTANT RULES:

@@ -1,7 +1,9 @@
 import { Calendar, CalendarDays, CalendarRange, CheckSquare,X } from 'lucide-react';
 import { useEffect , useContext} from 'react';
 import Categories from './categories';
-import { SidebarContext } from '../App'; 
+// import { SidebarContext } from '../App'; 
+import { SidebarContext } from "../pages/dashboard";
+
 // import  { Category } from '../App';
 
 

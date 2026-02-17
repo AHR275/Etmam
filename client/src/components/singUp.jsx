@@ -1,10 +1,13 @@
 import { useState,useEffect, useRef } from "react";
-import uploadAvatar from "../js/uploadAvatar";
-import { SERVER_URL } from "../js/config";
+// import uploadAvatar from "../js/uploadAvatar";
+import uploadAvatar from "../app/js/uploadAvatar"
+import { SERVER_URL } from "../app/js/config";
 
 
 
-export default function SignUp({onClose,setIsLoading}){
+
+export default function SignUp({setIsLoading}){
+
     // if(!isOpen)return null; 
     const [name,setName]=useState('');
     const [username,setUsername]=useState('');
@@ -19,11 +22,13 @@ export default function SignUp({onClose,setIsLoading}){
     
 
     const handleSubmit = async (e) => {
+
         e.preventDefault();
         setIsLoading(true)
         setErrors({});
 
-     
+        // const Timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        
         const file = document.getElementById("avatar-input").files[0];
         const avatar_url=  await uploadAvatar(file); 
         // if(!avatar_url) return null ; 
@@ -31,9 +36,12 @@ export default function SignUp({onClose,setIsLoading}){
 
 
         try {
-            const body = { name, username, email, password,avatar_url };
+            const timezone =Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+            const body = { name, username, email, password,avatar_url,timezone };
+            console.log("signup payload:", body);
+console.log("POST url:", `${SERVER_URL}/users/signup`);
 
-            const res = await fetch(`${SERVER_URL}/users`, {
+            const res = await fetch(`${SERVER_URL}/users/signup`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body),

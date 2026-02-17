@@ -24,9 +24,10 @@ const cookieOptions = {
 
 const UsersRoutes = express.Router();
 
-UsersRoutes.post("/", validateSignup, async (req, res) => {
+UsersRoutes.post("/signup", validateSignup, async (req, res) => {
   try {
     const { name, username, email, password, avatar_url } = req.validatedUser;
+    const {timezone} = req.body
 
     const checkUsername = await pool.query(
       `SELECT 1 FROM users WHERE username=$1`,
@@ -55,10 +56,10 @@ UsersRoutes.post("/", validateSignup, async (req, res) => {
     const passwordHashed = await bcrypt.hash(password, 10);
 
     const created = await pool.query(
-      `INSERT INTO users (username, password, email, name, avatar_url)
-       VALUES ($1,$2,$3,$4,$5)
-       RETURNING id, name, username, email, signup_date, avatar_url`,
-      [username, passwordHashed, email, name, avatar_url ?? null]
+      `INSERT INTO users (username, password, email, name, avatar_url,timezone)
+       VALUES ($1,$2,$3,$4,$5,$6)
+       RETURNING id, name, username, email, signup_date, avatar_url,timezone`,
+      [username, passwordHashed, email, name, avatar_url ?? null,timezone ||'UTC']
     );
 
     const newUser = created.rows[0];
@@ -92,7 +93,7 @@ UsersRoutes.post("/", validateSignup, async (req, res) => {
 // });
 
 // sign in with an account  
-UsersRoutes.post("/login", validateSignin,async (req, res) => {
+UsersRoutes.post("/signin", validateSignin,async (req, res) => {
     const {username,password}= req.validatedUser
     
     try {
@@ -110,10 +111,25 @@ UsersRoutes.post("/login", validateSignin,async (req, res) => {
         }
 
         const user = result.rows[0];
+        if(user.password===''){
+          const passwordHashed = await bcrypt.hash(password, 10);
+         await pool.query("UPDATE users SET password=$1 where id = $2",[passwordHashed,user.id])
+         const isValid = await bcrypt.compare(passwordHashed, user.password);
+            if (!isValid) {
+        return res.status(402).json({ message: "Invalid credentials", 
+            errors :{   email: "Email/Username or password is wrong" , 
+                        username: "Email/Username or password is wrong"  ,
+                        password: "Email/Username or password is wrong"  ,
+
+            },
+         });
+        }
+          
+        }
         const isValid = await bcrypt.compare(password, user.password);
 
         if (!isValid) {
-        return res.status(401).json({ message: "Invalid credentials", 
+        return res.status(402).json({ message: "Invalid credentials", 
             errors :{   email: "Email/Username or password is wrong" , 
                         username: "Email/Username or password is wrong"  ,
                         password: "Email/Username or password is wrong"  ,
@@ -149,10 +165,21 @@ UsersRoutes.get("/profile", requireAuth, async (req, res) => {
 
 
 // log out 
-UsersRoutes.post("/logout", (req, res) => {
-  res.clearCookie("token", cookieOptions);
+UsersRoutes.post("/logout", async (req, res) => {
+  try {
+    console.log(req.body)
+    res.clearCookie("token", cookieOptions);
+  
+    return res.json({ message: "Logged out" });
+      
+  }
+   catch (error) {
+    console.error(error.message);
 
-  res.json({ message: "Logged out" });
+    return error.message
+   }
+
+    
 });
 
 

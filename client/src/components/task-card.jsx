@@ -1,6 +1,8 @@
 import { Edit2, Trash2, Clock, Calendar, Bell, CheckCircle2, Circle } from "lucide-react";
 import { useContext } from "react";
-import { TasksContext } from "../App";
+// import { TasksContext } from "../App";
+import { TasksContext } from "../pages/dashboard";
+
 
 const difficultyColors = {
   easy: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",

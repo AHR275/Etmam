@@ -1,9 +1,13 @@
 import { useState,useEffect, useRef } from "react";
-import { SERVER_URL } from "../js/config";
+import { SERVER_URL } from "../app/js/config";
+import { useNavigate } from "react-router-dom";
 
 
 
-export default function SignIn({onClose,setIsLoading}){
+
+export default function SignIn({setIsLoading}){
+    const navigate = useNavigate();
+
     // if(!isOpen)return null; 
     // const [name,setName]=useState('');
     const [username,setUsername]=useState('');
@@ -21,7 +25,7 @@ const handleSubmit = async (e) => {
     setIsLoading(true)
     try{
 
-            const res = await fetch(`${SERVER_URL}/users/login`, {
+            const res = await fetch(`${SERVER_URL}/users/signin`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             credentials: "include",
@@ -38,7 +42,8 @@ const handleSubmit = async (e) => {
         
         console.log("Login success:", data);
         // onClose();
-        window.location.reload();
+        // window.location.reload(window.location.hostname)
+        navigate("/dashboard")
     }catch(err){
         console.error(err.message);
     }finally{
