@@ -153,15 +153,60 @@ UsersRoutes.post("/signin", validateSignin,async (req, res) => {
 });
 
 // check loggin 
-UsersRoutes.get("/profile", requireAuth, async (req, res) => {
-  // return user info based on req.user.userId
-  const result = await pool.query(
-    "SELECT id, name, username, email,email_verified,avatar_url ,streak_current , streak_best  FROM users WHERE id=$1",
-    [req.user.userId]
-  );
+UsersRoutes.patch("/profile", requireAuth, async (req, res) => {
+  try {
+    const userId = req.user.userId;
+    const { name, avatar_url } = req.body;
 
-  return res.json(result.rows[0]);
+    if (!name || name.trim().length < 2) {
+      return res.status(400).json({ ok: false, errors: { name: "Name is too short" } });
+    }
+
+    const updated = await pool.query(
+      `UPDATE users
+       SET name = $1, avatar_url = $2
+       WHERE id = $3
+       RETURNING id, name, username, email, avatar_url, timezone, email_verified, streak_current`,
+      [name.trim(), avatar_url ?? null, userId]
+    );
+
+    return res.json(updated.rows[0]);
+  } catch (err) {
+    console.error("PROFILE UPDATE ERROR:", err);
+    return res.status(500).json({ ok: false, message: err.message });
+  }
 });
+
+UsersRoutes.patch("/password", requireAuth, async (req, res) => {
+  try {
+    const userId = req.user.userId;
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword) {
+      return res.status(400).json({ ok: false, errors: { currentPassword: "Required" } });
+    }
+    if (!newPassword || newPassword.length < 8) {
+      return res.status(400).json({ ok: false, errors: { newPassword: "Min 8 characters" } });
+    }
+
+    const found = await pool.query(`SELECT password FROM users WHERE id=$1`, [userId]);
+    if (found.rowCount === 0) return res.status(404).json({ ok: false, message: "User not found" });
+
+    const ok = await bcrypt.compare(currentPassword, found.rows[0].password);
+    if (!ok) {
+      return res.status(401).json({ ok: false, errors: { currentPassword: "Incorrect password" } });
+    }
+
+    const hashed = await bcrypt.hash(newPassword, 10);
+    await pool.query(`UPDATE users SET password=$1 WHERE id=$2`, [hashed, userId]);
+
+    return res.json({ ok: true, message: "Password updated" });
+  } catch (err) {
+    console.error("PASSWORD UPDATE ERROR:", err);
+    return res.status(500).json({ ok: false, message: err.message });
+  }
+});
+
 
 
 // log out 

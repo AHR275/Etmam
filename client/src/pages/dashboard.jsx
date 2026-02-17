@@ -664,11 +664,15 @@ useEffect(() => {
               >
                 Log out
               </button>
+              <button
+                onClick={()=>{navigate("/profile")}}
+              >
 
               <img src={user.avatar_url}
               className="rounded-circle w-[50px] h-[50px]
                border-border border border-size-[1px]"
               />
+              </button>
                </>
 
             }

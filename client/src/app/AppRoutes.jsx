@@ -21,6 +21,7 @@ export default function AppRoutes() {
       {/* protected: any logged-in user */}
       <Route element={<RequireAuth />}>
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/profile" element={<Profile />} />
       </Route>
 
       {/* protected: only admin */}
