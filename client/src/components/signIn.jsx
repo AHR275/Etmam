@@ -36,6 +36,8 @@ const handleSubmit = async (e) => {
         setErrors(data.errors);
         
         if (!res.ok) {
+            setIsLoading(false);
+
             console.log("Login failed:", data);
             return;
         }
@@ -43,11 +45,10 @@ const handleSubmit = async (e) => {
         console.log("Login success:", data);
         // onClose();
         // window.location.reload(window.location.hostname)
-        navigate("/dashboard")
+        // navigate("/dashboard")
     }catch(err){
         console.error(err.message);
     }finally{
-        setIsLoading(false);
     }
 
 
