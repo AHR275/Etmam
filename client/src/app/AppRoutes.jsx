@@ -9,7 +9,7 @@ import Dashboard from "../pages/dashboard";
 // import Admin from "../pages/admin";
 import NotFound from "../pages/notfound";
 import Forbidden from "../pages/forbidden";
-
+import Profile from "../pages/profile";
 export default function AppRoutes() {
   return (
     <Routes>
