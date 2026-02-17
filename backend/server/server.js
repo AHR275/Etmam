@@ -1,7 +1,7 @@
 // const  express =  require("express")
 // const cors= require("cors");
 // const pool = require("./db")
-
+import path from "path";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -45,6 +45,11 @@ app.use("/tasks", TasksRoutes);
 app.use("/users", UsersRoutes);
 app.use("/categories", CategoriesRoutes);
 app.use("/evaluation", EvaluationRoutes);
+app.use(express.static(path.join(__dirname, "dist")));
+
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "dist", "index.html"));
+});
 
 // check if user is already signed in 
 // app.post("/profile", requireAuth, async (req, res) => {
