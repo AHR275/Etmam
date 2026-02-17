@@ -155,7 +155,7 @@ UsersRoutes.get("/profile", requireAuth, async (req, res) => {
   try {
     const userId = req.user.userId;
     const result = await pool.query(
-      `SELECT id, name, username, email, email_verified, avatar_url, timezone
+      `SELECT id, name, username, email, email_verified, avatar_url, timezone,streak_current , streak_best
        FROM users WHERE id = $1`,
       [userId]
     );
