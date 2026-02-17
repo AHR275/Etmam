@@ -93,6 +93,9 @@ export default function Dashboard(){
       setIsUser(true);
       setUser(userinfo);
     }
+    else{
+      navigate("/login")
+    }
 
   }
   useEffect(() => {
