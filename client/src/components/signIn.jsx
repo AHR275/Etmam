@@ -43,6 +43,8 @@ const handleSubmit = async (e) => {
         }
         
         console.log("Login success:", data);
+        setIsLoading(false);
+
         // onClose();
         // window.location.reload(window.location.hostname)
         // navigate("/dashboard")

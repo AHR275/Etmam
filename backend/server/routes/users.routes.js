@@ -111,21 +111,9 @@ UsersRoutes.post("/signin", validateSignin,async (req, res) => {
         }
 
         const user = result.rows[0];
-        if(user.password===''){
-          const passwordHashed = await bcrypt.hash(password, 10);
-         await pool.query("UPDATE users SET password=$1 where id = $2",[passwordHashed,user.id])
-         const isValid = await bcrypt.compare(passwordHashed, user.password);
-            if (!isValid) {
-        return res.status(402).json({ message: "Invalid credentials", 
-            errors :{   email: "Email/Username or password is wrong" , 
-                        username: "Email/Username or password is wrong"  ,
-                        password: "Email/Username or password is wrong"  ,
 
-            },
-         });
-        }
           
-        }
+        
         const isValid = await bcrypt.compare(password, user.password);
 
         if (!isValid) {
