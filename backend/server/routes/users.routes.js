@@ -153,6 +153,21 @@ UsersRoutes.post("/signin", validateSignin,async (req, res) => {
 });
 
 // check loggin 
+UsersRoutes.get("/profile",requireAuth,async(req,res)=>{
+  try {
+    
+    const userId= req.user.userId
+    res = await pool.query(`
+      SELECT id ,name , username , eamil, email_verified FROM users WHERE id= $1
+      `,userId)
+      
+    return res.json(res.rows[0])
+  } catch (error) {
+    return error.message; 
+  }
+})
+
+
 UsersRoutes.patch("/profile", requireAuth, async (req, res) => {
   try {
     const userId = req.user.userId;
