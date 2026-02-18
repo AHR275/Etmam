@@ -7,6 +7,7 @@ import IsAuth from "../app/js/Auth";
 import uploadAvatar from "../app/js/uploadAvatar";
 
 export default function Profile() {
+  var winw = window.innerWidth ;
   const navigate = useNavigate();
 
   const [isLoading, setIsLoading] = useState(false);
@@ -164,7 +165,7 @@ export default function Profile() {
         <div className="flex items-center justify-between">
           <h1 className="text-3xl font-semibold">Profile</h1>
           <button
-            className="px-4 py-2 rounded-xl hover:bg-accent transition-colors"
+            className="px-4 py-2 rounded-2 border border-primary  text-primary  hover:bg-primary hover:!text-white transition-colors"
             onClick={() => navigate("/dashboard")}
           >
             Back to Dashboard
@@ -172,54 +173,90 @@ export default function Profile() {
         </div>
 
         {/* Profile info */}
-        <form onSubmit={handleSaveProfile} className="p-6 rounded-2xl border border-border space-y-5">
-          <h2 className="text-xl font-semibold">Basic Info</h2>
+       
+        <div 
+        className="grid grid-cols-1 md:grid-cols-2 gap-4  justify-between p-6 rounded-2xl border border-border space-y-5 bg-card shadow-sm"
+        >
 
-          <div className="flex items-center gap-4">
-            <img
-              src={avatarPreview || user.avatar_url || ""}
-              alt="avatar"
-              className="w-20 h-20 rounded-full border border-border object-cover"
-            />
-            <div>
-              <label className="block text-sm text-muted-foreground mb-2">Avatar</label>
-              <input
-                id="avatar-input"
-                type="file"
-                accept="image/*"
-                onChange={onAvatarChange}
+          <form onSubmit={handleSaveProfile} className=" flex flex-column flex-auto gap-2  space-y-5 px-2 ">
+            <h2 className="text-xl font-semibold">Personal Information</h2>
+
+            <div className="flex items-center gap-4">
+              <img
+                src={avatarPreview || user.avatar_url || ""}
+                alt="avatar"
+                className="w-20 h-20 rounded-full border border-border object-cover"
               />
-              {errors.avatar_url && <p className="text-sm text-red-500 mt-1">{errors.avatar_url}</p>}
+              <div>
+                  <label className="inline-flex items-center gap-3 px-4 py-2 rounded-xl border border-border cursor-pointer hover:bg-accent transition-colors">
+                  <span className="text-sm font-medium">Upload Avatar</span>
+                  <input
+                      id="avatar-input"
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={onAvatarChange}
+                  />
+                  </label>
+                {errors.avatar_url && <p className="text-sm text-red-500 mt-1">{errors.avatar_url}</p>}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm text-muted-foreground mb-2">Name</label>
+              <input
+                className="w-full p-3 rounded-xl border border-border "
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your name"
+              />
+              {errors.name && <p className="text-sm text-red-500 mt-1">{errors.name}</p>}
+            </div>
+
+            <div className="flex gap-3">
+              <button className="px-5 py-3 rounded-2 bg-primary text-primary-foreground">
+                Save Changes
+              </button>
+            </div>
+          </form>
+
+          
+          <div className="flex flex-column gap-4 mt-6 ">
+            <div className="p-5 rounded-2xl bg-background/40 ">
+              <p className="text-sm text-muted-foreground">Current Streak</p>
+              <div className="flex items-center gap-2 mt-2">
+                <span className="text-3xl font-bold text-primary">
+                  {user.streak_current}
+                </span>
+                <span className="text-lg">🔥</span>
+              </div>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-background/40 ">
+              <p className="text-sm text-muted-foreground">Best Streak</p>
+              <div className="flex items-center gap-2 mt-2">
+                <span className="text-3xl font-bold text-yellow-400">
+                  {user.streak_best}
+                </span>
+                <span className="text-lg">🏆</span>
+              </div>
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm text-muted-foreground mb-2">Name</label>
-            <input
-              className="w-full p-3 rounded-xl border border-border bg-background"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
-            />
-            {errors.name && <p className="text-sm text-red-500 mt-1">{errors.name}</p>}
-          </div>
+        </div>
 
-          <div className="flex gap-3">
-            <button className="px-5 py-3 rounded-xl bg-primary text-primary-foreground">
-              Save Changes
-            </button>
-          </div>
-        </form>
+        
+
 
         {/* Password */}
-        <form onSubmit={handleChangePassword} className="p-6 rounded-2xl border border-border space-y-5">
+        <form onSubmit={handleChangePassword} className="p-6 rounded-2xl border border-border space-y-5 bg-card shadow-sm">
           <h2 className="text-xl font-semibold">Change Password</h2>
 
           <div>
             <label className="block text-sm text-muted-foreground mb-2">Current Password</label>
             <input
               type="password"
-              className="w-full p-3 rounded-xl border border-border bg-background"
+              className="w-full p-3 rounded-xl border border-border "
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
             />
@@ -230,7 +267,7 @@ export default function Profile() {
             <label className="block text-sm text-muted-foreground mb-2">New Password</label>
             <input
               type="password"
-              className="w-full p-3 rounded-xl border border-border bg-background"
+              className="w-full p-3 rounded-xl border border-border "
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
             />
@@ -241,14 +278,14 @@ export default function Profile() {
             <label className="block text-sm text-muted-foreground mb-2">Confirm New Password</label>
             <input
               type="password"
-              className="w-full p-3 rounded-xl border border-border bg-background"
+              className="w-full p-3 rounded-xl border border-border "
               value={confirmNewPassword}
               onChange={(e) => setConfirmNewPassword(e.target.value)}
             />
             {errors.confirmNewPassword && <p className="text-sm text-red-500 mt-1">{errors.confirmNewPassword}</p>}
           </div>
 
-          <button className="px-5 py-3 rounded-xl bg-primary text-primary-foreground">
+          <button className="px-5 py-3 rounded-2 bg-primary text-primary-foreground">
             Update Password
           </button>
         </form>

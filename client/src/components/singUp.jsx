@@ -1,12 +1,12 @@
 import { useState,useEffect, useRef } from "react";
 // import uploadAvatar from "../js/uploadAvatar";
-import uploadAvatar from "../app/js/uploadAvatar"
+// import uploadAvatar from "../app/js/uploadAvatar"
 import { SERVER_URL } from "../app/js/config";
 
 
 
 
-export default function SignUp({setIsLoading}){
+export default function SignUp({setIsLoading,onSubmit,errors}){
 
     // if(!isOpen)return null; 
     const [name,setName]=useState('');
@@ -17,56 +17,11 @@ export default function SignUp({setIsLoading}){
     
 
 
-    const [errors,setErrors]=useState({});
+    // const [errors,setErrors]=useState({});
 
     
 
-    const handleSubmit = async (e) => {
-
-        e.preventDefault();
-        setIsLoading(true)
-        setErrors({});
-
-        // const Timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        
-        const file = document.getElementById("avatar-input").files[0];
-        const avatar_url=  await uploadAvatar(file); 
-        // if(!avatar_url) return null ; 
-
-
-
-        try {
-            const timezone =Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-            const body = { name, username, email, password,avatar_url,timezone };
-            console.log("signup payload:", body);
-console.log("POST url:", `${SERVER_URL}/users/signup`);
-
-            const res = await fetch(`${SERVER_URL}/users/signup`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-            });
-
-            const data = await res.json();
-
-            if (!res.ok) {
-            setErrors(data.errors || {});
-            return;
-            }
-
-                console.log("Success:", data);
-                // onClose();
-                window.location.reload();
-        } 
-        catch (err) {
-                console.error("Fetch failed:", err);
-        }finally{
-            setIsLoading(false)
-        }
-        
-
-        
-    };
+    
 
 
 
@@ -78,7 +33,7 @@ console.log("POST url:", `${SERVER_URL}/users/signup`);
     {/* sign up dialog  */}
 
 
-        <form className="flex flex-column gap-2 mb-[10px]" >
+        <form className="flex flex-column gap-2 mb-[10px]" onSubmit={(e)=>onSubmit(e,name,username,email,password)}>
             <div className="flex flex-column gap-4">
                 <div>
                     <label htmlFor='name'>Name</label>
@@ -117,19 +72,8 @@ console.log("POST url:", `${SERVER_URL}/users/signup`);
                     {errors.password ? <p style={{ color: "red", fontSize: "12px" }}>{errors.password}</p> : null}
                 </div>
 
-                <div>
-                    <label htmlFor='password'>Profile Image</label>
-                    <input required
-                        id="avatar-input"
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp"
-                        // onChange={(e) => uploadAvatar(e.target.files[0])}
-                        className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                    />
-                    {errors.avatar_url ? <p style={{ color: "red", fontSize: "12px" }}>{errors.avatar_url}</p> : null}
-                </div>
             </div>
-            <button type="submit" onClick={handleSubmit}
+            <button type="submit"
              className="flex  items-center  justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-2 hover:opacity-90 transition-opacity
             "
             >Sign up </button>

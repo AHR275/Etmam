@@ -7,21 +7,22 @@ export default function Alert({
 }) {
 
     if(!isOpen)return null ;
+    
   const variants = {
     info: {
-      container: "alert alert-primary",
+      container: " bg-blue-100",
       icon: "text-blue-500",
     },
     success: {
-      container: "alert alert-success",
+      container: "bg-green-100",
       icon: "text-green-500",
     },
     warning: {
-      container: "alert alert-warning",
+      container: "bg-yellow-100",
       icon: "text-yellow-500",
     },
     error: {
-      container: "alert alert-danger",
+      container: " bg-red-100",
       icon: "text-red-500",
     },
   };
@@ -29,11 +30,15 @@ export default function Alert({
   const style = variants[variant] || variants.info;
 
   return (
-    <div
-      className={`w-full border rounded-xl  shadow-sm flex items-start gap-3 ${style.container}`}
-      role="alert"
-    >
-      <div className={`text-xl ${style.icon}`}>
+   <div
+  className={`fixed top-6 left-1/2 -translate-x-1/2 
+w-[92%] max-w-xl z-[9999] 
+border rounded-xl shadow-sm flex items-start gap-3 
+px-3 py-2
+${style.container}`}
+  role="alert"
+>
+      <div className={`text-xl my-auto ${style.icon}`}>
         {variant === "success" && "✅"}
         {variant === "error" && "❌"}
         {variant === "warning" && "⚠️"}
@@ -42,12 +47,12 @@ export default function Alert({
 
       <div className="flex-1">
         {title && (
-          <h4 className="font-semibold text-sm mb-1">
+          <h4 className="font-semibold text-sm my-1">
             {title}
           </h4>
         )}
         {description && (
-          <p className="text-sm opacity-90">
+          <p className="text-sm opacity-90 my-auto ">
             {description}
           </p>
         )}
@@ -56,7 +61,7 @@ export default function Alert({
       {onClose && (
         <button
           onClick={onClose}
-          className="text-sm font-medium opacity-70 hover:opacity-100 transition"
+          className="text-sm font-medium opacity-70 hover:opacity-100  my-auto transition"
         >
           ✕
         </button>

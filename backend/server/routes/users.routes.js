@@ -26,7 +26,7 @@ const UsersRoutes = express.Router();
 
 UsersRoutes.post("/signup", validateSignup, async (req, res) => {
   try {
-    const { name, username, email, password, avatar_url } = req.validatedUser;
+    const { name, username, email, password } = req.validatedUser;
     const {timezone} = req.body
 
     const checkUsername = await pool.query(
@@ -56,10 +56,10 @@ UsersRoutes.post("/signup", validateSignup, async (req, res) => {
     const passwordHashed = await bcrypt.hash(password, 10);
 
     const created = await pool.query(
-      `INSERT INTO users (username, password, email, name, avatar_url,timezone)
-       VALUES ($1,$2,$3,$4,$5,$6)
-       RETURNING id, name, username, email, signup_date, avatar_url,timezone`,
-      [username, passwordHashed, email, name, avatar_url ?? null,timezone ||'UTC']
+      `INSERT INTO users (username, password, email, name,timezone)
+       VALUES ($1,$2,$3,$4,$5)
+       RETURNING id, name, username, email, signup_date,timezone`,
+      [username, passwordHashed, email, name ,timezone ||'UTC']
     );
 
     const newUser = created.rows[0];
