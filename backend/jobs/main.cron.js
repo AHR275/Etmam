@@ -64,8 +64,8 @@ async function main() {
     // });
 
     if (!shouldRun) continue;
-    await dailyStreak(user,prevDate,todayLocal,todayTasks);
-    await DailyEvaluation(user,prevDate,todayTasks)
+    await dailyStreak(user,prevDate,todayLocal,)
+    await DailyEvaluation(user,prevDate)
     const todayTasks = await GetTodayTasks(user,prevDate);
     await CategoryEvaluation(todayTasks);
       
