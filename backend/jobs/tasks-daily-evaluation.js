@@ -1,5 +1,6 @@
 import { getTodayTasks } from "./getTodayTasks";
 
+
 async function isAllTasksCompletedWithDue(user, prevDate) {
   const {one, daily, weekly, monthly} = await Promise(getTodayTasks(user,prevDate));
 
