@@ -1,4 +1,4 @@
-import { GetTodayTasks } from "./getTodayTasks";
+import { GetTodayTasks } from "./getTodayTasks.js";
 
 
 async function isAllTasksCompletedWithDue(user, prevDate) {
