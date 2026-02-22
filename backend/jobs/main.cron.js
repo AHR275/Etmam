@@ -1,9 +1,9 @@
+import pool from "../shared/databases/db.js";
 import dailyStreak  from "./daily-streak.cron.js";
 import tasksReminder from "./tasks-reminder.cron.js";
 import DailyEvaluation from "./tasks-daily-evaluation.js";
 import CategoryEvaluation from "./tasks-category-evaluation.js";
 import { GetTodayTasks } from "./getTodayTasks.js";
-
 
 
 // // Returns YYYY-MM-DD for "now" in the user's timezone, or for a given date in that timezone

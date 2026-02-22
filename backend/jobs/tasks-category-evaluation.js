@@ -1,5 +1,7 @@
+import pool from "../shared/databases/db";
 
 // Takes output of getTodayTasks(user, prevDate) and updates tasks_category_evaluation
+
 export default async function CategoryEvaluation( todayTasks) {
   // todayTasks = { one, daily, weekly, monthly }
   // each of these has: { dueTasks: [{id, category_id}], missedTasks: [{id, category_id}] }
