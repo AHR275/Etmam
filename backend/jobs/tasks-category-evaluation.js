@@ -1,4 +1,4 @@
-import pool from "../shared/databases/db";
+import pool from "../shared/databases/db.js";
 
 // Takes output of getTodayTasks(user, prevDate) and updates tasks_category_evaluation
 
