@@ -182,7 +182,7 @@ async function handleNewDayForUser(user, prevDate, todayLocal) {
     return;
   }
 
-  await DailyEvaluation(user,totalDue,totalMissed,prevDate)
+  // await DailyEvaluation(user,totalDue,totalMissed,prevDate)
 
   if (!ok) {
     await pool.query(
