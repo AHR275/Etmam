@@ -296,7 +296,7 @@ async function MonthlyCounts(user, prevDate) {
 }
 
 // for daily streak 
-export  async function getTodayTasks(user, prevDate) {
+export  async function GetTodayTasks(user, prevDate) {
   const [one, daily, weekly, monthly] = await Promise.all([
     OneTimeCounts(user, prevDate),
     DailyCounts(user, prevDate),

@@ -1,5 +1,5 @@
 import pool from "../shared/databases/db.js";
-import { getTodayTasks } from "./getTodayTasks.js";
+import { GetTodayTasks } from "./getTodayTasks.js";
 
 // // --------------------- COUNTS (SQL UNCHANGED) ---------------------
 
@@ -153,7 +153,7 @@ import { getTodayTasks } from "./getTodayTasks.js";
 
 
 async function isAllTasksCompletedWithDue(user, prevDate) {
-  const {one, daily, weekly, monthly} = await Promise(getTodayTasks(user,prevDate));
+  const {one, daily, weekly, monthly} = await Promise(GetTodayTasks(user,prevDate));
 
   const totalDue = one.dueTasks.length + daily.dueTasks.length + weekly.dueTasks.length + monthly.dueTasks.length;
   const totalMissed = one.missedTasks.length + daily.missedTasks.length + weekly.missedTasks.length + monthly.missedTasks.length;

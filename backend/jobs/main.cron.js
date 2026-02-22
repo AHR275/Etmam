@@ -2,7 +2,7 @@ import dailyStreak  from "./daily-streak.cron.js";
 import tasksReminder from "./tasks-reminder.cron.js";
 import DailyEvaluation from "./tasks-daily-evaluation.js";
 import CategoryEvaluation from "./tasks-category-evaluation.js";
-import { getTodayTasks } from "./getTodayTasks.js";
+import { GetTodayTasks } from "./getTodayTasks.js";
 
 
 
@@ -66,7 +66,7 @@ async function main() {
     if (!shouldRun) continue;
     await dailyStreak(user,prevDate,todayLocal,todayTasks);
     await DailyEvaluation(user,prevDate,todayTasks)
-    const todayTasks = await getTodayTasks(user,prevDate);
+    const todayTasks = await GetTodayTasks(user,prevDate);
     await CategoryEvaluation(todayTasks);
       
   }
