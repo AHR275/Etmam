@@ -8,7 +8,7 @@ const TasksRoutes = express.Router();
 
 TasksRoutes.post("/",requireAuth, async (req, res) => {
   try {
-    const {user_id} = req.user?.userId; // from auth middleware
+    const user_id = req.user?.userId; // from auth middleware
 
     const {
       title,
@@ -149,7 +149,7 @@ TasksRoutes.get("/", requireAuth,async (req, res) => {
 
 
 
-TasksRoutes.post("/update/:id",requireAuth, async (req, res) => {
+TasksRoutes.patch("/:id",requireAuth, async (req, res) => {
   try {
     const userId=req.user?.userId
     const {id} = req.params; // from auth middleware
@@ -245,7 +245,7 @@ TasksRoutes.post("/update/:id",requireAuth, async (req, res) => {
 
 
 
-TasksRoutes.post("/delete/:id",requireAuth, async (req, res) => {
+TasksRoutes.delete("/:id",requireAuth, async (req, res) => {
   try {
     const {id} = req.params; // from auth middleware
 

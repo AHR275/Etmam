@@ -80,7 +80,7 @@ const evalMap = useMemo(() => {
 
   return (
     <div className="p-6">
-      <div className="max-w-2xl mx-auto">
+      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-8 shadow-sm text-center ">
 
         <h2 className="text-3xl font-semibold text-center mb-6">الأسابيع</h2>
 

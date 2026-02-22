@@ -53,8 +53,8 @@ CategoriesRoutes.get("/",requireAuth, async (req, res) => {
   }
 });
 
-
-CategoriesRoutes.post("/update/:id", async (req, res) => {
+//update  a categorey
+CategoriesRoutes.patch("/:id",requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
     const {name, color}= req.body ; 
@@ -70,7 +70,8 @@ CategoriesRoutes.post("/update/:id", async (req, res) => {
   }
 });
 
-CategoriesRoutes.post("/delete/:id",requireAuth, async (req, res) => {
+// delete a category 
+CategoriesRoutes.delete("/:id",requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
     const user_id = req.user?.userId;

@@ -48,7 +48,8 @@ export default function Register({isSignin }){
     
     const handleSignin = async (e,username,password) => {
         e.preventDefault();
-        setIsLoading(true)
+        setIsLoading(true);
+        await new Promise(r => setTimeout(r, 800));
         try{
     
                 const res = await fetch(`${SERVER_URL}/users/signin`, {
@@ -113,6 +114,8 @@ export default function Register({isSignin }){
                 const data = await res.json();
     
                 if (!res.ok) {
+                    setIsLoading(false)
+
                     setErrors(data.errors || {});
                     setAlert("Failed to create an account  ","Check the information you have inserted ","error")
 
@@ -122,6 +125,7 @@ export default function Register({isSignin }){
                     console.log("Success:", data);
                     
                     setAlert("Created an account  successfully","Your account has been created susuccessfully, start you journey","success")
+                    setIsLoading(false)
 
                     // onClose();
                     // window.location.reload();
@@ -133,7 +137,6 @@ export default function Register({isSignin }){
                     console.error("Fetch failed:", err);
 
             }finally{
-                setIsLoading(false)
             }
             
     
@@ -152,7 +155,7 @@ export default function Register({isSignin }){
     />
       {/* Backdrop */}
  
-        <div  className="relative bg-card border border-border rounded-lg shadow-lg max-w-[500px] w-full max-h-[90vh] overflow-y-auto p-6 z-10">
+        <div  className="relative bg-card border border-border rounded-lg shadow-lg max-w-[500px] w-full max-h-[90vh] overflow-y-auto p-6 z-1">
             <div className="flex items-center justify-between mb-6 sticky top-0 bg-card pb-2">
                 <h2 className="text-xl font-semibold">
                     {isSigninCopy?"Sign In":"Sign Up"}

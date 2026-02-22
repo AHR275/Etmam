@@ -220,6 +220,8 @@ useEffect(() => {
         const body = {  username, email,userId };
         const res = await fetch(`${SERVER_URL}/users/auth/send-verification`, {
         method: "POST",
+      credentials: "include",
+
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
         });
@@ -247,7 +249,7 @@ useEffect(() => {
   
     const handleAddTask = async (task) => {
       setIsLoading(true);
-      task.user_id= user.id; 
+      // task.user_id= user.id; 
     if(task.due_at)task.due_at =   new Date(task.due_at).toISOString();
 
       try {
@@ -290,8 +292,8 @@ useEffect(() => {
     if(task.due_at)task.due_at =   new Date(task.due_at).toISOString();
     console.log(id); 
     try {
-        const res = await fetch(`${SERVER_URL}/tasks/update/${id}`, {
-          method: "POST",
+        const res = await fetch(`${SERVER_URL}/tasks/${id}`, {
+          method: "PATCH",
           headers: {
             "Content-Type": "application/json",
           },
@@ -329,8 +331,8 @@ useEffect(() => {
 
     console.log(id); 
     try {
-        const res = await fetch(`${SERVER_URL}/tasks/delete/${id}`, {
-          method: "POST",
+        const res = await fetch(`${SERVER_URL}/tasks/${id}`, {
+          method: "DELETE",
           headers: {
             "Content-Type": "application/json",
           },
@@ -449,8 +451,10 @@ useEffect(() => {
 
         // const id= initialCategory.id;
         // const body = { name, color};
-        const res = await fetch(`${SERVER_URL}/categories/delete/${id}`, {
-          method: "POST",
+        const res = await fetch(`${SERVER_URL}/categories/${id}`, {
+          method: "DELETE",
+          credentials: "include",
+
           headers: { "Content-Type": "application/json" },
           // body: JSON.stringify(body),
         });
@@ -525,7 +529,8 @@ useEffect(() => {
     const body = { name, color,user_id };
     const res = await fetch(`${SERVER_URL}/categories`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      headers: { "Content-Type": "application/json"},
       body: JSON.stringify(body),
     });
     const data = await res.json();
@@ -542,8 +547,10 @@ useEffect(() => {
     setIsLoading(true);
     const id= initialCategory.id;
     const body = { name, color};
-    const res = await fetch(`${SERVER_URL}/categories/update/${id}`, {
-      method: "POST",
+    const res = await fetch(`${SERVER_URL}/categories/${id}`, {
+      method: "PATCH",
+      credentials: "include",
+
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });   
