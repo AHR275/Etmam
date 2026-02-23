@@ -1,0 +1,145 @@
+import { useContext } from "react";
+import { useMemo, useState } from "react";
+import { TasksContext } from "../pages/dashboard";
+
+function clamp(n, min = 0, max = 100) {
+  return Math.max(min, Math.min(max, n));
+}
+
+function percent(done, total) {
+  if (!total || total <= 0) return 0;
+  return clamp(Math.round((done / total) * 100));
+}
+
+/**
+ * Props:
+ * categories: Array<{ name: string, color: string, total_done: number, total_due: number }>
+ */
+export default function CategoryEvaluation() {
+  const categories = useContext(TasksContext).categoryEvaluation;
+  const normalized = useMemo(() => {
+    return categories.map((c) => {
+      const total = Number(c.total_due ?? 0);
+      const done = Number(c.total_done ?? 0);
+      return {
+        name: c.name,
+        color: c.color || "#3b82f6",
+        total,
+        done,
+        pct: percent(done, total),
+      };
+    });
+  }, [categories]);
+
+  const [activeIndex, setActiveIndex] = useState(() => (normalized.length ? 0 : -1));
+  const active = activeIndex >= 0 ? normalized[activeIndex] : null;
+
+  return (
+    <div dir="ltr" className="w-full max-w-lg rounded-2xl border border-border bg-card p-8 shadow-sm text-center">
+      {/* Title */}
+      <div className="mb-4">
+        <h2 className="text-xl font-semibold text-foreground">Category evaluation</h2>
+        <p className="text-sm text-muted-foreground">
+          Each bar shows the completion percentage for that category.
+        </p>
+      </div>
+
+      {/* Bars */}
+      <div className=" h-[336px]  overflow-y-auto ">
+        {normalized.map((c, idx) => {
+          const isActive = idx === activeIndex;
+
+          return (
+            <button
+              key={`${c.name}-${idx}`}
+              type="button"
+              onClick={() => setActiveIndex(idx)}
+              className={[
+                "w-full flex items-center gap-3 rounded-xl p-2 transition",
+                "hover:bg-muted/40",
+                isActive ? "bg-muted/60" : "bg-transparent",
+              ].join(" ")}
+              aria-label={`Select ${c.name}`}
+            >
+              {/* Progress track */}
+              <div className="flex-1">
+                <div className="h-5 rounded-full bg-muted overflow-hidden border border-border">
+                  <div
+                    className="h-full rounded-full transition-all duration-500"
+                    style={{
+                      width: `${c.pct}%`,
+                      backgroundColor: c.color,
+                    }}
+                  />
+                </div>
+
+                {/* small helper line */}
+                <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
+                  <span>{c.pct}%</span>
+                  <span>
+                    {c.done} / {c.total || 0}
+                  </span>
+                </div>
+              </div>
+
+              {/* Category label */}
+              <div className="min-w-[110px] text-right">
+                <div className="text-sm font-medium text-foreground">{c.name}</div>
+                <div className="text-xs text-muted-foreground">Category</div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Details card */}
+      <div className="mt-6">
+        {active ? (
+          <div
+            className="rounded-2xl border p-4 bg-card shadow-sm"
+            style={{
+              borderColor: active.color,
+            }}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <div className="text-lg font-semibold" style={{ color: active.color }}>
+                  {active.name}
+                </div>
+                <div className="text-sm text-muted-foreground">Selected category</div>
+              </div>
+
+              <div
+                className="rounded-xl border px-4 py-2 text-center"
+                style={{
+                  borderColor: active.color,
+                  color: active.color,
+                }}
+              >
+                <div className="text-sm font-semibold">
+                  {active.done} / {active.total || 0}
+                </div>
+                <div className="text-xs opacity-80">done / total</div>
+              </div>
+            </div>
+
+            <div className="mt-4 h-3 rounded-full bg-muted overflow-hidden border border-border">
+              <div
+                className="h-full rounded-full transition-all duration-500"
+                style={{ width: `${active.pct}%`, backgroundColor: active.color }}
+              />
+            </div>
+
+            <div className="mt-2 text-xs text-muted-foreground">
+              Completion: <span style={{ color: active.color, fontWeight: 600 }}>{active.pct}%</span>
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-border p-4 text-sm text-muted-foreground">
+            No categories to display.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -11,7 +11,7 @@ import VerificationEmailDialog from "../components/verificationEmail-dialog";
 import Alert from "../components/alert";
 import { SERVER_URL } from "../app/js/config";
 import IsAuth from "../app/js/Auth";
-import { getCategories, getDailyEvaluation, getTasks , updateUserData} from "../app/js/userData";
+import { getCategories, getDailyEvaluation, getTasks, getCategoryEvaluation , updateUserData} from "../app/js/userData";
 // import verificationEmail from "./js/verificationEmail";
 // import dailyStreak from "../components/dailyStreak";
 import DailyStreak from "../components/dailyStreak";
@@ -60,14 +60,15 @@ export default function Dashboard(){
 
   const today = new Date();
 
-  const from = shiftDaysInTZ(today, -50);
-  const to = shiftDaysInTZ(today, 10);
+  const from = shiftDaysInTZ(today, -40);
+  const to = shiftDaysInTZ(today, 7);
 
   const [user,setUser]=useState([{}]);
   const [isUser,setIsUser]=useState(false)
   const [categories,setCategories]= useState([{}])
   const [tasks,setTasks]=useState([{}]);
   const [dailyEvaluation,setDailyEvaluation]=useState([{}]);
+  const [categoryEvaluation,setCategoryEvaluation]=useState([{}]);
 
   const [isCategoriesUpdated,setIsCategoriesUpdated]=useState(true);
   const [isTasksUpdated,setIsTasksUpdated]=useState(true);
@@ -123,10 +124,12 @@ useEffect(() => {
       }
 
       // run requests in parallel for speed
-      const [categoriesInfo, tasksInfo, dailyEvaluationInfo] = await Promise.all([
+      const [categoriesInfo, tasksInfo, dailyEvaluationInfo,categoryEvaluationInfo] = await Promise.all([
         getCategories(user.id),
         getTasks(user.id),
         getDailyEvaluation(user.id, from, to),
+        getCategoryEvaluation(),
+        
       ]);
 
       // update user data (timezone etc)
@@ -140,6 +143,8 @@ useEffect(() => {
       setCategories(categoriesInfo ?? []);
       setTasks(tasksInfo ?? []);
       setDailyEvaluation(dailyEvaluationInfo ?? []);
+      setCategoryEvaluation(categoryEvaluationInfo??[]);
+      console.log(categoryEvaluationInfo)
 
       setIsCategoriesUpdated(true);
       setIsTasksUpdated(true);
@@ -702,7 +707,9 @@ useEffect(() => {
               onEditTask:openEditDialog,
               onDeleteTask:handleDeleteTask,
               onToggleComplete:handleToggleComplete,
-              evaluations:dailyEvaluation,
+              dailyEvaluation,
+              categoryEvaluation
+
             }}>
 
               <TaskList/>

@@ -1,7 +1,8 @@
 import { Plus } from "lucide-react";
 import { TaskCard } from "./task-card";
 import { DateNavigation } from "./date-navigation";
-import { MonthlyRateTracker } from "./monthly-rate-tracker";
+// import ev from "./evaluationTracker";
+import EvaluationTracker from "./evaluationTracker";
 import { useContext, useMemo } from "react";
 import { TasksContext } from "../pages/dashboard";
 import { SidebarContext } from "../pages/dashboard";
@@ -137,7 +138,7 @@ function getAnchorDateISO(task, dateStr) {
 
 
 export function TaskList() {
-  const { tasks, selectedSection, selectedDate, onSelectDate, onAddTask,evaluations } = useContext(TasksContext);
+  const { tasks, selectedSection, selectedDate, onSelectDate, onAddTask } = useContext(TasksContext);
 
   // Make "today" consistent with selectedDate format
   const todayStr = useMemo(() => toDateOnlyISO(new Date()), []);
@@ -237,7 +238,7 @@ export function TaskList() {
     <div className="px-6 ">
       <div className="max-w-4xl mx-auto">
         {selectedSection === "monthlyRate" ? (
-          <MonthlyRateTracker evaluations={evaluations} />
+          <EvaluationTracker />
         ) : (
           <>
             {selectedSection === "today" && (

@@ -1,6 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState ,useContext} from "react";
+import { TasksContext } from "../pages/dashboard";
 
-export function MonthlyRateTracker({ evaluations = [] }) {
+export default function DailyEvaluation() {
+  const evaluations = useContext(TasksContext).dailyEvaluation;
   const [selected, setSelected] = useState(null);
   console.log("monght evaty ", evaluations)
   // Map DB data by date for O(1) lookup
@@ -33,8 +35,8 @@ const evalMap = useMemo(() => {
 
   // ---- Range: 50 days before today + 2 weeks after this week ----
   const today = new Date();
-  const rangeStart = startOfWeekMon(addDays(today, -50));
-  const rangeEnd = addDays(endOfWeekSun(today), 14);
+  const rangeStart = startOfWeekMon(addDays(today, -33));
+  const rangeEnd = addDays(endOfWeekSun(today), 7);
 
   // ---- Build weeks ----
   const weeks = useMemo(() => {
@@ -79,7 +81,7 @@ const evalMap = useMemo(() => {
   };
 
   return (
-    <div className="p-6">
+    
       <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-8 shadow-sm text-center ">
 
         <h2 className="text-3xl font-semibold text-center mb-6">الأسابيع</h2>
@@ -179,6 +181,6 @@ const evalMap = useMemo(() => {
 
 
       </div>
-    </div>
+    
   );
 }

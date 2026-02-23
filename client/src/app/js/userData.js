@@ -79,7 +79,7 @@ export async function getTasks(user_id) {
 export async function getDailyEvaluation(user_id,from,to) {
   const body= {from,to}
   try {
-    const res = await fetch(`${SERVER_URL}/evaluation/${from}/${to}`, {
+    const res = await fetch(`${SERVER_URL}/evaluation/daily/${from}/${to}`, {
       method: "GET",
       credentials: "include",
       // body: JSON.stringify(body)
@@ -99,6 +99,34 @@ export async function getDailyEvaluation(user_id,from,to) {
 
 
     return dailyEvaluation// ✅ always array
+  } catch (error) {
+    console.error(error.message);
+    return [];
+  }
+}
+export async function getCategoryEvaluation() {
+  // const body= {from,to}
+  try {
+    const res = await fetch(`${SERVER_URL}/evaluation/category`, {
+      method: "GET",
+      credentials: "include",
+      // body: JSON.stringify(body)
+    });
+
+    if (res.status === 401) {
+      return [];
+    }
+
+    if (!res.ok) {
+      console.error("get category evaluation  failed:", res.status, await res.text());
+      return [];
+    }
+
+    const categoryEvaluation = await res.json();
+    if (!Array.isArray(categoryEvaluation)) return [];
+
+
+    return categoryEvaluation// ✅ always array
   } catch (error) {
     console.error(error.message);
     return [];
