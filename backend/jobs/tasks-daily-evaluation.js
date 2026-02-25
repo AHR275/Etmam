@@ -13,9 +13,9 @@ async function isAllTasksCompletedWithDue(user, prevDate) {
 
 export default async function DailyEvaluation(user,prevDate) {
   const {totalDue,totalMissed,ok}=isAllTasksCompletedWithDue(user,prevDate)
-  if(!ok){
-    return console.error("it is not ok ")
-  }
+  // if(!ok){
+  //   return console.error("it is not ok ")
+  // }
   if (totalDue === 0) return; // ✅ safety guard
   const totalDone= totalDue- totalMissed;
   let status; 
