@@ -82,7 +82,7 @@ async function OneTimeCounts(user, prevDate) {
    return {dueTasks,missedTasks}
   } catch (error) {
     console.error("OneTimeCounts:", error.message);
-    return { dueTasks:[], missedRows: []  };
+    return { dueTasks:[], missedTasks: []  };
   }
 }
 
@@ -141,7 +141,7 @@ async function DailyCounts(user, prevDate) {
    return {dueTasks,missedTasks}
   } catch (error) {
     console.error("DailyCounts:", error.message);
-    return { dueTasks:[], missedRows: []  };
+    return { dueTasks:[], missedTasks: []  };
   }
 }
 
@@ -205,7 +205,7 @@ async function WeeklyCounts(user, prevDate) {
    return {dueTasks,missedTasks}
   } catch (error) {
     console.error("WeeklyCounts:", error.message);
-    return { dueTasks:[], missedRows: []  };
+    return { dueTasks:[], missedTasks: []  };
   }
 }
 
