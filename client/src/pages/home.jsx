@@ -1,15 +1,16 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import logo from "../imgs/etmam_logo.png"
 
 export default function Home() {
   return (
     <div className="min-h-screen bg-background">
       {/* Top bar */}
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1">
           {/* Logo */}
-          <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center border border-primary/20">
-            <span className="text-primary font-bold text-lg">A</span>
+          <div className="h-13 w-13 rounded-xl  flex items-center justify-center  ">
+            <img src={logo} alt="Etmam Logo"/>
           </div>
 
           {/* Brand */}
@@ -109,7 +110,7 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="mx-auto max-w-6xl px-6 pb-10 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} AHR275. All rights reserved.
+        © {new Date().getFullYear()} Etmam. All rights reserved.
       </footer>
     </div>
   );

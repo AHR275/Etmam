@@ -10,6 +10,11 @@ import Dashboard from "../pages/dashboard";
 import NotFound from "../pages/notfound";
 import Forbidden from "../pages/forbidden";
 import Profile from "../pages/profile";
+
+// dashborad pages 
+import TodayTasks from "../pages/pages/todayTasksPage";
+import EvaluationTracker from "../pages/pages/evaluationTrackerPage";
+
 export default function AppRoutes() {
   return (
     <Routes>
@@ -20,7 +25,14 @@ export default function AppRoutes() {
 
       {/* protected: any logged-in user */}
       <Route element={<RequireAuth />}>
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard" element={<Dashboard />} >
+          <Route index element={<TodayTasks />} />
+          <Route path="/dashboard/evaluation" element={<EvaluationTracker />} />
+          {/* <Route path="/weekly" element={<WeeklyPage />} />
+          <Route path="/monthly" element={<MonthlyPage />} />
+          <Route path="/undone" element={<UndonePage />} />
+          <Route path="/category/:categoryId" element={<CategoryPage />} /> */}
+        </Route>
         <Route path="/profile" element={<Profile />} />
       </Route>
 

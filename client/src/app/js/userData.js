@@ -79,7 +79,7 @@ export async function getTasks(user_id) {
 export async function getDailyEvaluation(user_id,from,to) {
   const body= {from,to}
   try {
-    const res = await fetch(`${SERVER_URL}/evaluation/daily/${from}/${to}`, {
+    const res = await fetch(`${SERVER_URL}/evaluations/daily/${from}/${to}`, {
       method: "GET",
       credentials: "include",
       // body: JSON.stringify(body)
@@ -107,7 +107,7 @@ export async function getDailyEvaluation(user_id,from,to) {
 export async function getCategoryEvaluation() {
   // const body= {from,to}
   try {
-    const res = await fetch(`${SERVER_URL}/evaluation/category`, {
+    const res = await fetch(`${SERVER_URL}/evaluations/category`, {
       method: "GET",
       credentials: "include",
       // body: JSON.stringify(body)

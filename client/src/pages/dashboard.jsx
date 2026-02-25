@@ -1,37 +1,72 @@
-import { createContext, useEffect, useContext, useState } from "react";
+import { createContext, useEffect, useMemo, useState } from "react";
 import { Moon, Sun, Menu } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
+
 import { Sidebar } from "../components/sidebar";
-import { TaskList } from "../components/task-list";
+import LoadingScreen from "../components/loadingScreen";
+import Alert from "../components/alert";
+
 import { TaskDialog } from "../components/task-dialog";
 import { CategoryDialog } from "../components/category-dialog";
-import LoadingScreen from "../components/loadingScreen";
-import Register from "../components/register";
-import VerificationEmailDialog from "../components/verificationEmail-dialog";
-import Alert from "../components/alert";
+
 import { SERVER_URL } from "../app/js/config";
 import IsAuth from "../app/js/Auth";
-import { getCategories, getDailyEvaluation, getTasks, getCategoryEvaluation , updateUserData} from "../app/js/userData";
-// import verificationEmail from "./js/verificationEmail";
-// import dailyStreak from "../components/dailyStreak";
+import {
+  getCategories,
+  getDailyEvaluation,
+  getTasks,
+  getCategoryEvaluation,
+  updateUserData,
+} from "../app/js/userData";
+
 import DailyStreak from "../components/dailyStreak";
-// import pool from "../../../backend/shared/databases/db";
 
-
-// export const SidebarContext = useContext();
 export const SidebarContext = createContext(null);
 export const TasksContext = createContext(null);
-export default function Dashboard(){
-  const navigate= useNavigate() ;
-    const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-    const [isDark,setIsDark]=useState(false);
-    const [isLoading,setIsLoading]=useState(false);
-     
-    
-    const toYMDInTZ = (dateLike, tz = userTimeZone) => {
-    // en-CA gives YYYY-MM-DD format reliably
+export default function Dashboard() {
+  const navigate = useNavigate();
+  const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  // ---------------- UI states ----------------
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  // alerts
+  const [isAlert, setIsAlert] = useState(false);
+  const [alertVariant, setAlertVariant] = useState("info");
+  const [alertTitle, setAlertTitle] = useState("");
+  const [alertDescription, setAlertDescription] = useState("");
+  const setAlert = (title, description, variant = "info") => {
+    setIsAlert(true);
+    setAlertTitle(title);
+    setAlertDescription(description);
+    setAlertVariant(variant);
+  };
+
+  // dialogs
+  const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState(null);
+
+  const [isCategoryDialogOpen, setIsCategoryDialogOpen] = useState(false);
+  const [editingCategory, setEditingCategory] = useState(null);
+
+  // ---------------- Data states ----------------
+  const [user, setUser] = useState(null);
+  const [isUser, setIsUser] = useState(false);
+
+  const [categories, setCategories] = useState([]);
+  const [tasks, setTasks] = useState([]);
+  const [dailyEvaluation, setDailyEvaluation] = useState([]);
+  const [categoryEvaluation, setCategoryEvaluation] = useState([]);
+
+  // refresh flags
+  const [refreshCategories, setRefreshCategories] = useState(0);
+  const [refreshTasks, setRefreshTasks] = useState(0);
+
+  // ---------------- Date range for evaluation ----------------
+  const toYMDInTZ = (dateLike, tz = userTimeZone) => {
     return new Intl.DateTimeFormat("en-CA", {
       timeZone: tz,
       year: "numeric",
@@ -39,389 +74,106 @@ export default function Dashboard(){
       day: "2-digit",
     }).format(new Date(dateLike));
   };
+
   const shiftDaysInTZ = (dateLike, days, tz = userTimeZone) => {
-  // Get YYYY-MM-DD in that timezone
-  const ymd = toYMDInTZ(dateLike, tz);
+    const ymd = toYMDInTZ(dateLike, tz);
+    const [y, m, d] = ymd.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    dt.setUTCDate(dt.getUTCDate() + days);
 
-  // Convert to UTC date at midnight to avoid DST issues
-  const [y, m, d] = ymd.split("-").map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d));
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: tz,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(dt);
+  };
 
-  dt.setUTCDate(dt.getUTCDate() + days);
+  const today = useMemo(() => new Date(), []);
+  const from = useMemo(() => shiftDaysInTZ(today, -40), [today]);
+  const to = useMemo(() => shiftDaysInTZ(today, 7), [today]);
 
-  // Format again in timezone
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: tz,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(dt);
-};
-
-  const today = new Date();
-
-  const from = shiftDaysInTZ(today, -40);
-  const to = shiftDaysInTZ(today, 7);
-
-  const [user,setUser]=useState([{}]);
-  const [isUser,setIsUser]=useState(false)
-  const [categories,setCategories]= useState([{}])
-  const [tasks,setTasks]=useState([{}]);
-  const [dailyEvaluation,setDailyEvaluation]=useState([{}]);
-  const [categoryEvaluation,setCategoryEvaluation]=useState([{}]);
-
-  const [isCategoriesUpdated,setIsCategoriesUpdated]=useState(true);
-  const [isTasksUpdated,setIsTasksUpdated]=useState(true);
-
-  const [errors,setErrors]=useState({});
-
-  // alert states 
-  const [isAlert,setIsAlert]=useState(false);
-  const [alertVariant,setAlertVariant]=useState('info');
-  const [alertTitle,setAlertTitle]=useState('');
-  const [alertDescription,setAlertDescription]=useState('');
-  
-
-  const CloseAlert=()=>{
-    setIsAlert(false);
-  }
-
-  async function checkAuth() {
-
-    const [isAuthed, userinfo ] = await IsAuth();
-    if(isAuthed){
-
+  // ---------------- Auth ----------------
+  useEffect(() => {
+    (async () => {
+      const [authed, userinfo] = await IsAuth();
+      if (!authed) return navigate("/login");
       setIsUser(true);
       setUser(userinfo);
-    }
-    else{
-      navigate("/login")
-    }
+    })();
+  }, [navigate]);
 
-  }
+  // auto close alert
   useEffect(() => {
+    if (!isAlert) return;
+    const t = setTimeout(() => setIsAlert(false), 5000);
+    return () => clearTimeout(t);
+  }, [isAlert]);
 
-    checkAuth();
-  }, []);
+  // ---------------- Load dashboard data ONCE per refresh ----------------
   useEffect(() => {
-  if (!isAlert) return;
-  const t = setTimeout(() => setIsAlert(false), 5000);
-  return () => clearTimeout(t);
-}, [isAlert]);
-useEffect(() => {
-  let cancelled = false;
+    let cancelled = false;
 
-  async function loadDashboardData() {
-    // if user not ready -> don't load
-    if (!isUser || !user?.id) return;
+    async function load() {
+      if (!isUser || !user?.id) return;
 
-    try {
-      if (!cancelled) setIsLoading(true);
+      try {
+        if (!cancelled) setIsLoading(true);
 
-      // open verify dialog early (optional)
-      if (!user.email_verified && !cancelled) {
-        setIsVerificationEmailDialogOpen(true);
+        const [categoriesInfo, tasksInfo, dailyInfo, categoryInfo] =
+          await Promise.all([
+            getCategories(user.id),
+            getTasks(user.id),
+            getDailyEvaluation(user.id, from, to),
+            getCategoryEvaluation(),
+          ]);
+
+        await updateUserData({
+          timezone: userTimeZone,
+          username: user.username,
+        });
+
+        if (cancelled) return;
+
+        setCategories(categoriesInfo ?? []);
+        setTasks(tasksInfo ?? []);
+        setDailyEvaluation(dailyInfo ?? []);
+        setCategoryEvaluation(categoryInfo ?? []);
+      } catch (err) {
+        console.error("load dashboard error:", err);
+        setAlert("Error", "Failed to load dashboard data", "error");
+      } finally {
+        if (!cancelled) setIsLoading(false);
       }
-
-      // run requests in parallel for speed
-      const [categoriesInfo, tasksInfo, dailyEvaluationInfo,categoryEvaluationInfo] = await Promise.all([
-        getCategories(user.id),
-        getTasks(user.id),
-        getDailyEvaluation(user.id, from, to),
-        getCategoryEvaluation(),
-        
-      ]);
-
-      // update user data (timezone etc)
-      await updateUserData({
-        timezone: userTimeZone,
-        username: user.username,
-      });
-
-      if (cancelled) return;
-
-      setCategories(categoriesInfo ?? []);
-      setTasks(tasksInfo ?? []);
-      setDailyEvaluation(dailyEvaluationInfo ?? []);
-      setCategoryEvaluation(categoryEvaluationInfo??[]);
-      console.log(categoryEvaluationInfo)
-
-      setIsCategoriesUpdated(true);
-      setIsTasksUpdated(true);
-    } catch (err) {
-      console.error("loadDashboardData error:", err);
-    } finally {
-      if (!cancelled) setIsLoading(false);
     }
-  }
 
-  loadDashboardData();
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [isUser, user?.id, refreshCategories, refreshTasks, from, to, userTimeZone, user?.username]);
 
-  return () => {
-    cancelled = true;
-  };
-}, [isUser, user?.id, isCategoriesUpdated, isTasksUpdated, from, to, userTimeZone, user?.username, user?.email_verified]);
-
-
-
-  const [selectedSection, setSelectedSection] = useState("today");
-  const [selectedDate, setSelectedDate] = useState(
-    new Date().toISOString().split("T")[0]
-  );
-  // console.log(selectedDate);
-  const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false);
-  const [isCategoryDialogOpen, setIsCategoryDialogOpen] = useState(false);
-  const [isSignupDialogOpen,setIsSignupDialogOpen]= useState(false);
-  const [isVerificationEmailDialogOpen,setIsVerificationEmailDialogOpen]= useState(false);
-  const [editingTask, setEditingTask] = useState(null);
-  const [editingCategory, setEditingCategory] = useState(null);
-
-  const setAlert =(title,description,variant)=>{
-        setIsAlert(true);
-        setAlertTitle(title);
-        setAlertDescription(description);
-        setAlertVariant(variant);
-  }
-
+  // ---------------- Theme ----------------
   const toggleTheme = () => {
     setIsDark((v) => !v);
     document.documentElement.classList.toggle("dark");
   };
 
-
-    const handleVerificationEmail = async(e,email)=>{
-           
-            e.preventDefault();
-            setIsLoading(true)
-            setErrors({});
-      try{
-        if (email !== user.email) {
-                  // 1️⃣ Check if email already exists
-          const res = await fetch(`${SERVER_URL}/users/email`, {
-            method: "PATCH",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email }),
-          });
-
-          const data = await res.json();
-          if (!res.ok) {
-            setErrors(data.errors || {});
-            setAlert("Failed Verify Email",
-              data?.errors?.email || data?.message || "Something went wrong",
-              "error");
-
-            setIsLoading(false); 
-            return;
-          }
-
-
-          // console.log("Changed email:", res.rows[0].email);
-          console.log("Changed email:", data.email);
-
-        }
-            
-      const [userId,username]=[ user.id,user.username,]
-        const body = {  username, email,userId };
-        const res = await fetch(`${SERVER_URL}/users/auth/send-verification`, {
-        method: "POST",
-      credentials: "include",
-
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-        setErrors(data.errors || {});
-        return;
-        }
-            console.log("Success:", data);
-            setAlert("Sent Email",data.message,"info");
-
-            setIsVerificationEmailDialogOpen(false);
-            // window.location.reload();
-      } 
-      catch (err) {
-              console.error("Fetch failed:", err);
-      }finally{
-          setIsLoading(false)
-      }
-            
-    
-            
-      };
-    
-  
-    const handleAddTask = async (task) => {
-      setIsLoading(true);
-      // task.user_id= user.id; 
-    if(task.due_at)task.due_at =   new Date(task.due_at).toISOString();
-
-      try {
-        const res = await fetch(`${SERVER_URL}/tasks`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include", // important for auth
-          body: JSON.stringify(task),
-        });
-
-        const data = await res.json();
-
-        if (!res.ok) {
-          console.error("Create task failed:", data);
-          return;
-        }
-
-        console.log("Task created:", data);
-
-        // optional: update local state instead of reload
-        // window.location.reload();
-        setIsTasksUpdated(false);
-      } catch (err) {
-        console.error("Submit task error:", err);
-      }finally{
-        setIsLoading(false);
-        setIsTaskDialogOpen(false);
-      }
-
-    };
-
-  
-
-  const handleEditTask = async (task) => {
-    setIsLoading(true);
-
-    const id= task.id;
-    if(task.due_at)task.due_at =   new Date(task.due_at).toISOString();
-    console.log(id); 
-    try {
-        const res = await fetch(`${SERVER_URL}/tasks/${id}`, {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include", // important for auth
-          body: JSON.stringify(task),
-        });
-
-        const data = await res.json();
-
-        if (!res.ok) {
-          console.error("Update task failed:", data);
-          // console.error("remidnder :", task.reminder , typeof(task.reminder.before_minutes));
-          return;
-        }
-
-        console.log("Task updated:", data);
-
-        // optional: update local state instead of reload
-        // window.location.reload();
-        setIsTasksUpdated(false);
-      } catch (err) {
-        console.error("Submit task error:", err);
-      }finally{ 
-        setIsLoading(false);
-        setEditingTask(null);
-        setIsTaskDialogOpen(false);
-      }
-
-      // setIsTaskDialogOpen(false);
+  // ---------------- Task CRUD (shared to pages via context) ----------------
+  const openAddTaskDialog = () => {
+    if (!isUser) {
+      setAlert("Login required", "Please sign in first", "warning");
+      return;
+    }
+    if (!categories.length) {
+      setIsCategoryDialogOpen(true);
+      return;
+    }
+    setEditingTask(null);
+    setIsTaskDialogOpen(true);
   };
 
-  const handleDeleteTask = async(task) => {
-    const id= task.id;
-    task.due_at =  new Date(task.due_at).toISOString();
-
-    console.log(id); 
-    try {
-        const res = await fetch(`${SERVER_URL}/tasks/${id}`, {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include", // important for auth
-          body: JSON.stringify(task),
-        });
-
-        const data = await res.json();
-
-        if (!res.ok) {
-          console.error("delete task failed:", data);
-          // console.error("remidnder :", task.reminder , typeof(task.reminder.before_minutes));
-          return;
-        }
-
-        console.log("Task deleted:", data);
-
-        // optional: update local state instead of reload
-        // window.location.reload();
-        setIsTasksUpdated(false);
-      } catch (err) {
-        console.error("Submit task error:", err);
-      }finally{
-        setIsLoading(false)
-      }
-
-      // setIsTaskDialogOpen(false);
-      // setEditingTask(null);
-      // setIsTaskDialogOpen(false);
-  };
-  const handleCompleteTask=async(task_id)=>{
-  try {
-    const res = await fetch(`${SERVER_URL}/tasks/${task_id}/complete`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({  date:selectedDate}), // ✅
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) console.log("complete failed:", res.status, data);
-    else console.log("complete done : " , res.status, data)
-  } catch (error) {
-    console.error(error.message);
-  }
-  }
-  const handleUnCompleteTask=async(task_id)=>{
-    try {
-      
-      await fetch(`${SERVER_URL}/tasks/${task_id}/complete`, {
-        method: "DELETE",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ date: selectedDate }),
-      });
-    } catch (error) {
-      console.error(error.message)
-    }
-    
-  }
-
-  const handleToggleComplete =async (task_id,completedDates) => {
-    setIsLoading(true);
-    try {
-
-    const isCompletedToday = completedDates?.some((c) => {
-      return toYMDInTZ(c.completed_on, userTimeZone) === selectedDate;
-    });
-
-    if (isCompletedToday) {
-      await handleUnCompleteTask(task_id);
-    } else {
-      await handleCompleteTask(task_id);
-    }
-    } catch (error) {
-      console.error(error.message)
-    }finally{
-      setIsLoading(false);
-      setIsTasksUpdated(false);
-
-    }
-  };
-
-  const openEditDialog = (task) => {
+  const openEditTaskDialog = (task) => {
     setEditingTask(task);
     setIsTaskDialogOpen(true);
   };
@@ -431,59 +183,137 @@ useEffect(() => {
     setEditingTask(null);
   };
 
-  const closeSignupDialog= () =>{
-    setIsSignupDialogOpen(false);
-  };
-  const onAddCategory=()=>{
-    if(isUser)setIsCategoryDialogOpen(true);
-    else setIsSignupDialogOpen(true);
-    
-  }
-  const onAddTask=()=>{
-    if(isUser &&categories.length>0)setIsTaskDialogOpen(true);
-    else if(isUser && categories.length===0) setIsCategoryDialogOpen(true);
-    else setIsSignupDialogOpen(true);
-    
-  }
- 
-
-  const handleDeleteCategory = async (id) => {
-    // e.preventDefault();
+  const handleAddTask = async (task) => {
     setIsLoading(true);
-    // if (!name.trim()) return;
-    try{
- 
+    try {
+      const payload = { ...task };
+      if (payload.due_at) payload.due_at = new Date(payload.due_at).toISOString();
 
-        // const id= initialCategory.id;
-        // const body = { name, color};
-        const res = await fetch(`${SERVER_URL}/categories/${id}`, {
-          method: "DELETE",
-          credentials: "include",
+      const res = await fetch(`${SERVER_URL}/tasks`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(payload),
+      });
 
-          headers: { "Content-Type": "application/json" },
-          // body: JSON.stringify(body),
-        });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        console.error("Create task failed:", data);
+        setAlert("Error", data?.message || "Failed to create task", "error");
+        return;
+      }
 
-        const data = await res.json();
-        if (!res.ok) {
-          setErrors(data.CategoryErrors || {});
-          return;
-        }
-        // console.log("Success:", data);
-
-      
-     setIsCategoriesUpdated(false);
-          // onClose();
-      // window.location.reload();
-    } 
-    catch (err) {
-            console.error("Fetch failed:", err);
-    }finally{
-        setIsLoading(false)
+      setRefreshTasks((n) => n + 1);
+      setAlert("Success", "Task created", "success");
+    } catch (e) {
+      console.error(e);
+      setAlert("Error", "Failed to create task", "error");
+    } finally {
+      setIsLoading(false);
+      setIsTaskDialogOpen(false);
     }
-       
-    setIsCategoriesUpdated(false)
-  
+  };
+
+  const handleEditTask = async (task) => {
+    setIsLoading(true);
+    try {
+      const payload = { ...task };
+      const id = payload.id;
+      if (payload.due_at) payload.due_at = new Date(payload.due_at).toISOString();
+
+      const res = await fetch(`${SERVER_URL}/tasks/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        console.error("Update task failed:", data);
+        setAlert("Error", data?.message || "Failed to update task", "error");
+        return;
+      }
+
+      setRefreshTasks((n) => n + 1);
+      setAlert("Success", "Task updated", "success");
+    } catch (e) {
+      console.error(e);
+      setAlert("Error", "Failed to update task", "error");
+    } finally {
+      setIsLoading(false);
+      setIsTaskDialogOpen(false);
+      setEditingTask(null);
+    }
+  };
+
+  const handleDeleteTask = async (task) => {
+    setIsLoading(true);
+    try {
+      const id = task.id;
+
+      const res = await fetch(`${SERVER_URL}/tasks/${id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(task),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        console.error("Delete task failed:", data);
+        setAlert("Error", data?.message || "Failed to delete task", "error");
+        return;
+      }
+
+      setRefreshTasks((n) => n + 1);
+      setAlert("Success", "Task deleted", "success");
+    } catch (e) {
+      console.error(e);
+      setAlert("Error", "Failed to delete task", "error");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // completion uses date string passed by page
+  const toggleComplete = async (task_id, completedDates, dateStr) => {
+    console.log(dateStr,typeof(dateStr));
+    setIsLoading(true);
+    try {
+      const isCompleted = completedDates?.some(
+        (c) => toYMDInTZ(c.completed_on, userTimeZone) === dateStr
+      );
+
+      const method = isCompleted ? "DELETE" : "POST";
+
+      const res = await fetch(`${SERVER_URL}/tasks/${task_id}/complete`, {
+        method,
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ date: dateStr }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        console.error("toggle complete failed:", res.status, data);
+        setAlert("Error", data?.message || "Failed to update completion", "error");
+        return;
+      }
+
+      setRefreshTasks((n) => n + 1);
+    } catch (e) {
+      console.error(e);
+      setAlert("Error", "Failed to update completion", "error");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // ---------------- Category CRUD (keep what you already had) ----------------
+  const onAddCategory = () => {
+    if (isUser) setIsCategoryDialogOpen(true);
+    else setAlert("Login required", "Please sign in first", "warning");
   };
 
   const openEditCategoryDialog = (category) => {
@@ -496,131 +326,154 @@ useEffect(() => {
     setEditingCategory(null);
   };
 
-  const closeVerificationEmailDialog=()=>{
-    setIsVerificationEmailDialogOpen(false);
-  }
-
-  const handleLogout= async(e)=>{
-    e.preventDefault();
+  const handleDeleteCategory = async (id) => {
     setIsLoading(true);
-    try{
-
-            const res = await fetch(`${SERVER_URL}/users/logout`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-           
-        });
-
-        const data = await res.json().catch(() => ({}));
-        
-        if (!res.ok) {
-            console.log("logout failed:", data);
-            return;
-        }
-        
-        console.log("logout success:", data);
-
-    }catch(err){
-        console.error(err.message);
-    }finally{
-        setIsLoading(false)
-        navigate("/")
+    try {
+      const res = await fetch(`${SERVER_URL}/categories/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        console.error("Delete category failed:", data);
+        setAlert("Error", data?.message || "Failed to delete category", "error");
+        return;
+      }
+      setRefreshCategories((n) => n + 1);
+    } catch (e) {
+      console.error(e);
+      setAlert("Error", "Failed to delete category", "error");
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const handleAddCategory= async(name,color,user_id)=>{
+  const handleAddCategory = async (name, color, user_id) => {
     setIsLoading(true);
-    const body = { name, color,user_id };
-    const res = await fetch(`${SERVER_URL}/categories`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json"},
-      body: JSON.stringify(body),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setErrors(data.CategoryErrors || {});
-      return;
+    try {
+      const res = await fetch(`${SERVER_URL}/categories`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, color, user_id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setAlert("Error", data?.message || "Failed to create category", "error");
+        return;
+      }
+      setRefreshCategories((n) => n + 1);
+    } catch (e) {
+      console.error(e);
+      setAlert("Error", "Failed to create category", "error");
+    } finally {
+      setIsLoading(false);
     }
-    console.log("Success:", data);  
-    setIsLoading(false);
+  };
 
-  }
-
-  const handleEditCategory= async(initialCategory,name,color)=>{
+  const handleEditCategory = async (initialCategory, name, color) => {
     setIsLoading(true);
-    const id= initialCategory.id;
-    const body = { name, color};
-    const res = await fetch(`${SERVER_URL}/categories/${id}`, {
-      method: "PATCH",
-      credentials: "include",
-
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });   
-    const data = await res.json();
-    if (!res.ok) {
-      setErrors(data.CategoryErrors || {});
-      return;
+    try {
+      const id = initialCategory.id;
+      const res = await fetch(`${SERVER_URL}/categories/${id}`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, color }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setAlert("Error", data?.message || "Failed to update category", "error");
+        return;
+      }
+      setRefreshCategories((n) => n + 1);
+    } catch (e) {
+      console.error(e);
+      setAlert("Error", "Failed to update category", "error");
+    } finally {
+      setIsLoading(false);
     }
-    console.log("Success:", data);
-    setIsLoading(false);
+  };
 
-  }
+  // ---------------- Logout ----------------
+  const handleLogout = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      await fetch(`${SERVER_URL}/users/logout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoading(false);
+      navigate("/");
+    }
+  };
 
-  
+  // ---------------- Context values ----------------
+  const sidebarCtx = useMemo(
+    () => ({
+      isSidebarOpen,
+      setIsSidebarOpen,
+      categories,
+      onEditCategory: openEditCategoryDialog,
+      onDeleteCategory: handleDeleteCategory,
+      onAddCategory,
+    }),
+    [isSidebarOpen, categories]
+  );
 
-
+  const tasksCtx = useMemo(
+    () => ({
+      user,
+      isUser,
+      tasks,
+      categories,
+      dailyEvaluation,
+      categoryEvaluation,
+      // actions for pages
+      openAddTaskDialog,
+      openEditTaskDialog,
+      deleteTask: handleDeleteTask,
+      toggleComplete,
+      // (optional) expose refresh triggers if you want
+      refreshTasks: () => setRefreshTasks((n) => n + 1),
+      refreshCategories: () => setRefreshCategories((n) => n + 1),
+      // utils
+      toYMDInTZ,
+      userTimeZone,
+    }),
+    [user, isUser, tasks, categories, dailyEvaluation, categoryEvaluation]
+  );
 
   return (
     <div className={isDark ? "dark" : ""}>
-      <div className="min-h-screen bg-background text-foreground overflow-hidden ">
-      
+      <div className="min-h-screen bg-background text-foreground overflow-hidden">
         <LoadingScreen show={isLoading} />
-        {/* {console.log(categories) } */}
-        {/* Sidebar (off-canvas) */}
-          <SidebarContext.Provider value={{
-            isSidebarOpen:isSidebarOpen,
-            categories:categories,
-            selectedSection:selectedSection,
-            setIsSidebarOpen:setIsSidebarOpen,
-            onSelectSection:setSelectedSection,
-            onEditCategory:openEditCategoryDialog,
-            onDeleteCategory:handleDeleteCategory,
-            onAddCategory:onAddCategory,
-            isCategoriesUpdated:isCategoriesUpdated,
-            setIsCategoriesUpdated:setIsCategoriesUpdated,
 
-          }}>
+        <SidebarContext.Provider value={sidebarCtx}>
+          <Sidebar />
+        </SidebarContext.Provider>
 
-            <Sidebar 
-        
-            />
-          </SidebarContext.Provider>
-      
-
-        {/* Backdrop */}
-
-
-        {/* Main */}
         <div
           id="main-div"
-          className={`min-h-screen flex flex-col relative z-10
-            transform transition-transform duration-300
-            ${isSidebarOpen ? "translate-x-64" : "translate-x-0"}
-          `}
+          className={`min-h-screen flex flex-col relative z-10 transform transition-transform duration-300
+            ${isSidebarOpen ? "translate-x-64" : "translate-x-0"}`}
         >
-        {isSidebarOpen && (
-          <div
-            className="fixed inset-0 bg-black/40 z-20 "
-            onClick={() => setIsSidebarOpen(false)}
-          />
-        )}
-          {/* Header */}
-          <header className=" bg-background pl-8 relative z-10">
+          {isSidebarOpen && (
+            <div
+              className="fixed inset-0 bg-black/40 z-20"
+              onClick={() => setIsSidebarOpen(false)}
+            />
+          )}
+
+          <header className="bg-background pl-8 relative z-10">
             <button
-              className="p-2  hover:bg-accent transition-colors open-close-sideBar-btns rounded-circle transition-colors absolute"
+              className="p-2 hover:bg-accent rounded-circle transition-colors absolute"
               style={{ top: "22px", left: "10px" }}
               onClick={() => setIsSidebarOpen((v) => !v)}
               aria-label="Toggle sidebar"
@@ -628,139 +481,102 @@ useEffect(() => {
               <Menu className="w-5 h-5" />
             </button>
 
-            <div className="px-6 pb-1 pt-6 flex items-center justify-between mr-3">
-              <div>
-                <h1 className="text-3xl font-semibold">Task Tracker</h1>
+            <div className="px-6 md:px-3 pb-1 pt-6 flex items-center justify-end md:justify-between md:mr-3">
+              <div className="hidden md:block">
+                <div className="text-4xl w-fit font-extrabold bg-gradient-to-r from-blue-600 to-purple-600 text-transparent bg-clip-text">
+                  Etmam
+                </div>
                 <p className="text-muted-foreground mt-1">
-                  Manage your daily tasks and habits {user.name!==''?<span 
-                  className=" font-extrabold bg-gradient-to-r from-blue-600 to-purple-600 text-transparent bg-clip-text">
-                    , {user.name}
-                    </span>:null}
+                  Manage your daily tasks and habits{" "}
+                  {user?.name ? (
+                    <span className="font-extrabold bg-gradient-to-r from-blue-600 to-purple-600 text-transparent bg-clip-text">
+                      , {user.name}
+                    </span>
+                  ) : null}
                 </p>
               </div>
 
+              <div className="flex flex-row items-end md:items-center md:gap-3 px-2 py-1 px-2 md:px-6">
+                {isUser ? (
+                  <DailyStreak userStreak_current={user?.streak_current} isDark={isDark} />
+                ) : null}
 
-              <div className="flex flex-row gap-3 px-2 py-1 justify-content">
+                <button
+                  onClick={toggleTheme}
+                  className="p-3 rounded-circle hover:bg-accent transition-colors"
+                  aria-label="Toggle theme"
+                >
+                  {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                </button>
 
-               {isUser?
-              <DailyStreak userStreak_current={user.streak_current} isDark={isDark}/>
-                : null
-               } 
-              <button
-                onClick={toggleTheme}
-                className="p-3 rounded-circle hover:bg-accent transition-colors"
-                aria-label="Toggle theme"
-              >
-                {isDark ? <Sun className="w-5 h-5 max-w-5 max-h-5" /> : <Moon className="w-5 h-5 max-w-5 max-h-5" />}
-              </button>
+                {isUser ? (
+                  <>
+                    <button
+                      className="p-3 rounded-2 hover:bg-accent transition-colors"
+                      onClick={handleLogout}
+                    >
+                      Log out
+                    </button>
 
-
-
-         
-              {!isUser?
-                <button 
-                className="p-3 rounded-2 hover:bg-accent transition-colors"
-                aria-label="show dialog"
-                onClick={()=>setIsSignupDialogOpen(true)}
-
-              >
-                Register
-              </button>
-              :
-              <>
-
-              
-             
-                <button 
-                className="p-3 rounded-2 hover:bg-accent transition-colors"
-                aria-label="show dialog"
-                onClick={handleLogout}
-
-              >
-                Log out
-              </button>
-              <button
-                onClick={()=>{navigate("/profile")}}
-              >
-
-              <img src={user.avatar_url}
-              className="rounded-circle w-[50px] h-[50px]
-               border-border border border-size-[1px]"
-              />
-              </button>
-               </>
-
-            }
+                    {user?.avatar_url ? (
+                      <button onClick={() => navigate("/profile")}>
+                        <img
+                          src={user.avatar_url}
+                          className="rounded-circle w-[50px] h-[50px] border-border border"
+                          alt="avatar"
+                        />
+                      </button>
+                    ) : null}
+                  </>
+                ) : (
+                  <button
+                    className="p-3 rounded-2 hover:bg-accent transition-colors"
+                    onClick={() => setAlert("Info", "Please login first", "info")}
+                  >
+                    Register
+                  </button>
+                )}
               </div>
             </div>
           </header>
 
-          {/* Content */}
-          <main id="main-container" className="flex-1 overflow-y-auto ovverflow-x-hidden">
-            <TasksContext.Provider value={{
-              tasks:tasks,
-              categories:categories,
-              selectedSection:selectedSection,
-              selectedDate:selectedDate,
-              onSelectDate:setSelectedDate,
-              onAddTask:onAddTask,
-              onEditTask:openEditDialog,
-              onDeleteTask:handleDeleteTask,
-              onToggleComplete:handleToggleComplete,
-              dailyEvaluation,
-              categoryEvaluation
-
-            }}>
-
-              <TaskList/>
+          <main id="main-container" className="flex-1 overflow-y-auto">
+            <TasksContext.Provider value={tasksCtx}>
+              <Outlet />
             </TasksContext.Provider>
           </main>
         </div>
 
-        {/* Dialogs */}
+        {/* One shared TaskDialog for all pages */}
         <TaskDialog
           isOpen={isTaskDialogOpen}
           onClose={closeTaskDialog}
           onSubmit={editingTask ? handleEditTask : handleAddTask}
           initialTask={editingTask || undefined}
           categories={categories}
-          // setIsLoading={setIsLoading}
         />
 
         <CategoryDialog
           isOpen={isCategoryDialogOpen}
           onClose={closeCategoryDialog}
-          // onSubmit={editingCategory ? handleEditCategory : handleAddCategory}
           handleAddCategory={handleAddCategory}
           handleEditCategory={handleEditCategory}
           initialCategory={editingCategory || undefined}
-          user_id={user.id}
-          setIsCategoriesUpdated={setIsCategoriesUpdated}
+          user_id={user?.id}
         />
-        {/* <Register  isOpen={isSignupDialogOpen} onClose={closeSignupDialog}  isSignin={true} setIsLoading={setIsLoading}></Register> */}
-        {/* <VerificationEmailDialog  isOpen={isVerificationEmailDialogOpen} onClose={closeVerificationEmailDialog}
-         onSubmit={handleVerificationEmail} user={user}
-         errors={errors}
-          ></VerificationEmailDialog> */}
-        
-        {isAlert &&
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[99999] w-[92%] max-w-xl">
-        <Alert
-          title={alertTitle}
-          description={alertDescription}
-          variant={alertVariant}
-          onClose={() => CloseAlert}
-          isOpen={isAlert}
-          
-        />
-        </div>
-}
+
+        {isAlert && (
+          <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[99999] w-[92%] max-w-xl">
+            <Alert
+              title={alertTitle}
+              description={alertDescription}
+              variant={alertVariant}
+              onClose={() => setIsAlert(false)}
+              isOpen={isAlert}
+            />
+          </div>
+        )}
       </div>
-
     </div>
-
-    
   );
-
-    
 }

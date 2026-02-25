@@ -33,15 +33,9 @@ function weekdayLabelFromDbValue(dbDay) {
   return map[dbDay] ?? String(dbDay);
 }
 
-export function TaskCard({task}) {
-  const {
-    categories,    
-    onEditTask,
-    onDeleteTask,
-    onToggleComplete,
-    selectedDate
-   }
-    =useContext(TasksContext);
+export function TaskCard({task,selectedDate}) {
+  const {  openEditTaskDialog,deleteTask,toggleComplete,categories} = useContext(TasksContext);
+
   // console.log("my task : ",task);
   const category = categories.find((c) => c.id === task.category_id);
 
@@ -138,7 +132,7 @@ export function TaskCard({task}) {
       <div className="flex items-start gap-4">
         {/* Completion checkbox */}
         <button
-          onClick={() => onToggleComplete(task.id,task.completedDates)}
+          onClick={() => toggleComplete(task.id,task.completedDates,selectedDate)}
           className="mt-1 text-muted-foreground hover:text-primary transition-colors flex-shrink-0"
           aria-label={isCompleted ? "Mark as incomplete" : "Mark as complete"}
         >
@@ -156,14 +150,14 @@ export function TaskCard({task}) {
             </h3>
             <div className="flex gap-2 flex-shrink-0">
               <button
-                onClick={() => {console.log(" task id : ", task ," : ", task.id);onEditTask(task)}}
+                onClick={() => {console.log(" task id : ", task ," : ", task.id);openEditTaskDialog(task)}}
                 className="p-2 text-muted-foreground hover:text-primary hover:bg-secondary rounded-lg transition-colors"
                 aria-label="Edit task"
               >
                 <Edit2 className="w-5 h-5" />
               </button>
               <button
-                onClick={() => onDeleteTask(task)}
+                onClick={() => deleteTask(task)}
                 className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
                 aria-label="Delete task"
               >

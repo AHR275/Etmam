@@ -82,9 +82,9 @@ const evalMap = useMemo(() => {
 
   return (
     
-      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-8 shadow-sm text-center ">
+      <div className="w-full h-[700px] max-w-lg rounded-2xl border border-border bg-card p-8 shadow-sm text-center ">
 
-        <h2 className="text-3xl font-semibold text-center mb-6">الأسابيع</h2>
+        <div className="text-3xl font-semibold text-center mb-3">الأسابيع</div>
 
         {/* Weekdays header */}
         <div className="grid grid-cols-7 gap-2 mb-3 text-sm font-medium text-muted-foreground">
@@ -93,7 +93,7 @@ const evalMap = useMemo(() => {
           ))}
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-5">
           {weeks.map((week) => (
             <div key={week[0]} className="relative">
 
@@ -101,7 +101,7 @@ const evalMap = useMemo(() => {
               {week.map((dateStr, i) => {
                 const d = new Date(dateStr + "T12:00:00");
                 if (d.getDate() === 1) {
-                  const monthName = d.toLocaleDateString("ar", { month: "long" });
+                  const monthName = d.toLocaleDateString("en", { month: "long" });
 
                   return (
                     <div
@@ -134,7 +134,7 @@ const evalMap = useMemo(() => {
                           ...status
                         })
                       }
-                      className={`h-13 w-13 flex items-center justify-center text-xs font-semibold
+                      className={` min-w-[45px] max-w-13 aspect-square  flex items-center justify-center text-xs font-semibold
                                   rounded-2 border transition hover:scale-105
                                   ${isSelected ? "ring-2 ring-black/30" : ""}`}
                       style={{

@@ -28,6 +28,7 @@ EvaluationRoutes.get("/daily/:from/:to", requireAuth, async (req, res) => {
   }
 });
 
+
 EvaluationRoutes.get("/category",requireAuth,async(req,res)=>{
   const userId = req.user?.userId;
 
@@ -37,12 +38,12 @@ EvaluationRoutes.get("/category",requireAuth,async(req,res)=>{
       SELECT 
       c.name ,
       c.color, 
-      tce.total_due, tce.total_done
+      tce.total_due_tasks, tce.total_done_tasks
       FROM 
       categories c  
         JOIN tasks_category_evaluation tce 
         ON tce.category_id = c.id 
-      WHERE c.user_id = $1 
+      WHERE c.user_id = $1  
 
       ORDER BY c.created_at ASC;
       `,

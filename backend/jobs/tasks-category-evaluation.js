@@ -43,12 +43,12 @@ export default async function CategoryEvaluation( todayTasks) {
     for (const [categoryId, { due, done }] of categoryAgg.entries()) {
       await client.query(
         `
-        INSERT INTO tasks_category_evaluation (category_id, total_due, total_done, created_at, updated_at)
+        INSERT INTO tasks_category_evaluation (category_id, total_due_tasks, total_done_tasks, created_at, updated_at)
         VALUES ($1, $2, $3, NOW(), CURRENT_DATE)
         ON CONFLICT (category_id)
         DO UPDATE SET
-          total_due = tasks_category_evaluation.total_due + EXCLUDED.total_due,
-          total_done = tasks_category_evaluation.total_done + EXCLUDED.total_done,
+          total_due_tasks = tasks_category_evaluation.total_due_tasks + EXCLUDED.total_due_tasks,
+          total_done_tasks = tasks_category_evaluation.total_done_tasks + EXCLUDED.total_done_tasks,
           updated_at = CURRENT_DATE
         `,
         [categoryId, due, done]
