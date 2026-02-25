@@ -64,13 +64,26 @@ async function main() {
     // });
 
     if (!shouldRun) continue;
-    await dailyStreak(user,prevDate,todayLocal,)
-    await DailyEvaluation(user,prevDate)
     const todayTasks = await GetTodayTasks(user,prevDate);
+    await DailyEvaluation(user,prevDate,todayTasks)
     await CategoryEvaluation(todayTasks);
+    await dailyStreak(user,prevDate,todayLocal,todayTasks);
+
+      
+    await pool.query(
+      `
+      UPDATE users
+      SET last_processed_date = $2::date
+      WHERE id = $1;
+      `,
+      [user.id, todayLocal]
+    );
+
+    console.log("updated : ", user.username, { todayLocal, prevDate });
+
       
   }
-  await tasksReminder();
+  // await tasksReminder();
   console.log("runned >>>>>>.")
 }
 

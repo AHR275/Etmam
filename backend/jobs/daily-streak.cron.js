@@ -152,8 +152,8 @@ import { GetTodayTasks } from "./getTodayTasks.js";
 
 
 
-async function isAllTasksCompletedWithDue(user, prevDate) {
-  const {one, daily, weekly, monthly} = await GetTodayTasks(user,prevDate);
+async function isAllTasksCompletedWithDue(todayTasks) {
+  const {one, daily, weekly, monthly} = todayTasks
 
   const totalDue = one.dueTasks.length + daily.dueTasks.length + weekly.dueTasks.length + monthly.dueTasks.length;
   const totalMissed = one.missedTasks.length + daily.missedTasks.length + weekly.missedTasks.length + monthly.missedTasks.length;
@@ -161,26 +161,13 @@ async function isAllTasksCompletedWithDue(user, prevDate) {
   return { totalDue, totalMissed, ok: totalDue > 0 && totalMissed === 0 };
 }
 
-async function handleNewDayForUser(user, prevDate, todayLocal) {
+async function handleNewDayForUser(user, prevDate, todayLocal,todayTasks) {
   const { totalDue, totalMissed, ok } = await isAllTasksCompletedWithDue(
-    user,
-    prevDate
+    todayTasks
   );
 
   // If no tasks due, just mark processed so we don’t re-check every hour
-  if (totalDue === 0) {
-    await pool.query(
-      `
-      UPDATE users
-      SET last_processed_date = $2::date
-      WHERE id = $1;
-      `,
-      [user.id, todayLocal]
-    );
 
-    console.log("NO DUE TASKS", user.username, { todayLocal, prevDate });
-    return;
-  }
 
   // await DailyEvaluation(user,totalDue,totalMissed,prevDate)
 
@@ -190,10 +177,10 @@ async function handleNewDayForUser(user, prevDate, todayLocal) {
       UPDATE users
       SET
         streak_current = 0,
-        last_processed_date = $2::date
+        
       WHERE id = $1;
       `,
-      [user.id, todayLocal]
+      [user.id]
     );
 
     console.log("RESET", user.username, { todayLocal, prevDate, totalDue, totalMissed });
@@ -206,11 +193,11 @@ async function handleNewDayForUser(user, prevDate, todayLocal) {
     SET
       streak_current = COALESCE(streak_current, 0) + 1,
       streak_best = GREATEST(COALESCE(streak_best, 0), COALESCE(streak_current, 0) + 1),
-      last_processed_date = $2::date
+      
     WHERE id = $1
-    RETURNING username, streak_current, streak_best, last_processed_date;
+    RETURNING username, streak_current, streak_best;
     `,
-    [user.id, todayLocal]
+    [user.id]
   );
 
   console.log("INCREMENT", res.rows[0]);

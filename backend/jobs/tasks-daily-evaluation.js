@@ -2,8 +2,8 @@ import pool from "../shared/databases/db.js";
 import { GetTodayTasks } from "./getTodayTasks.js";
 
 
-async function isAllTasksCompletedWithDue(user, prevDate) {
-  const {one, daily, weekly, monthly} = await GetTodayTasks(user,prevDate);
+async function isAllTasksCompletedWithDue(todayTasks) {
+  const {one, daily, weekly, monthly} = todayTasks;
 
   const totalDue = one.dueTasks.length + daily.dueTasks.length + weekly.dueTasks.length + monthly.dueTasks.length;
   const totalMissed = one.missedTasks.length + daily.missedTasks.length + weekly.missedTasks.length + monthly.missedTasks.length;
@@ -11,8 +11,8 @@ async function isAllTasksCompletedWithDue(user, prevDate) {
   return { totalDue, totalMissed, ok: totalDue > 0 && totalMissed === 0 };
 }
 
-export default async function DailyEvaluation(user,prevDate) {
-  const {totalDue,totalMissed,ok}=isAllTasksCompletedWithDue(user,prevDate)
+export default async function DailyEvaluation(user,prevDate,todayTasks) {
+  const {totalDue,totalMissed,ok}=isAllTasksCompletedWithDue(todayTasks)
   // if(!ok){
   //   return console.error("it is not ok ")
   // }
