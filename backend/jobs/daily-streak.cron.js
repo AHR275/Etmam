@@ -153,7 +153,7 @@ import { GetTodayTasks } from "./getTodayTasks.js";
 
 
 async function isAllTasksCompletedWithDue(todayTasks) {
-  const {one, daily, weekly, monthly} = todayTasks
+  const {one, daily, weekly, monthly} = todayTasks;
 
   const totalDue = one.dueTasks.length + daily.dueTasks.length + weekly.dueTasks.length + monthly.dueTasks.length;
   const totalMissed = one.missedTasks.length + daily.missedTasks.length + weekly.missedTasks.length + monthly.missedTasks.length;
@@ -161,10 +161,12 @@ async function isAllTasksCompletedWithDue(todayTasks) {
   return { totalDue, totalMissed, ok: totalDue > 0 && totalMissed === 0 };
 }
 
-async function handleNewDayForUser(user, prevDate, todayLocal,todayTasks) {
-  const { totalDue, totalMissed, ok } = await isAllTasksCompletedWithDue(
-    todayTasks
-  );
+
+// --------------------- ENTRYPOINT ---------------------
+
+export default async function dailyStreak(user,prevDate,todayLocal,todayTasks) {
+
+  const { totalDue, totalMissed, ok } = await isAllTasksCompletedWithDue(todayTasks);
 
   // If no tasks due, just mark processed so we don’t re-check every hour
 
@@ -176,7 +178,7 @@ async function handleNewDayForUser(user, prevDate, todayLocal,todayTasks) {
       `
       UPDATE users
       SET
-        streak_current = 0,
+        streak_current = 0
         
       WHERE id = $1;
       `,
@@ -192,7 +194,7 @@ async function handleNewDayForUser(user, prevDate, todayLocal,todayTasks) {
     UPDATE users
     SET
       streak_current = COALESCE(streak_current, 0) + 1,
-      streak_best = GREATEST(COALESCE(streak_best, 0), COALESCE(streak_current, 0) + 1),
+      streak_best = GREATEST(COALESCE(streak_best, 0), COALESCE(streak_current, 0) + 1)
       
     WHERE id = $1
     RETURNING username, streak_current, streak_best;
@@ -201,11 +203,4 @@ async function handleNewDayForUser(user, prevDate, todayLocal,todayTasks) {
   );
 
   console.log("INCREMENT", res.rows[0]);
-}
-
-// --------------------- ENTRYPOINT ---------------------
-
-export default async function dailyStreak(user,prevDate,todayLocal) {
-
-  await handleNewDayForUser(user, prevDate, todayLocal);
 }
