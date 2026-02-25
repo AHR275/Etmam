@@ -31,7 +31,7 @@ export default async function DailyEvaluation(user,prevDate) {
       VALUES ($1, $2, $3, $4, $5)
     
     
-    `,[user.id, prevDate, totalDue,totalDue-totalMissed,status])
+    `,[user.id, prevDate, totalDue,totalDone,status])
 
   
   
