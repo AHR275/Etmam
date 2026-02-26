@@ -1,0 +1,13 @@
+@font-face {
+  font-family: 'Italianno'; /* Name the font family */
+  src: url('../assets/fonts/Italianno-Regular.woff') format('woff2'),
+       url('../assets/fonts/Italianno-Regular.woff') format('woff');
+  font-weight: 1200; /* Nourd Bold corresponds to a weight of 700 */
+  font-style: normal;
+  /* other descriptors like font-display can be added */
+}
+
+.font-italianno{
+   font-family: 'Italianno'; 
+
+}

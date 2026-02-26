@@ -19,7 +19,7 @@ import { SidebarContext } from "../pages/dashboard";
 
 
 export function TaskList({tasks,selectedDate}) {
-  const {    onAddTask } = useContext(TasksContext) ; 
+  const {    openAddTaskDialog } = useContext(TasksContext) ; 
 
 
   return (
@@ -30,7 +30,7 @@ export function TaskList({tasks,selectedDate}) {
               {tasks.length === 0 ? (
                 <div className="text-center py-12 text-muted-foreground bg-card border border-border rounded-lg">
                   <p>No tasks in this section yet.</p>
-                  <button onClick={onAddTask} className="mt-4 text-primary hover:underline">
+                  <button onClick={openAddTaskDialog} className="mt-4 text-primary hover:underline">
                     Add your first task
                   </button>
                 </div>

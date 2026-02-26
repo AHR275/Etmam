@@ -396,6 +396,8 @@ export default function Dashboard() {
     }
   };
 
+
+
   // ---------------- Logout ----------------
   const handleLogout = async (e) => {
     e.preventDefault();
@@ -483,8 +485,10 @@ export default function Dashboard() {
 
             <div className="px-6 md:px-3 pb-1 pt-6 flex items-center justify-end md:justify-between md:mr-3">
               <div className="hidden md:block">
-                <div className="text-4xl w-fit font-extrabold bg-gradient-to-r from-blue-600 to-purple-600 text-transparent bg-clip-text">
-                  Etmam
+                <div className="  inline-block font-italianno text-[50px]  w-fit h-[50px] align-top font-extrabold bg-gradient-to-r from-blue-600 to-purple-600 text-transparent bg-clip-text p-1">
+                  <span className=" inline-block h-[50px] align-top">
+                    Etmam
+                  </span>
                 </div>
                 <p className="text-muted-foreground mt-1">
                   Manage your daily tasks and habits{" "}

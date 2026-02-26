@@ -24,7 +24,11 @@ function toISODateOnly(d) {
 function formatLocalDateFromTimestamp(ts) {
   if (!ts) return "";
   const d = new Date(ts);
-  return d.toLocaleDateString();
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0"); // Months are 0-based
+  const day = String(d.getDate()).padStart(2, "0");
+
+  return `${year}/${month}/${day}`;
 }
 
 function weekdayLabelFromDbValue(dbDay) {
@@ -48,20 +52,26 @@ export function TaskCard({task,selectedDate}) {
 
     // Recurring
     if (task.type === "recurring") {
-      if (task.recurrence_frequency === "daily") return "Repeats daily";
+      const duration= `(${formatLocalDateFromTimestamp(task.recurrence_start_date)} ~ ${formatLocalDateFromTimestamp(task.recurrence_end_date)})`
+      if (task.recurrence_frequency === "daily"){
+        if(task.recurrence_interval===1)
+          return ("Repeats daily "+duration);
+        else 
+          return `Repeats every ${task.recurrence_interval} days ${duration}`
+      } 
 
       if (task.recurrence_frequency === "weekly") {
         const days = Array.isArray(task.recurrence_by_weekday) ? task.recurrence_by_weekday : [];
         if (days.length) {
           const labels = days.slice().sort((a, b) => a - b).map(weekdayLabelFromDbValue).join(", ");
-          return `Weekly: ${labels}`;
+          return `Weekly: ${labels} ${duration}`;
         }
         return "Weekly";
       }
 
       if (task.recurrence_frequency === "monthly") {
         const days = Array.isArray(task.recurrence_by_monthday) ? task.recurrence_by_monthday : [];
-        if (days.length) return `Monthly: Day ${days.slice().sort((a, b) => a - b).join(", ")}`;
+        if (days.length) return `Monthly: Day ${days.slice().sort((a, b) => a - b).join(", ")} ${duration}`;
         return "Monthly";
       }
 

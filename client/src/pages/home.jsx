@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import logo from "../imgs/etmam_logo.png"
+import logo from "../assets/imgs/etmam_logo.png"
 
 export default function Home() {
   return (

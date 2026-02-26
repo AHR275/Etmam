@@ -1,21 +1,20 @@
 import { useEffect,useState,useContext, Children } from "react";
 import { SidebarContext } from "../../pages/dashboard";
 import {  Edit2, Trash2 } from "lucide-react"
+import { useLocation } from "react-router-dom";
+export default function ListGroup({children  ,
+      onEditItem, 
+      onDeleteItem,
+      onSelectItem}){
+  const location = useLocation();
+  
 
-export default function ListGroup({children}){
-    const {
-
-      selectedSection,
-      onEditCategory, 
-     onDeleteCategory,
-      onSelectSection,
-      
-
-    } = useContext(SidebarContext);
     const items= children;
     // console.log("items:catego :=> ", items);
+    const pathname = location.pathname; 
+    const itemId = pathname.split("/").filter(Boolean).pop();
     const content =items.length>=1? items.map((item) => {
-              const isActive = selectedSection === item.id;
+              const isActive = itemId === item.id;
               return (
                 <div
                   key={item.id}
@@ -31,21 +30,21 @@ export default function ListGroup({children}){
                     style={{ backgroundColor: item.color }}
                   />
                   <button
-                    onClick={() => onSelectSection(item.id)}
+                    onClick={() => onSelectItem(item.id)}
                     className="flex-1 text-left truncate"
                   >
                     {item.name}
                   </button>
                   <div className="flex gap-1  group-hover:opacity-100 transition-opacity">
                     <button
-                      onClick={() => onEditCategory(item)}
+                      onClick={() => onEditItem(item)}
                       className="p-1 hover:bg-accent rounded transition-colors"
                       aria-label="Edit item"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
-                      onClick={() => onDeleteCategory(item.id)}
+                      onClick={() => onDeleteItem(item.id)}
                       className="p-1 hover:bg-destructive/10 hover:text-destructive rounded transition-colors"
                       aria-label="Delete item"
                     >

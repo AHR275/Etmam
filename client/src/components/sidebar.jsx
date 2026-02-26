@@ -11,10 +11,10 @@ const mainSections = [
   { to: "/dashboard/evaluation", name: "Monthly Rate", icon: CalendarRange },
   // ❌ undone removed
 ];
-
 export function Sidebar() {
   const navigate = useNavigate();
   const location= useLocation();
+
   const { isSidebarOpen, setIsSidebarOpen } = useContext(SidebarContext);
 
   const linkBase =
@@ -45,9 +45,9 @@ export function Sidebar() {
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-6">
+      <div className="flex-1 overflow-y-auto py-2 space-y-6">
         {/* Main Sections */}
-        <div>
+        <div className="px-3">
           <h3 className="text-sm text-muted-foreground mb-2 px-2">Main</h3>
 
           <div className="space-y-1 grid items-center gap-1">
