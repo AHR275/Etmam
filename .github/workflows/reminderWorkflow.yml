@@ -31,5 +31,5 @@ jobs:
         working-directory: backend
         run: npm ci
 
-      - name: Run mian job
-        run: node backend/jobs/main.cron.js
+      - name: Run reminder job
+        run: node backend/jobs/task-reminder.cron.js

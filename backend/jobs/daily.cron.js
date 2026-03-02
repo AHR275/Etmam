@@ -83,7 +83,7 @@ async function main() {
 
       
   }
-  // await tasksReminder();
+  await tasksReminder();
   console.log("runned >>>>>>.")
 }
 

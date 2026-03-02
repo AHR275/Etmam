@@ -17,6 +17,9 @@ import { requireAuth } from "./middleware/checkAuth.js";
 import { fileURLToPath } from "url";
 
 import cloudinary from "../shared/databases/cloudinary.js";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
+
 // import pool from "./databases/db.js";
 
 // import pool from "./db.js";
@@ -24,12 +27,21 @@ import cloudinary from "../shared/databases/cloudinary.js";
 const app = express();
 
 app.use(cookieParser());
+app.use(helmet());
+
+app.use(
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+  })
+);
 
 const allowedOrigins = [
   "http://localhost:5173",
   "https://taskmanagementui-client.onrender.com",
   "https://etmam.app",
   "https://www.etmam.app",
+  "https://etmamdev-client.onrender.com",
 ];
 
 const corsOptions = {

@@ -1,5 +1,5 @@
 import pool from "../shared/databases/db.js";
-// import { sendEmail } from "../shared/gmail.js";
+import { sendEmail } from "../shared/gmail.js";
 
 /**
  * Reminders job:
@@ -20,7 +20,7 @@ import pool from "../shared/databases/db.js";
  *   If time_of_day is only TIME, tell me and I’ll rewrite the SQL to build a timestamp for today.
  */
 
-const WINDOW_MINUTES = 10;
+const WINDOW_MINUTES = 20;
 
 // ---------- Date helpers ----------
 
@@ -200,7 +200,7 @@ export async function dueMonthlyToday(userId, todayLocal,timezone) {
 
 // ---------- Entrypoint (cron) ----------
 
-export default async function tasksReminder() {
+ async function tasksReminder() {
   const usersRes = await pool.query(
     "SELECT id, username,email, timezone FROM users"
   );
@@ -234,17 +234,22 @@ export default async function tasksReminder() {
 
       // For now just log tasks
       for (const t of due) {
-        // console.log("TASK", {
-        //   task_name: t.task_name,
-        //   task_description: t.task_description,
-        //   category_name: t.category_name,
-        //   remind_time: t.remind_time,
-        // });
+        console.log("TASK", {
+          task_name: t.task_name,
+          task_description: t.task_description,
+          category_name: t.category_name,
+          remind_time: t.remind_time,
+        });
 
-        // sendEmail()
+        await sendEmail()
 
 
       }
     }
   }
 }
+
+tasksReminder().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
