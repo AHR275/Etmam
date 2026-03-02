@@ -624,7 +624,7 @@ export default function Dashboard() {
       <div className="min-h-screen bg-background text-foreground overflow-hidden">
         <LoadingScreen show={isLoading} />
         {<>
-          {user.email_verified} &&
+          {user?.email_verified} &&
            <VerificationEmailDialog
             user={user}
             onSubmit={handleVerifyEmail}
