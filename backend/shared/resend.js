@@ -20,7 +20,7 @@ if (!process.env.RESEND_API_KEY) {
   
 }
 
-export default async function sendEmail({from='onboarding@resend.dev', to ,subject , html}) {
+export default async function sendEmail({from='no-reply@etmam.app', to ,subject , html}) {
     
     const resend = new Resend(process.env.RESEND_API_KEY);
     

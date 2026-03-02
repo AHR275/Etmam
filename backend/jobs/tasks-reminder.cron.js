@@ -1,5 +1,5 @@
 import pool from "../shared/databases/db.js";
-import { sendEmail } from "../shared/gmail.js";
+import { sendEmail } from "../shared/resend.js";
 
 /**
  * Reminders job:
@@ -241,7 +241,7 @@ export async function dueMonthlyToday(userId, todayLocal,timezone) {
           remind_time: t.remind_time,
         });
 
-        await sendEmail()
+        // await sendEmail(user.email,)
 
 
       }

@@ -8,6 +8,7 @@ import Alert from "../components/alert";
 
 import { TaskDialog } from "../components/task-dialog";
 import { CategoryDialog } from "../components/category-dialog";
+import VerificationEmailDialog from "../components/verificationEmail-dialog";
 
 import { SERVER_URL } from "../app/js/config";
 import IsAuth from "../app/js/Auth";
@@ -51,6 +52,8 @@ export default function Dashboard() {
 
   const [isCategoryDialogOpen, setIsCategoryDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
+
+  const [isEmailVerficationDialogOpen , setIsEmailVerficationDialogOpen] = useState(false)
 
   // ---------------- Data states ----------------
   const [user, setUser] = useState(null);
@@ -183,6 +186,40 @@ export default function Dashboard() {
     setIsTaskDialogOpen(false);
     setEditingTask(null);
   };
+
+  const handleCloseEmailVerficationDialog=()=>{
+    setIsEmailVerficationDialogOpen(false);
+  }
+
+  const handleVerifyEmail= async (e,email)=>{
+    const body ={email}
+    try{
+    const res = await fetch(`${SERVER_URL}/users/send-verification`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(body),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        console.error("Send verification email fieled:", data);
+        setAlert("Error", data?.message || "Failed to Send verification email", "error");
+        return;
+      }
+
+      setRefreshTasks((n) => n + 1);
+      setAlert("Email has been sent", "Please check your email  ", "success");
+    } catch (e) {
+      console.error(e);
+      setAlert("Error", "Failed to Send verification email", "error");
+    } finally {
+      setIsLoading(false);
+      setIsTaskDialogOpen(false);
+    }
+  }
+    
+  
 
   const handleAddTask = async (task) => {
     setIsLoading(true);
@@ -586,7 +623,16 @@ export default function Dashboard() {
     <div className={isDark ? "dark" : ""}>
       <div className="min-h-screen bg-background text-foreground overflow-hidden">
         <LoadingScreen show={isLoading} />
+        {<>
+          {user.email_verified} &&
+           <VerificationEmailDialog
+            user={user}
 
+            
+            
+            />
+            </>
+        }
         <SidebarContext.Provider value={sidebarCtx}>
           <Sidebar />
         </SidebarContext.Provider>

@@ -1,5 +1,5 @@
 // import sendEmail from "../../shared/resend.js";
-import { sendEmail } from "../../shared/gmail.js";
+import { sendEmail } from "../../shared/resend.js";
 
 export function verificationEmailTemplate(verifyUrl, userName ) {
   return `

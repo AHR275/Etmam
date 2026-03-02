@@ -101,11 +101,11 @@ export default function SubTasks({subTasks,selectedDate,task_id}){
 >
   <div className="form-group flex flex-col md:flex-row  gap-2 md:gap-4 ">
     {/* inputs stack on mobile, row on md+ */}
-    <div className="flex flex-col md:flex-row gap-1">
+    <div className="flex flex-col md:flex-row gap-2">
       <input
         required
         type="text"
-        className="w-full md:w-[30%] px-2 py-1 bg-input-background border-2 border-border dark:border-primary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+        className="w-full text-muted-foreground md:w-[30%] px-2 py-1  border-b-2  dark:border-primary  focus:outline-none focus:border-b-3 focus:border-primary"
         placeholder="Title ... "
         value={title}
         onChange={(event)=>setTitle(event.target.value)}
@@ -113,7 +113,7 @@ export default function SubTasks({subTasks,selectedDate,task_id}){
       <input
         required
         type="text"
-        className="w-full md:w-[70%] px-2 py-1 bg-input-background border-2 border-border dark:border-primary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+        className="w-full text-muted-foreground md:w-[70%] px-2 py-1  border-b-2  dark:border-primary  focus:outline-none focus:border-b-3 focus:border-primary"
         placeholder="Description ..."
         value={description}
         onChange={(event)=>setDescription(event.target.value)}
