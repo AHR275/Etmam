@@ -8,11 +8,13 @@ import { validateSignup } from "../middleware/validateSignup.js";
 import { validateSignin } from "../middleware/validateSignin.js";
 import { requireAuth } from "../middleware/checkAuth.js";
 import { sendVerification, verifyEmail } from "../controllers/auth.controller.js";
+import EmailVerified from "../../templates/emailVerified.js";
+import ENV from "../../shared/config.js";
 
 // import isValidCloudinaryImage from "../middleware/validateAvatar.js";
 // import { message } from "statuses";
 
-const isProd = process.env.NODE_ENV === "production";
+const isProd = ENV.NODE_ENV === "production";
 
 const cookieOptions = {
   httpOnly: true,
@@ -67,7 +69,7 @@ UsersRoutes.post("/signup", validateSignup, async (req, res) => {
 
     const token = jwt.sign(
       { userId: newUser.id },
-      process.env.JWT_SECRET,
+      ENV.JWT_SECRET,
       { expiresIn: "7d" }
     );
 
@@ -138,7 +140,7 @@ UsersRoutes.post("/signin", validateSignin, async (req, res) => {
       });
     }
 
-    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, {
+    const token = jwt.sign({ userId: user.id }, ENV.JWT_SECRET, {
       expiresIn: "7d",
     });
 
@@ -360,8 +362,12 @@ UsersRoutes.patch("/email",requireAuth, async (req, res) => {
   }
 });
 
+UsersRoutes.get("/email-verified", 
+ EmailVerified
+);
 
-UsersRoutes.post("/auth/send-verification", sendVerification);
+
+UsersRoutes.post("/send-verification", sendVerification);
 UsersRoutes.get("/verify-email", verifyEmail);
 
 

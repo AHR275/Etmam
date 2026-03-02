@@ -80,13 +80,13 @@ export function verificationEmailTemplate(verifyUrl, userName ) {
 
 
 
-export async function sendVerificationEmail({ to, verifyUrl,username }) {
+export async function sendVerificationEmail({ to, verifyUrl,name }) {
   // Replace this with Postmark/SendGrid/Mailgun/SES
   // Example content:
 
 // Create a transporter using Ethereal test credentials.
 // For production, replace with your actual SMTP server details.
-  const html = verificationEmailTemplate(verifyUrl,username)
+  const html = verificationEmailTemplate(verifyUrl,name)
   const res= await sendEmail({to,  subject:'Verify Your Email', html})
   console.log(res);
   return res; 

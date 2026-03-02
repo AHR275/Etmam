@@ -148,7 +148,7 @@ export default function Dashboard() {
         setAlert("Error", "Failed to load dashboard data", "error");
       } finally {
         if (!cancelled) setIsLoading(false);
-        if(user?.email_verified===false )setIsEmailVerficationDialogOpen(true);
+    
       }
     }
 
@@ -157,6 +157,13 @@ export default function Dashboard() {
       cancelled = true;
     };
   }, [isUser, user?.id, refreshCategories, refreshTasks, from, to, userTimeZone, user?.username]);
+
+  useEffect(() => {
+  if (user && user.email_verified === false) {
+    
+    setIsEmailVerficationDialogOpen(true);
+  }
+}, [user]);
 
   // ---------------- Theme ----------------
   const toggleTheme = () => {
@@ -192,8 +199,10 @@ export default function Dashboard() {
     setIsEmailVerficationDialogOpen(false);
   }
 
-  const handleVerifyEmail= async (e,email)=>{
-    const body ={email}
+  const handleVerifyEmail= async (e)=>{
+    const {email, name  }=user;
+    const userId= user.id;
+    const body ={email,name,userId};
     try{
     const res = await fetch(`${SERVER_URL}/users/send-verification`, {
         method: "POST",
@@ -624,22 +633,14 @@ export default function Dashboard() {
     <div className={isDark ? "dark" : ""}>
       <div className="min-h-screen bg-background text-foreground overflow-hidden">
         <LoadingScreen show={isLoading} />
-        {<>
-          {isEmailVerficationDialogOpen &&
-           <VerificationEmailDialog
+        {isEmailVerficationDialogOpen && (
+          <VerificationEmailDialog
             user={user}
             onSubmit={handleVerifyEmail}
             onClose={closeEmailVerficationDialog}
-            
-
-
-            
-            
-            />
-          }
-            </>
-        
-        }
+            isOpen={isEmailVerficationDialogOpen}
+          />
+        )}
         <SidebarContext.Provider value={sidebarCtx}>
           <Sidebar />
         </SidebarContext.Provider>

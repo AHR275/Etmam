@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import ENV from "../../shared/config.js";
 
 export const requireAuth = (req, res, next) => {
   const token = req.cookies?.token;
@@ -9,7 +10,7 @@ export const requireAuth = (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, ENV.JWT_SECRET);
     req.user = decoded; // { userId: ... }
     next();
   } catch (err) {

@@ -19,6 +19,7 @@ import { fileURLToPath } from "url";
 import cloudinary from "../shared/databases/cloudinary.js";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
+import ENV from "../shared/config.js";
 
 // import pool from "./databases/db.js";
 
@@ -38,6 +39,9 @@ app.use(
 
 const allowedOrigins = [
   "http://localhost:5173",
+  "http://127.0.0.1:5173",
+
+  
   "https://taskmanagementui-client.onrender.com",
   "https://etmam.app",
   "https://www.etmam.app",
@@ -46,13 +50,16 @@ const allowedOrigins = [
 
 const corsOptions = {
   origin: (origin, cb) => {
+    // allow non-browser tools (postman/curl) that have no origin
     if (!origin) return cb(null, true);
+
     if (allowedOrigins.includes(origin)) return cb(null, true);
-    return cb(new Error("Not allowed by CORS"));
+
+    // IMPORTANT: don't throw error; just disable CORS for that origin
+    return cb(null, false);
   },
   credentials: true,
-  methods: ["GET","POST","PUT","PATCH","DELETE","OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   optionsSuccessStatus: 204,
 };
 app.set("trust proxy", 1);
@@ -80,17 +87,17 @@ app.use("/completions", CompletionsRoutes);
 
 //   return res.json(user.rows[0]);
 // });
-app.get("/health", async (req, res) => {
-  try {
-    await pool.query("SELECT 1");
-    res.json({ ok: true, db: "connected" });
-  } catch (err) {
-    res.status(500).json({ ok: false, db: "not connected", error: err.message });
-  }
-});
+// app.get("/health", async (req, res) => {
+//   try {
+//     await pool.query("SELECT 1");
+//     res.json({ ok: true, db: "connected" });
+//   } catch (err) {
+//     res.status(500).json({ ok: false, db: "not connected", error: err.message });
+//   }
+// });
 
 
-const PORT = process.env.PORT ||5122;
+const PORT =ENV.PORT ||5122;
 console.log(PORT)
 app.listen(PORT,()=>{
     console.log("the server is running on port 5122 ........")

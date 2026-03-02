@@ -1,6 +1,8 @@
 import { sendVerificationEmail } from "../middleware/sendVerificationEmail.js";
 import { makeVerificationToken } from "../services/emailVerification.service.js";
 import pool from "../../shared/databases/db.js";
+import ENV from "../../shared/config.js";
+import crypto from "crypto"; 
 
 
 
@@ -9,7 +11,7 @@ import pool from "../../shared/databases/db.js";
  * Call after signup, or for resend.
  */
 export async function sendVerification(req, res) {
-  const { userId, email,username } = req.body; // or from session/auth middleware
+  const { userId, email,username,name } = req.body; // or from session/auth middleware
   const { token, tokenHash } = makeVerificationToken();
 
   // expire in 1 hour
@@ -28,9 +30,9 @@ export async function sendVerification(req, res) {
     [userId, tokenHash, expiresAt]
   );
 
-  const verifyUrl = `${process.env.VITE_API_URL}/verify-email?token=${token}`;
+  const verifyUrl = `${ENV.VITE_API_URL}/users/verify-email?token=${token}`;
 
-  await sendVerificationEmail({ to: email, verifyUrl ,username});
+  await sendVerificationEmail({ to: email, name,verifyUrl ,username});
 
   // avoid leaking whether email exists if this is "resend"
   return res.json({ ok: true, message: "If that email exists, we sent a verification link." });
@@ -85,5 +87,5 @@ export async function verifyEmail(req, res) {
   }
 
   // redirect to frontend success page
-  return res.redirect(`${process.env.APP_URL}/email-verified`);
+  return res.redirect(`/users/email-verified`);
 }

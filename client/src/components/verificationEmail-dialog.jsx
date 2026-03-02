@@ -2,6 +2,7 @@ import { useState,useEffect } from "react"
 export default function VerificationEmailDialog({user,isOpen,onClose,onSubmit ,errors}){
     if(!isOpen)return null ;
     const [email,setEmail]=useState(user.email); 
+    const [name ,setName ]=useState(user.name)
 
     
         
@@ -35,7 +36,7 @@ export default function VerificationEmailDialog({user,isOpen,onClose,onSubmit ,e
             <form className="flex flex-column gap-2 mb-[10px]" 
                    onSubmit={(e) => {
                         e.preventDefault();
-                        onSubmit(e, email); // or onSubmit(email) (see below)
+                        onSubmit(e); // or onSubmit(email) (see below)
                     }}
             >
                 <div className="flex flex-column gap-4">
@@ -48,7 +49,7 @@ export default function VerificationEmailDialog({user,isOpen,onClose,onSubmit ,e
                         value={email} onChange={(e)=>{setEmail(e.currentTarget.value)}}
                         className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                         />
-                        {errors.email ? <p style={{ color: "red", fontSize: "12px" }}>{errors.email}</p> : null}
+                        {/* {errors.email ? <p style={{ color: "red", fontSize: "12px" }}>{errors.email}</p> : null} */}
                     </div>
     
 
