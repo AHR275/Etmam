@@ -1,6 +1,6 @@
 import pool from "../shared/databases/db.js";
 import dailyStreak  from "./daily-streak.cron.js";
-import tasksReminder from "./tasks-reminder.cron.js";
+// import tasksReminder from "./tasks-reminder.cron.js";
 import DailyEvaluation from "./tasks-daily-evaluation.js";
 import CategoryEvaluation from "./tasks-category-evaluation.js";
 import { GetTodayTasks } from "./getTodayTasks.js";
