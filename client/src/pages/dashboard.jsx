@@ -148,6 +148,7 @@ export default function Dashboard() {
         setAlert("Error", "Failed to load dashboard data", "error");
       } finally {
         if (!cancelled) setIsLoading(false);
+        if(user?.email_verified===false )setIsEmailVerficationDialogOpen(true);
       }
     }
 
@@ -624,7 +625,7 @@ export default function Dashboard() {
       <div className="min-h-screen bg-background text-foreground overflow-hidden">
         <LoadingScreen show={isLoading} />
         {<>
-          {user?.email_verified} &&
+          {isEmailVerficationDialogOpen} &&
            <VerificationEmailDialog
             user={user}
             onSubmit={handleVerifyEmail}
