@@ -1,5 +1,5 @@
 import { createContext, useEffect, useMemo, useState } from "react";
-import { Moon, Sun, Menu } from "lucide-react";
+import { Moon, Sun, Menu,User } from "lucide-react";
 import { Outlet, useNavigate } from "react-router-dom";
 
 import { Sidebar } from "../components/sidebar";
@@ -652,15 +652,20 @@ export default function Dashboard() {
                       Log out
                     </button>
 
-                    {user?.avatar_url ? (
                       <button onClick={() => navigate("/profile")}>
+                    {user?.avatar_url ? (
                         <img
                           src={user.avatar_url}
                           className="rounded-circle w-[50px] h-[50px] border-border border"
                           alt="avatar"
                         />
+                      ) : 
+
+                        <User className=" w-[50px] h-[50px]"/>
+                    }
                       </button>
-                    ) : null}
+                    
+                    
                   </>
                 ) : (
                   <button
