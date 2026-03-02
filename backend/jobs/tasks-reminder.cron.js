@@ -208,7 +208,7 @@ export async function dueMonthlyToday(userId, todayLocal,timezone) {
   );
 
   for (const user of usersRes.rows) {
-    // console.log(user.username)
+    console.log(user.username)
     const todayLocal = getLocalDateISO(user.timezone);
 
     const [oneTime, daily, weekly, monthly] = await Promise.all([
