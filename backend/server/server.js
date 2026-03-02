@@ -10,8 +10,13 @@ import TasksRoutes from "./routes/tasks.routes.js";
 import UsersRoutes from "./routes/users.routes.js";
 import CategoriesRoutes from "./routes/categories.routes.js";
 import EvaluationRoutes from "./routes/evaluations.routes.js";
+import CompletionsRoutes from "./routes/completions.routes.js";
+import SubTasksRoutes from "./routes/subTasks.routes.js"; 
+
 import { requireAuth } from "./middleware/checkAuth.js";
 import { fileURLToPath } from "url";
+
+import cloudinary from "../shared/databases/cloudinary.js";
 // import pool from "./databases/db.js";
 
 // import pool from "./db.js";
@@ -43,9 +48,11 @@ app.options(/.*/, cors(corsOptions));
 app.use(express.json());
 
 app.use("/tasks", TasksRoutes);
+app.use("/sub_tasks", SubTasksRoutes);
 app.use("/users", UsersRoutes);
 app.use("/categories", CategoriesRoutes);
 app.use("/evaluations", EvaluationRoutes);
+app.use("/completions", CompletionsRoutes);
 
 
 // check if user is already signed in 
@@ -68,8 +75,7 @@ app.get("/health", async (req, res) => {
   }
 });
 
-console.log("DB_PASSWORD type:", typeof process.env.DATABASE_URL);
-console.log("DB_PASSWORD exists:", !!process.env.DB_CONFIG);
+
 const PORT = process.env.PORT ||5122;
 console.log(PORT)
 app.listen(PORT,()=>{

@@ -1,5 +1,6 @@
 import express from "express";
 import pool from "../../shared/databases/db.js";
+import cloudinary , {upload} from "../../shared/databases/cloudinary.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { fromBody, toUser } from "../models/users.model.js";
@@ -155,7 +156,7 @@ UsersRoutes.get("/profile", requireAuth, async (req, res) => {
   try {
     const userId = req.user.userId;
     const result = await pool.query(
-      `SELECT id, name, username, email, email_verified, avatar_url, timezone,streak_current , streak_best
+      `SELECT id, name, username, email, email_verified, avatar_url, timezone,streak_current , streak_best , avatar_public_id
        FROM users WHERE id = $1`,
       [userId]
     );
@@ -169,7 +170,7 @@ UsersRoutes.get("/profile", requireAuth, async (req, res) => {
 UsersRoutes.patch("/profile", requireAuth, async (req, res) => {
   try {
     const userId = req.user.userId;
-    const { name, avatar_url } = req.body;
+    const { name, avatar_url,avatar_public_id } = req.body;
 
     if (!name || name.trim().length < 2) {
       return res.status(400).json({ ok: false, errors: { name: "Name is too short" } });
@@ -177,16 +178,38 @@ UsersRoutes.patch("/profile", requireAuth, async (req, res) => {
 
     const updated = await pool.query(
       `UPDATE users
-       SET name = $1, avatar_url = $2
+       SET name = $1, avatar_url = $2, avatar_public_id=$4
        WHERE id = $3
-       RETURNING id, name, username, email, avatar_url, timezone, email_verified, streak_current`,
-      [name.trim(), avatar_url ?? null, userId]
+       RETURNING id, name, username, email, avatar_url, timezone, email_verified, streak_current , avatar_public_id`,
+      [name.trim(), avatar_url ?? null, userId,avatar_public_id]
     );
 
     return res.json(updated.rows[0]);
   } catch (err) {
     console.error("PROFILE UPDATE ERROR:", err);
     return res.status(500).json({ ok: false, message: err.message });
+  }
+});
+
+
+
+// Replace existing image
+UsersRoutes.put("/profile/avatar",requireAuth, upload.single("image"), async (req, res) => {
+  try {
+    // const { public_id } = req.query; 
+    const userId= req.user?.userId ;
+
+    console.log("FILE:", req.file);
+    const result = await cloudinary.uploader.upload(req.file.path, {
+      public_id: `avatars/${userId}`,   // same ID as old image
+      overwrite: true,        // 🔥 replaces old image
+      invalidate: true,       // clears CDN cache
+    });
+    console.log("uploaded half")
+    return res.json(result);
+  } catch (error) {
+     console.error("UPLOAD ERROR:", error);
+    res.status(500).json({ error: error.message });
   }
 });
 

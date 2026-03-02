@@ -54,9 +54,9 @@ CategoriesRoutes.get("/",requireAuth, async (req, res) => {
 });
 
 //update  a categorey
-CategoriesRoutes.patch("/:id",requireAuth, async (req, res) => {
+CategoriesRoutes.patch("/",requireAuth, async (req, res) => {
   try {
-    const { id } = req.params;
+    const { id } = req.query;
     const {name, color}= req.body ; 
     const result = await pool.query(
       "  UPDATE categories SET name = $1, color = $2 WHERE id = $3 RETURNING name, color ",
@@ -71,9 +71,9 @@ CategoriesRoutes.patch("/:id",requireAuth, async (req, res) => {
 });
 
 // delete a category 
-CategoriesRoutes.delete("/:id",requireAuth, async (req, res) => {
+CategoriesRoutes.delete("/",requireAuth, async (req, res) => {
   try {
-    const { id } = req.params;
+    const { id } = req.query;
     const user_id = req.user?.userId;
 
     // const {name, color}= req.body ; 

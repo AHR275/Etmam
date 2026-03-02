@@ -24,9 +24,53 @@ export async function getCategories(user_id) {
 }
 
 
-export async function getTasks(user_id) {
+export async function getSubTasks(task_id) {
+
   try {
-    const res = await fetch(`${SERVER_URL}/tasks/`, {
+    const res = await fetch(`${SERVER_URL}/sub_tasks?task_id=${task_id}`, {
+      method: "GET",
+      credentials: "include",
+    });
+
+    if (res.status === 401) {
+      return [{      
+      id: "1",
+      title: "Morning Meditation",
+      description: "Meditate for 10 minutes to start the day mindfully",
+}];
+    }
+
+    if (!res.ok) {
+      console.error("get Sub tasks failed:", res.status, await res.text());
+      return [];
+    }
+
+    const subTasks = await res.json();
+    if (!Array.isArray(subTasks)) return [];
+
+    const subTasksWithCompletions = await Promise.all(
+      subTasks.map(async (subTask) => {
+        const r = await fetch(`${SERVER_URL}/completions/sub_tasks?sub_task_id=${subTask.id}`, {
+          method: "GET",
+          credentials: "include",
+        });
+
+        if (!r.ok) return { ...subTask, completedDates: [] };
+
+        const data = await r.json();
+        return { ...subTask, completedDates: data.completions ?? [] };
+      })
+    );
+    console.log("sub taasks : \n", subTasksWithCompletions)
+    return subTasksWithCompletions// ✅ always array
+  } catch (error) {
+    console.error(error.message);
+    return [];
+  }
+}
+export async function getTasks() {
+  try {
+    const res = await fetch(`${SERVER_URL}/tasks`, {
       method: "GET",
       credentials: "include",
     });
@@ -44,7 +88,9 @@ export async function getTasks(user_id) {
       recurrence: { pattern: "daily" },
       reminder: { enabled: true, beforeMinutes: 15 },
       completed: false,
-      completedDates: [],}];
+      completedDates: [],
+      subTasks:[],
+    }];
     }
 
     if (!res.ok) {
@@ -57,7 +103,7 @@ export async function getTasks(user_id) {
 
     const tasksWithCompletions = await Promise.all(
       tasks.map(async (task) => {
-        const r = await fetch(`${SERVER_URL}/tasks/${task.id}/completions`, {
+        const r = await fetch(`${SERVER_URL}/completions/tasks?task_id=${task.id}`, {
           method: "GET",
           credentials: "include",
         });
@@ -65,9 +111,17 @@ export async function getTasks(user_id) {
         if (!r.ok) return { ...task, completedDates: [] };
 
         const data = await r.json();
-        return { ...task, completedDates: data.completions ?? [] };
+        console.log("data : \n", data)
+        const subTasksWithCompletions = await getSubTasks(task.id);
+
+        // if (!rSub.ok) {console.log('rsub is not ok '); return { ...task, subTasks: [] };}
+
+        // const dataSub = await rSub.json();
+        return { ...task, completedDates: data.completions ?? [],subTasks: subTasksWithCompletions ?? [] };
       })
     );
+
+    console.log("twcm : \n" ,tasksWithCompletions);
     return tasksWithCompletions// ✅ always array
   } catch (error) {
     console.error(error.message);
@@ -77,9 +131,9 @@ export async function getTasks(user_id) {
 
 
 export async function getDailyEvaluation(user_id,from,to) {
-  const body= {from,to}
+  
   try {
-    const res = await fetch(`${SERVER_URL}/evaluations/daily/${from}/${to}`, {
+    const res = await fetch(`${SERVER_URL}/evaluations/daily?from=${from}&to=${to}`, {
       method: "GET",
       credentials: "include",
       // body: JSON.stringify(body)

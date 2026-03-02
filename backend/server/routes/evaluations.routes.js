@@ -5,9 +5,9 @@ import { requireAuth } from "../middleware/checkAuth.js";
 
 // const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
 const EvaluationRoutes = express.Router();
-EvaluationRoutes.get("/daily/:from/:to", requireAuth, async (req, res) => {
+EvaluationRoutes.get("/daily", requireAuth, async (req, res) => {
   const userId = req.user?.userId;
-  const { from, to } = req.params;
+  const { from, to } = req.query;
 
   try {
     const result = await pool.query(

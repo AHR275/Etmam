@@ -9,6 +9,7 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
   --primary: #0e75ff; 
+  /* --primary: #199327;  */
   --primary-foreground: #ffffff;
   --secondary: #bae6fd;
   --secondary-foreground: #0c4a6e;

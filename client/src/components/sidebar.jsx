@@ -8,7 +8,7 @@ const mainSections = [
   { to: "/dashboard", name: "Today Tasks", icon: Calendar, end: true },
   { to: "/dashboard/weekly", name: "Weekly Tasks", icon: CalendarDays },
   { to: "/dashboard/monthly", name: "Monthly Tasks", icon: CalendarRange },
-  { to: "/dashboard/evaluation", name: "Monthly Rate", icon: CalendarRange },
+  { to: "/dashboard/evaluation", name: "Evaluation", icon: CalendarRange },
   // ❌ undone removed
 ];
 export function Sidebar() {
@@ -57,8 +57,7 @@ export function Sidebar() {
               return (
                 <button
                   key={section.to}
-                  to={section.to}
-                  end={section.end}
+        
                   onClick={() => {navigate(section.to) ;setIsSidebarOpen(false)}} // close after navigate (optional)
                      className={`w-full flex items-center gap-2 px-3 py-2 rounded-2 transition-colors ${ location.pathname===section.to
                       ? 'bg-primary text-primary-foreground'

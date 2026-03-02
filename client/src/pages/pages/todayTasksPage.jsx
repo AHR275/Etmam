@@ -214,21 +214,9 @@ export default function TodayTasksPage() {
 
     const filteredTasks = tasks.filter((task) => {
     // console.log("selectedDateISO : ", selectedDateISO);
-    switch (location.pathname) {
-      case "/dashboard":
+    
         return isTaskDueOnDate(task, selectedDateISO);
 
-      case "/dashboard/weeklyTasks":
-        return isWeeklyTask(task);
-
-      case "/dashboard/monthlyTasks":
-        return isMonthlyTask(task);
-
-  
-
-      default:
-        return isInCategory(task, selectedSection);
-    }
   });
 
 

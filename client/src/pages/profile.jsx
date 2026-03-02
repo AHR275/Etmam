@@ -4,7 +4,7 @@ import LoadingScreen from "../components/loadingScreen";
 import Alert from "../components/alert";
 import { SERVER_URL } from "../app/js/config";
 import IsAuth from "../app/js/Auth";
-import uploadAvatar from "../app/js/uploadAvatar";
+import uploadAvatar  from "../app/js/uploadAvatar";
 
 export default function Profile() {
   var winw = window.innerWidth ;
@@ -70,12 +70,26 @@ export default function Profile() {
     setIsLoading(true);
 
     try {
-      let avatar_url = user?.avatar_url || null;
-
+      
+      let secure_url,public_id 
       const file = document.getElementById("avatar-input")?.files?.[0];
       if (file) {
-        avatar_url = await uploadAvatar(file);
-        if (!avatar_url) {
+        const formData = new FormData();
+
+        formData.append("image", file);        // 🔥 must match upload.single("image")
+        formData.append("name", name);
+         const res  = await fetch(`${SERVER_URL}/users/profile/avatar`, {
+            method: "PUT",
+            credentials: "include",
+            
+            body:  formData,
+        });
+        const data =await  res.json();
+         console.log("data avatar : \n", data)
+         secure_url = data?.secure_url ;
+         public_id = data?.public_id 
+        console.log("public id : ", public_id)
+        if (!secure_url) {
           setAlert("Upload Failed", "Could not upload avatar", "error");
           return;
         }
@@ -85,7 +99,7 @@ export default function Profile() {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, avatar_url }),
+        body: JSON.stringify({ name, avatar_url:secure_url, avatar_public_id:public_id }),
       });
 
       const data = await res.json().catch(() => ({}));

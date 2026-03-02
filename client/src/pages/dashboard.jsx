@@ -139,6 +139,7 @@ export default function Dashboard() {
         setTasks(tasksInfo ?? []);
         setDailyEvaluation(dailyInfo ?? []);
         setCategoryEvaluation(categoryInfo ?? []);
+        console.log(tasksInfo);
       } catch (err) {
         console.error("load dashboard error:", err);
         setAlert("Error", "Failed to load dashboard data", "error");
@@ -221,7 +222,7 @@ export default function Dashboard() {
       const id = payload.id;
       if (payload.due_at) payload.due_at = new Date(payload.due_at).toISOString();
 
-      const res = await fetch(`${SERVER_URL}/tasks/${id}`, {
+      const res = await fetch(`${SERVER_URL}/tasks?id=${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -252,7 +253,7 @@ export default function Dashboard() {
     try {
       const id = task.id;
 
-      const res = await fetch(`${SERVER_URL}/tasks/${id}`, {
+      const res = await fetch(`${SERVER_URL}/tasks?id=${id}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -287,7 +288,132 @@ export default function Dashboard() {
 
       const method = isCompleted ? "DELETE" : "POST";
 
-      const res = await fetch(`${SERVER_URL}/tasks/${task_id}/complete`, {
+      const res = await fetch(`${SERVER_URL}/completions/tasks?task_id=${task_id}`, {
+        method,
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ date: dateStr }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        console.error("toggle complete failed:", res.status, data);
+        setAlert("Error", data?.message || "Failed to update completion", "error");
+        return;
+      }
+
+      setRefreshTasks((n) => n + 1);
+    } catch (e) {
+      console.error(e);
+      setAlert("Error", "Failed to update completion", "error");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+
+  const handleAddSubTask = async (subTask) => {
+    setIsLoading(true);
+    try {
+      
+      // if (payload.due_at) payload.due_at = new Date(payload.due_at).toISOString();
+
+      const res = await fetch(`${SERVER_URL}/sub_tasks`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(subTask),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        console.error("Create task failed:", data);
+        setAlert("Error", data?.message || "Failed to create task", "error");
+        return;
+      }
+
+      setRefreshTasks((n) => n + 1);
+      setAlert("Success", "Task created", "success");
+    } catch (e) {
+      console.error(e);
+      setAlert("Error", "Failed to create task", "error");
+    } finally {
+      setIsLoading(false);
+      setIsTaskDialogOpen(false);
+    }
+  };
+
+  const handleEditSubTask = async (subTask) => {
+    setIsLoading(true);
+    try {
+      const id = subTask.id ; 
+
+      const res = await fetch(`${SERVER_URL}/sub_tasks?id=${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(subTask),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        console.error("Update task failed:", data);
+        setAlert("Error", data?.message || "Failed to update task", "error");
+        return;
+      }
+
+      setRefreshTasks((n) => n + 1);
+      setAlert("Success", "Task updated", "success");
+    } catch (e) {
+      console.error(e);
+      setAlert("Error", "Failed to update task", "error");
+    } finally {
+      setIsLoading(false);
+      setIsTaskDialogOpen(false);
+      setEditingTask(null);
+    }
+  };
+
+  const handleDeleteSubTask = async (task) => {
+    setIsLoading(true);
+    try {
+      const id = task.id;
+
+      const res = await fetch(`${SERVER_URL}/sub_tasks?id=${id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(task),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        console.error("Delete task failed:", data);
+        setAlert("Error", data?.message || "Failed to delete task", "error");
+        return;
+      }
+
+      setRefreshTasks((n) => n + 1);
+      setAlert("Success", "Task deleted", "success");
+    } catch (e) {
+      console.error(e);
+      setAlert("Error", "Failed to delete task", "error");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const toggleSubComplete = async (sub_task_id, completedDates, dateStr) => {
+    console.log(dateStr,typeof(dateStr));
+    setIsLoading(true);
+    try {
+      const isCompleted = completedDates?.some(
+        (c) => toYMDInTZ(c.completed_on, userTimeZone) === dateStr
+      );
+
+      const method = isCompleted ? "DELETE" : "POST";
+
+      const res = await fetch(`${SERVER_URL}/completions/sub_tasks?sub_task_id=${sub_task_id}`, {
         method,
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -329,7 +455,7 @@ export default function Dashboard() {
   const handleDeleteCategory = async (id) => {
     setIsLoading(true);
     try {
-      const res = await fetch(`${SERVER_URL}/categories/${id}`, {
+      const res = await fetch(`${SERVER_URL}/categories?id=${id}`, {
         method: "DELETE",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -376,7 +502,7 @@ export default function Dashboard() {
     setIsLoading(true);
     try {
       const id = initialCategory.id;
-      const res = await fetch(`${SERVER_URL}/categories/${id}`, {
+      const res = await fetch(`${SERVER_URL}/categories?id=${id}`, {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -442,6 +568,10 @@ export default function Dashboard() {
       openEditTaskDialog,
       deleteTask: handleDeleteTask,
       toggleComplete,
+      toggleSubComplete,
+      handleAddSubTask,
+      handleEditSubTask,
+      handleDeleteSubTask,
       // (optional) expose refresh triggers if you want
       refreshTasks: () => setRefreshTasks((n) => n + 1),
       refreshCategories: () => setRefreshCategories((n) => n + 1),
@@ -485,10 +615,10 @@ export default function Dashboard() {
 
             <div className="px-6 md:px-3 pb-1 pt-6 flex items-center justify-end md:justify-between md:mr-3">
               <div className="hidden md:block">
-                <div className="  inline-block font-italianno text-[50px]  w-fit h-[50px] align-top font-extrabold bg-gradient-to-r from-blue-600 to-purple-600 text-transparent bg-clip-text p-1">
-                  <span className=" inline-block h-[50px] align-top">
-                    Etmam
-                  </span>
+                <div className="  inline-block  text-[50px]  w-fit h-[50px] align-top font-extrabold bg-gradient-to-r from-blue-600 to-purple-600 text-transparent bg-clip-text p-1">
+                  <h1 className=" inline-block h-[50px] align-top">
+                    𝑬𝒕𝒎𝒂𝒎
+                  </h1>
                 </div>
                 <p className="text-muted-foreground mt-1">
                   Manage your daily tasks and habits{" "}
@@ -544,7 +674,7 @@ export default function Dashboard() {
             </div>
           </header>
 
-          <main id="main-container" className="flex-1 overflow-y-auto">
+          <main id="main-container" className="flex-1 overflow-y-auto pb-5">
             <TasksContext.Provider value={tasksCtx}>
               <Outlet />
             </TasksContext.Provider>

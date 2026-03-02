@@ -2,11 +2,12 @@ import { Edit2, Trash2, Clock, Calendar, Bell, CheckCircle2, Circle } from "luci
 import { useContext } from "react";
 // import { TasksContext } from "../App";
 import { TasksContext } from "../pages/dashboard";
+import SubTasks from "./subTasks";
 
 
 const difficultyColors = {
   easy: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
-  medium: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300",
+  medium: "bg-yellow-100 dark:bg-yellow-900/70 text-yellow-700 dark:text-yellow-300",
   hard: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
 };
 
@@ -112,6 +113,7 @@ export function TaskCard({task,selectedDate}) {
   });
 
 
+
   // Helper to convert hex color to rgba with opacity
   const hexToRgba = (hex, opacity) => {
     if (!hex || typeof hex !== "string" || !hex.startsWith("#") || hex.length !== 7) return undefined;
@@ -119,6 +121,17 @@ export function TaskCard({task,selectedDate}) {
     const g = parseInt(hex.slice(3, 5), 16);
     const b = parseInt(hex.slice(5, 7), 16);
     return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+  };
+
+  const categoryNameColor = (hex) => {
+    if (!hex || typeof hex !== "string" || !hex.startsWith("#") || hex.length !== 7) return undefined;
+    const r = parseInt(hex.slice(1, 3), 16);
+    const rp = r<=180?r+40 : r-40; 
+    const g = parseInt(hex.slice(3, 5), 16);
+    const gp = g<=180?g+40 : g-40; 
+    const b = parseInt(hex.slice(5, 7), 16);
+    const bp = b<=180?b+40 : b-40; 
+    return `rgba(${rp}, ${gp}, ${bp}, 225)`;
   };
 
   // Get background color based on category
@@ -130,7 +143,7 @@ export function TaskCard({task,selectedDate}) {
 
   return (
     <div
-      className={`border rounded-lg p-5 shadow-sm hover:shadow-md transition-all ${
+      className={`border rounded-2 py-5 px-3  md:p-5 shadow-sm hover:shadow-md transition-all ${
         isCompleted ? "opacity-60" : ""
       }`}
       style={{
@@ -139,7 +152,7 @@ export function TaskCard({task,selectedDate}) {
         borderWidth: "3px",
       }}
     >
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-2 md:gap-4">
         {/* Completion checkbox */}
         <button
           onClick={() => toggleComplete(task.id,task.completedDates,selectedDate)}
@@ -161,14 +174,14 @@ export function TaskCard({task,selectedDate}) {
             <div className="flex gap-2 flex-shrink-0">
               <button
                 onClick={() => {console.log(" task id : ", task ," : ", task.id);openEditTaskDialog(task)}}
-                className="p-2 text-muted-foreground hover:text-primary hover:bg-secondary rounded-lg transition-colors"
+                className="p-2 text-muted-foreground hover:text-primary hover:bg-secondary rounded-2 transition-colors"
                 aria-label="Edit task"
               >
                 <Edit2 className="w-5 h-5" />
               </button>
               <button
                 onClick={() => deleteTask(task)}
-                className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
+                className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-2 transition-colors"
                 aria-label="Delete task"
               >
                 <Trash2 className="w-5 h-5" />
@@ -177,6 +190,11 @@ export function TaskCard({task,selectedDate}) {
           </div>
 
           {task.description && <p className="text-muted-foreground mb-4">{task.description}</p>}
+
+          {/* {sub tasks } */}
+
+          <SubTasks subTasks={task.subTasks} selectedDate={selectedDate} task_id={task.id}
+          />
 
           {/* Task metadata */}
           <div className="space-y-2 mb-4">
@@ -206,10 +224,10 @@ export function TaskCard({task,selectedDate}) {
           <div className="flex flex-wrap gap-2">
             {category && (
               <span
-                className="px-3 py-1 rounded-full text-sm flex items-center gap-1.5"
+                className="px-3 py-1 rounded-full text-m flex items-center gap-1.5"
                 style={{
                   backgroundColor: `${category.color}20`,
-                  color: category.color,
+                  color: `${(categoryNameColor(category.color))}`,
                   borderWidth: "1px",
                   borderColor: "#ababab",
                 }}
