@@ -625,7 +625,7 @@ export default function Dashboard() {
       <div className="min-h-screen bg-background text-foreground overflow-hidden">
         <LoadingScreen show={isLoading} />
         {<>
-          {isEmailVerficationDialogOpen} &&
+          {isEmailVerficationDialogOpen &&
            <VerificationEmailDialog
             user={user}
             onSubmit={handleVerifyEmail}
@@ -636,7 +636,9 @@ export default function Dashboard() {
             
             
             />
+          }
             </>
+        
         }
         <SidebarContext.Provider value={sidebarCtx}>
           <Sidebar />
