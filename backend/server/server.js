@@ -28,6 +28,8 @@ app.use(cookieParser());
 const allowedOrigins = [
   "http://localhost:5173",
   "https://taskmanagementui-client.onrender.com",
+  "https://etmam.app",
+  "https://www.etmam.app",
 ];
 
 const corsOptions = {
