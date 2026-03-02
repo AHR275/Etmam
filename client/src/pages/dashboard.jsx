@@ -187,7 +187,7 @@ export default function Dashboard() {
     setEditingTask(null);
   };
 
-  const handleCloseEmailVerficationDialog=()=>{
+  const closeEmailVerficationDialog=()=>{
     setIsEmailVerficationDialogOpen(false);
   }
 
@@ -627,6 +627,10 @@ export default function Dashboard() {
           {user.email_verified} &&
            <VerificationEmailDialog
             user={user}
+            onSubmit={handleVerifyEmail}
+            onClose={closeEmailVerficationDialog}
+            
+
 
             
             

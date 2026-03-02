@@ -1,5 +1,5 @@
 import pool from "../shared/databases/db.js";
-import { sendEmail } from "../shared/resend.js";
+import  sendEmail  from "../shared/resend.js";
 
 /**
  * Reminders job:
