@@ -661,7 +661,7 @@ export default function Dashboard() {
                         />
                       ) : 
 
-                        <User className=" w-[50px] h-[50px]"/>
+                        <User className=" w-[50px] h-[50px] border-border border rounded-circle"/>
                     }
                       </button>
                     
