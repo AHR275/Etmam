@@ -83,7 +83,8 @@ const BASE_SELECT_SQL = `
     t.reminder_before_minutes,
     ${REMIND_TIME_SQL} AS remind_time
   FROM tasks t
-
+  LEFT JOIN categories c
+    ON c.id = t.category_id
   LEFT JOIN task_completions tc
     ON tc.task_id = t.id
    AND tc.completed_on::date = $2::date
