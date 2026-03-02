@@ -3,7 +3,7 @@ name: Daily Streak Cron
 on:
   schedule:
     # runs every hour (UTC)
-    - cron: "0 * * * *"
+    - cron: "*/10 * * * *"
 
   # allows manual run from GitHub UI (VERY useful)
   workflow_dispatch:
