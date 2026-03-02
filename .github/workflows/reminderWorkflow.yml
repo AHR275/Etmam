@@ -1,8 +1,8 @@
-name: Daily Streak Cron
+name: Task Reminder Cron
 
 on:
   schedule:
-    # runs every hour (UTC)
+    # runs ten minutes  (UTC)
     - cron: "*/10 * * * *"
 
   # allows manual run from GitHub UI (VERY useful)

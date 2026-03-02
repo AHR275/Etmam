@@ -1,5 +1,7 @@
+import ENV from "../shared/config.js";
 import pool from "../shared/databases/db.js";
 import  sendEmail  from "../shared/resend.js";
+import { renderTaskReminderHtml } from "../templates/taskRiminder.js";
 
 /**
  * Reminders job:
@@ -241,7 +243,22 @@ export async function dueMonthlyToday(userId, todayLocal,timezone) {
           remind_time: t.remind_time,
         });
 
-        // await sendEmail(user.email,)
+        const html = renderTaskReminderHtml({
+          username: user.username,
+          taskTitle: task.title,
+          taskDescription: task.description,
+          dueAt: "Mar 3, 2026 • 6:30 PM",
+          categoryName: task.category_name,
+          importance: task.importance,
+          difficulty: task.difficulty,
+          openAppUrl: ENV.VITE_APP_URL ||"https://etmam.app",
+      });
+
+        await sendEmail({
+          to: user.email,
+          subject: `Reminder: ${task.title}`,
+          html,
+        });
 
 
       }

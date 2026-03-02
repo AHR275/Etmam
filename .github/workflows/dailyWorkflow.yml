@@ -1,4 +1,4 @@
-name: Daily Streak Cron
+name: Daily  Cron
 
 on:
   schedule:
