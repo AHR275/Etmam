@@ -31,7 +31,7 @@ export default function Dashboard() {
 
   // ---------------- UI states ----------------
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isDark, setIsDark] = useState(false);
+  const [isDark, setIsDark] = useState(() => localStorage.getItem("isDark") || false);
   const [isLoading, setIsLoading] = useState(false);
 
   // alerts
@@ -168,6 +168,7 @@ export default function Dashboard() {
   // ---------------- Theme ----------------
   const toggleTheme = () => {
     setIsDark((v) => !v);
+    localStorage.setItem("isDark", isDark);
     document.documentElement.classList.toggle("dark");
   };
 
@@ -199,8 +200,8 @@ export default function Dashboard() {
     setIsEmailVerficationDialogOpen(false);
   }
 
-  const handleVerifyEmail= async (e)=>{
-    const {email, name  }=user;
+  const handleVerifyEmail= async (e,email)=>{
+    const { name  }=user;
     const userId= user.id;
     const body ={email,name,userId};
     try{
@@ -613,6 +614,7 @@ export default function Dashboard() {
       // actions for pages
       openAddTaskDialog,
       openEditTaskDialog,
+      openAddCategoryDialog: onAddCategory,
       deleteTask: handleDeleteTask,
       toggleComplete,
       toggleSubComplete,
@@ -747,6 +749,7 @@ export default function Dashboard() {
           onSubmit={editingTask ? handleEditTask : handleAddTask}
           initialTask={editingTask || undefined}
           categories={categories}
+          openAddCategoryDialog={onAddCategory}
         />
 
         <CategoryDialog

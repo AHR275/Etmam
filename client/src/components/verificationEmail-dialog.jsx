@@ -36,7 +36,7 @@ export default function VerificationEmailDialog({user,isOpen,onClose,onSubmit ,e
             <form className="flex flex-column gap-2 mb-[10px]" 
                    onSubmit={(e) => {
                         e.preventDefault();
-                        onSubmit(e); // or onSubmit(email) (see below)
+                        onSubmit(e,email); // or onSubmit(email) (see below)
                     }}
             >
                 <div className="flex flex-column gap-4">

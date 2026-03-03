@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X } from "lucide-react";
+import { X ,Plus} from "lucide-react";
 
 function toISODate(d) {
   // returns YYYY-MM-DD (local)
@@ -23,7 +23,7 @@ function localDateTimeToUTCISO(localDateTime) {
   return d.toISOString(); // UTC (Z)
 }
 
-export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories }) {
+export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories ,openAddCategoryDialog}) {
   // Basic
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -119,14 +119,10 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
       // setRecurrenceEndDate(initialTask.recurrence_end_date ?? "");
 
       // Reminder
-      const r = initialTask.reminder ?? null;
-      if (r) {
-        setReminderEnabled(!!r.enabled);
-        setReminderBeforeMinutes(r.before_minutes ?? r.beforeMinutes ?? 60);
-      } else {
-        setReminderEnabled(false);
-        setReminderBeforeMinutes(60);
-      }
+      // const r = initialTask.reminder_enablel ?? null;
+      setReminderEnabled(initialTask.reminder_enabled);
+      setReminderBeforeMinutes(initialTask.reminder_before_minutes ?? 60);
+
     } else {
       // reset
       setTitle("");
@@ -316,7 +312,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
             </div>
           </div>
 
-          <div>
+          <div >
             <label htmlFor="category" className="block mb-2">
               Category
             </label>
@@ -324,7 +320,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
               id="category"
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-4 py-2 mb-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
               required
             >
               <option value="">Select a category</option>
@@ -334,6 +330,13 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
                 </option>
               ))}
             </select>
+            <button
+              onClick={openAddCategoryDialog}
+              className="flex items-center gap-2 px-3 py-2 bg-primary text-primary-foreground rounded-2 hover:opacity-90 transition-opacity"
+            >
+              <Plus className="w-5 h-5" />
+              Add Categoy
+            </button>
           </div>
 
           {/* Schedule Type */}
@@ -526,13 +529,13 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-border rounded-lg hover:bg-secondary transition-colors"
+              className="flex-1 px-4 py-2 border border-border rounded-2 hover:bg-secondary transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity"
+              className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-2  hover:opacity-90 transition-opacity"
             >
               {initialTask ? "Save Changes" : "Add Task"}
             </button>

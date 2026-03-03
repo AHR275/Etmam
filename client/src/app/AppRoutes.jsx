@@ -17,7 +17,7 @@ import EvaluationTracker from "../pages/pages/evaluationTrackerPage";
 import WeeklyTasks from "../pages/pages/weeklyTasksPage";
 import MonthlyTasks from "../pages/pages/monthlyTasksPage";
 import CategoryTasks from "../pages/pages/categoryTasksPage";
-
+import CategoriesTasks from "../pages/pages/CategoriesTasksPage"; 
 export default function AppRoutes() {
   return (
     <Routes>
@@ -34,6 +34,7 @@ export default function AppRoutes() {
           <Route path="/dashboard/weekly" element={<WeeklyTasks />} />
           <Route path="/dashboard/monthly" element={<MonthlyTasks />} />
           <Route path="/dashboard/category/:id" element={<CategoryTasks />} /> 
+          <Route path="/dashboard/categories" element={<CategoriesTasks />} /> 
           {
           /* 
           <Route path="/undone" element={<UndonePage />} />

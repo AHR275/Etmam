@@ -5,6 +5,7 @@ import Alert from "../components/alert";
 import { SERVER_URL } from "../app/js/config";
 import IsAuth from "../app/js/Auth";
 import uploadAvatar  from "../app/js/uploadAvatar";
+import { User } from "lucide-react";
 
 export default function Profile() {
   var winw = window.innerWidth ;

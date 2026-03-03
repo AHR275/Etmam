@@ -1,4 +1,4 @@
-import { Calendar, CalendarDays, CalendarRange, X } from "lucide-react";
+import { Calendar, CalendarDays, CalendarRange, X , Tags} from "lucide-react";
 import { useContext } from "react";
 import { NavLink ,useNavigate ,useLocation} from "react-router-dom";
 import Categories from "./categories";
@@ -9,6 +9,7 @@ const mainSections = [
   { to: "/dashboard/weekly", name: "Weekly Tasks", icon: CalendarDays },
   { to: "/dashboard/monthly", name: "Monthly Tasks", icon: CalendarRange },
   { to: "/dashboard/evaluation", name: "Evaluation", icon: CalendarRange },
+  { to: "/dashboard/categories", name: "Categories", icon: Tags  },
   // ❌ undone removed
 ];
 export function Sidebar() {

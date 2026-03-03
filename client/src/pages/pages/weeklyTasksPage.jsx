@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { TasksContext } from "../dashboard";
 
 import { TaskList } from "../../components/task-list";
+import { AddActions } from "../../components/addActions";
 
 
 
@@ -45,15 +46,7 @@ export default function WeeklyTasks() {
         {/* <DateNavigation selectedDate={selectedDate} onSelectDate={setSelectedDate} /> */}
         
         <div className="space-y-4 mt-4">
-          <div className="flex justify-end">
-            <button
-              onClick={openAddTaskDialog}
-              className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-2 hover:opacity-90 transition-opacity"
-            >
-              <Plus className="w-5 h-5" />
-              Add Task
-            </button>
-          </div>
+          <AddActions/>
 
           <TaskList tasks={filteredTasks} selectedDate={selectedDate}/>
         </div>

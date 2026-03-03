@@ -5,6 +5,7 @@ import { useLocation } from "react-router-dom";
 import { TasksContext } from "../dashboard";
 
 import { TaskList } from "../../components/task-list";
+import { AddActions } from "../../components/addActions";
 
 
 
@@ -51,13 +52,7 @@ export default function CategoryTasks() {
             <h3>
               {categoryName}
             </h3>
-            <button
-              onClick={openAddTaskDialog}
-              className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-2 hover:opacity-90 transition-opacity"
-            >
-              <Plus className="w-5 h-5" />
-              Add Task
-            </button>
+            <AddActions/>
           </div>
 
           <TaskList tasks={filteredTasks} selectedDate={selectedDate}/>
