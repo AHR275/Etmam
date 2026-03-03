@@ -1,3 +1,5 @@
+// taskReminderEmail.js
+
 const escapeHtml = (v = "") =>
   String(v)
     .replaceAll("&", "&amp;")
@@ -6,7 +8,8 @@ const escapeHtml = (v = "") =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
 
-export const TaskRiminderHtml = `<!doctype html>
+// ✅ Make sure the template constant name matches exactly what you use later
+export const TaskReminderHtml = `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -21,7 +24,6 @@ export const TaskRiminderHtml = `<!doctype html>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
             style="max-width:640px;background:#0f172a;border:1px solid #243047;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);">
 
-            <!-- Top bar -->
             <tr>
               <td style="padding:18px 22px;background:linear-gradient(90deg,#2563eb,#7c3aed);">
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
@@ -37,7 +39,6 @@ export const TaskRiminderHtml = `<!doctype html>
               </td>
             </tr>
 
-            <!-- Content -->
             <tr>
               <td style="padding:24px 22px 10px 22px;">
                 <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;font-size:18px;font-weight:800;color:#f8fafc;">
@@ -47,13 +48,13 @@ export const TaskRiminderHtml = `<!doctype html>
                   Just a friendly reminder about this task:
                 </div>
 
-                <!-- Task card -->
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;background:#0b1220;border:1px solid #243047;border-radius:16px;">
                   <tr>
                     <td style="padding:16px 16px 8px 16px;">
                       <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;font-size:16px;font-weight:900;color:#f8fafc;">
                         {{taskTitle}}
                       </div>
+
                       <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;font-size:13px;line-height:1.55;color:#94a3b8;margin-top:6px;">
                         {{taskDescription}}
                       </div>
@@ -72,6 +73,7 @@ export const TaskRiminderHtml = `<!doctype html>
                               {{dueAt}}
                             </div>
                           </td>
+
                           <td style="padding:12px 0 0 0;" align="right" valign="top">
                             <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;font-size:12px;color:#94a3b8;">
                               Category
@@ -83,7 +85,6 @@ export const TaskRiminderHtml = `<!doctype html>
                         </tr>
                       </table>
 
-                      <!-- Tags -->
                       <div style="margin-top:12px;">
                         <span style="display:inline-block;background:#22c55e;color:#052e16;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;font-size:12px;font-weight:900;padding:6px 10px;border-radius:999px;margin-right:8px;">
                           Importance: {{importance}}
@@ -96,7 +97,6 @@ export const TaskRiminderHtml = `<!doctype html>
                   </tr>
                 </table>
 
-                <!-- CTA -->
                 <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:18px;">
                   <tr>
                     <td align="center" bgcolor="#22c55e" style="border-radius:14px;">
@@ -115,7 +115,6 @@ export const TaskRiminderHtml = `<!doctype html>
               </td>
             </tr>
 
-            <!-- Footer -->
             <tr>
               <td style="padding:16px 22px 20px 22px;border-top:1px solid #243047;">
                 <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;font-size:12px;color:#94a3b8;line-height:1.6;">
@@ -132,6 +131,7 @@ export const TaskRiminderHtml = `<!doctype html>
   </body>
 </html>`;
 
+// ✅ Exported render function uses the SAME constant name: TaskReminderHtml
 export function renderTaskReminderHtml({
   username,
   taskTitle,
@@ -143,18 +143,19 @@ export function renderTaskReminderHtml({
   openAppUrl,
 }) {
   const vars = {
-    username,
-    taskTitle,
+    username: username ?? "",
+    taskTitle: taskTitle ?? "",
     taskDescription: taskDescription || "",
-    dueAt,
+    dueAt: dueAt ?? "",
     categoryName: categoryName || "—",
     importance: importance ?? "—",
     difficulty: difficulty ?? "—",
-    openAppUrl,
+    openAppUrl: openAppUrl ?? "",
     year: new Date().getFullYear(),
   };
 
-  return TaskRiminderHtml.replace(/{{\s*([\w]+)\s*}}/g, (_, key) =>
-    key === "openAppUrl" ? String(vars[key] ?? "") : escapeHtml(vars[key] ?? "")
-  );
+  return TaskReminderHtml.replace(/{{\s*([\w]+)\s*}}/g, (_, key) => {
+    const value = vars[key] ?? "";
+    return key === "openAppUrl" ? String(value) : escapeHtml(value);
+  });
 }
