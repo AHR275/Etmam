@@ -76,10 +76,13 @@ const BASE_SELECT_SQL = `
   SELECT
     t.id,
     t.user_id,
-    t.title       AS task_name,
-    t.description AS task_description,
+    t.title       ,
+    t.description ,
+    t.importance , 
+    t.difficulty, 
     c.name        AS category_name,
     t.time_of_day,
+    t.due_at , 
     t.reminder_before_minutes,
     ${REMIND_TIME_SQL} AS remind_time
   FROM tasks t
@@ -247,7 +250,7 @@ export async function dueMonthlyToday(userId, todayLocal,timezone) {
           username: user.username,
           taskTitle: t.title,
           taskDescription: t.description,
-          dueAt: "Mar 3, 2026 • 6:30 PM",
+          dueAt:   t.time_of_day,
           categoryName: t.category_name,
           importance: t.importance,
           difficulty: t.difficulty,

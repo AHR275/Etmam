@@ -17,7 +17,7 @@ export const TaskReminderHtml = `<!doctype html>
     <title>Task Reminder</title>
   </head>
 
-  <body style="margin:0;padding:0;background:#0b1220;color:#e5e7eb;">
+  <body style="margin:0;padding-top:30px;padding-bottm:30px;height:fit-content;background:#0b1220;color:#e5e7eb;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b1220;padding:28px 0;">
       <tr>
         <td align="center" style="padding:0 14px;">
