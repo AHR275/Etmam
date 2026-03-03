@@ -245,18 +245,18 @@ export async function dueMonthlyToday(userId, todayLocal,timezone) {
 
         const html = renderTaskReminderHtml({
           username: user.username,
-          taskTitle: task.title,
-          taskDescription: task.description,
+          taskTitle: t.title,
+          taskDescription: t.description,
           dueAt: "Mar 3, 2026 • 6:30 PM",
-          categoryName: task.category_name,
-          importance: task.importance,
-          difficulty: task.difficulty,
+          categoryName: t.category_name,
+          importance: t.importance,
+          difficulty: t.difficulty,
           openAppUrl: ENV.VITE_APP_URL ||"https://etmam.app",
       });
 
         await sendEmail({
           to: user.email,
-          subject: `Reminder: ${task.title}`,
+          subject: `Reminder: ${t.title}`,
           html,
         });
 
