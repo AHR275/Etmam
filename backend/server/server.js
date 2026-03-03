@@ -75,6 +75,10 @@ app.use("/categories", CategoriesRoutes);
 app.use("/evaluations", EvaluationRoutes);
 app.use("/completions", CompletionsRoutes);
 
+// console.log( "vite app url  : ", ENV.VITE_API_URL);
+// console.log( "env database url : ", ENV.DATABASE_URL);
+
+
 
 // check if user is already signed in 
 // app.post("/profile", requireAuth, async (req, res) => {
@@ -94,10 +98,10 @@ app.use("/completions", CompletionsRoutes);
 //   } catch (err) {
 //     res.status(500).json({ ok: false, db: "not connected", error: err.message });
 //   }
-// });
+// }); 
 
 
-const PORT =ENV.PORT ||5122;
+const PORT =ENV.PORT ||5122; 
 console.log(PORT)
 app.listen(PORT,()=>{
     console.log("the server is running on port 5122 ........")

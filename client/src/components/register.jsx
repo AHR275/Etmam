@@ -51,6 +51,8 @@ export default function Register({isSignin }){
         setIsLoading(true);
         await new Promise(r => setTimeout(r, 800));
         try{
+
+                console.log("server Url : ", SERVER_URL)
     
                 const res = await fetch(`${SERVER_URL}/users/signin`, {
                 method: "POST",

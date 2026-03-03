@@ -34,6 +34,8 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
   // Schedule
   const [scheduleType, setScheduleType] = useState("one-time"); // one-time | daily | weekly | monthly
   const [dueDate, setDueDate] = useState(""); // YYYY-MM-DD (local)
+  const [startDate, setStartDate] = useState(""); // YYYY-MM-DD (local)
+  const [endDate, setEndDate] = useState(""); // YYYY-MM-DD (local)
   const [dueTime, setDueTime] = useState(""); // HH:mm (local)
 
   // Recurrence
@@ -51,6 +53,12 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
 
   const isRecurring = scheduleType !== "one-time";
   const recurrenceFrequency = isRecurring ? scheduleType : null; // daily|weekly|monthly
+  function toISODateOnly(dateString) {
+  if (!dateString) return "";
+  const d = new Date(dateString);
+  if (isNaN(d.getTime())) return "";
+  return d.toISOString().slice(0, 10); // YYYY-MM-DD
+}
 
   useEffect(() => {
     if (initialTask) {
@@ -73,14 +81,24 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
       }
 
       // Fill dueDate/dueTime (local) from due_at (UTC ISO) if present
+      // setDueTime(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
+// Always set recurrence range (if present)
+      setRecurrenceStartDate(toISODateOnly(initialTask.recurrence_start_date ?? ""));
+      setRecurrenceEndDate(toISODateOnly(initialTask.recurrence_end_date ?? ""));
+
+      // Fill dueDate/dueTime
       if (initialTask.due_at) {
         const d = new Date(initialTask.due_at);
         setDueDate(toISODate(d));
         setDueTime(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
       } else {
         setDueDate(initialTask.dueDate ?? "");
-        setDueTime(initialTask.dueTime ?? initialTask.time_of_day ?? "");
+        // recurring time_of_day is usually "HH:mm" or "HH:mm:ss"
+        if (initialTask.time_of_day) setDueTime(String(initialTask.time_of_day).slice(0, 5));
+        else setDueTime("");
       }
+
+
 
       // Interval
       setInterval(Number(initialTask.recurrence_interval ?? initialTask?.recurrence?.interval ?? 1) || 1);
@@ -97,8 +115,8 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
       setSelectedDaysOfMonth(Array.isArray(daysOfMonth) ? daysOfMonth : []);
 
       // ✅ Recurrence range (NEW)
-      setRecurrenceStartDate(initialTask.recurrence_start_date ?? "");
-      setRecurrenceEndDate(initialTask.recurrence_end_date ?? "");
+      // setRecurrenceStartDate(initialTask.recurrence_start_date ?? "");
+      // setRecurrenceEndDate(initialTask.recurrence_end_date ?? "");
 
       // Reminder
       const r = initialTask.reminder ?? null;

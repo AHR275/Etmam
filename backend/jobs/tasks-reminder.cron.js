@@ -204,7 +204,7 @@ export async function dueMonthlyToday(userId, todayLocal,timezone) {
 
  async function tasksReminder() {
   const usersRes = await pool.query(
-    "SELECT id, username,email, timezone FROM users"
+    "SELECT id, username,email, timezone FROM users where email_verified = TRUE::boolean"
   );
 
   for (const user of usersRes.rows) {
