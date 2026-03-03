@@ -18,12 +18,10 @@ const isProd = ENV.NODE_ENV === "production";
 
 const cookieOptions = {
   httpOnly: true,
-  secure: isProd,                 // true على Render
-  sameSite: isProd ? "none" : "lax",
-  path: "/",
-  maxAge: 1000 * 60 * 60 * 24 * 7,
+  secure: true,        // must be true on https
+  sameSite: "none",    // must be "none" for cross-site
+  maxAge: 7 * 24 * 60 * 60 * 1000,
 };
-
 
 const UsersRoutes = express.Router();
 

@@ -53,10 +53,12 @@ const corsOptions = {
     // allow non-browser tools (postman/curl) that have no origin
     if (!origin) return cb(null, true);
 
-    if (allowedOrigins.includes(origin)) return cb(null, true);
+    if (allowedOrigins.includes(origin)) {
+      return cb(null, true); // ✅ allow
+    }
 
-    // IMPORTANT: don't throw error; just disable CORS for that origin
-    return cb(null, false);
+    console.warn("Blocked by CORS:", origin);
+    return cb(null, false); // ❌ block
   },
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
