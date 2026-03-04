@@ -1,5 +1,7 @@
-import { useMemo, useState ,useContext} from "react";
+import { useMemo, useState, useContext } from "react";
+import { useTranslation } from "react-i18next";
 import { TasksContext } from "../pages/dashboard";
+
 // Convert timestamp to local YYYY-MM-DD
 const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -15,6 +17,7 @@ function localYMD(ts, tz = userTz) {
 }
 
 export default function DailyEvaluation() {
+  const { t } = useTranslation();
   const evaluations = useContext(TasksContext).dailyEvaluation;
   const [selected, setSelected] = useState(null);
 
@@ -31,8 +34,7 @@ export default function DailyEvaluation() {
   // ---- Date Helpers ----
   const pad = (n) => String(n).padStart(2, "0");
 
-  const toYMDLocal = (d) =>
-    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const toYMDLocal = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
   const addDays = (d, days) => {
     const x = new Date(d);
@@ -68,41 +70,67 @@ export default function DailyEvaluation() {
   // ---- Status logic from DB ----
   const getStatus = (dateStr) => {
     if (dateStr > todayStr) {
-      return { color: "#9ca3af", label: "Future", due: 0, done: 0 };
+      return { color: "#9ca3af", label: t("dashboard.evaluation.future"), due: 0, done: 0 };
     }
 
     const row = evalMap.get(dateStr);
 
     if (!row) {
-      return { color: "#3b82f6", label: "No tasks", due: 0, done: 0 };
+      return { color: "#3b82f6", label: t("dashboard.evaluation.noTasks"), due: 0, done: 0 };
     }
 
     const { total_due_tasks, total_done_tasks, status } = row;
 
     if (status === "all_done") {
-      return { color: "#fbbf24", label: "All done", due: total_due_tasks, done: total_done_tasks };
+      return {
+        color: "#fbbf24",
+        label: t("dashboard.evaluation.allDone"),
+        due: total_due_tasks,
+        done: total_done_tasks,
+      };
     }
     if (status === "partial_done") {
-      return { color: "#10b981", label: "Partial", due: total_due_tasks, done: total_done_tasks };
+      return {
+        color: "#10b981",
+        label: t("dashboard.evaluation.partial"),
+        due: total_due_tasks,
+        done: total_done_tasks,
+      };
     }
-    return { color: "#ef4444", label: "None done", due: total_due_tasks, done: total_done_tasks };
+    return {
+      color: "#ef4444",
+      label: t("dashboard.evaluation.noneDone"),
+      due: total_due_tasks,
+      done: total_done_tasks,
+    };
   };
 
   return (
     <div className="w-full h-[700px] max-w-lg rounded-2xl border border-border bg-card p-8 shadow-sm text-center ">
-      <div className="text-3xl font-semibold text-center mb-3">الأسابيع</div>
+      <div className="text-3xl font-semibold text-center mb-3">
+        {t("dashboard.evaluation.weeksTitle")}
+      </div>
 
       {/* Weekdays header */}
       <div className="grid grid-cols-7 gap-2 mb-3 text-sm font-medium text-muted-foreground">
-        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
-          <div key={d} className="text-center">{d}</div>
+        {[
+          t("dashboard.evaluation.weekdays.mon"),
+          t("dashboard.evaluation.weekdays.tue"),
+          t("dashboard.evaluation.weekdays.wed"),
+          t("dashboard.evaluation.weekdays.thu"),
+          t("dashboard.evaluation.weekdays.fri"),
+          t("dashboard.evaluation.weekdays.sat"),
+          t("dashboard.evaluation.weekdays.sun"),
+        ].map((d) => (
+          <div key={d} className="text-center">
+            {d}
+          </div>
         ))}
       </div>
 
       <div className="space-y-5">
         {weeks.map((week) => (
           <div key={week[0]} className="relative">
-
             {/* Month labels */}
             {week.map((dateStr, i) => {
               const d = new Date(dateStr + "T12:00:00"); // noon avoids TZ issues
@@ -133,7 +161,7 @@ export default function DailyEvaluation() {
                     onClick={() =>
                       setSelected({
                         dateStr,
-                        ...status
+                        ...status,
                       })
                     }
                     className={`min-w-[45px] max-w-13 aspect-square flex items-center justify-center text-xs font-semibold
@@ -141,12 +169,11 @@ export default function DailyEvaluation() {
                                 ${isSelected ? "ring-2 ring-black/30" : ""}`}
                     style={{
                       backgroundColor: status.color,
-                      borderColor: "rgba(0,0,0,0.2)"
+                      borderColor: "rgba(0,0,0,0.2)",
                     }}
+                    aria-label={t("dashboard.evaluation.selectDayAria", { date: dateStr })}
                   >
-                    <span className="text-white drop-shadow">
-                      {dayNum}
-                    </span>
+                    <span className="text-white drop-shadow">{dayNum}</span>
                   </button>
                 );
               })}
@@ -161,22 +188,22 @@ export default function DailyEvaluation() {
           className="min-w-[220px] rounded-2xl px-6 py-3 bg-card text-center font-semibold border-2 transition-all"
           style={{
             borderColor: selected?.color || "#e5e7eb",
-            color: selected?.color || "inherit"
+            color: selected?.color || "inherit",
           }}
         >
           {selected ? (
             <>
               <div className="text-sm opacity-80">{selected.dateStr}</div>
               <div className="text-lg">
-                {selected.label === "Future"
-                  ? "Future"
-                  : selected.label === "No tasks"
-                  ? "No tasks"
+                {selected.label === t("dashboard.evaluation.future")
+                  ? t("dashboard.evaluation.future")
+                  : selected.label === t("dashboard.evaluation.noTasks")
+                  ? t("dashboard.evaluation.noTasks")
                   : `${selected.done} / ${selected.due}`}
               </div>
             </>
           ) : (
-            <div>Select a day</div>
+            <div>{t("dashboard.evaluation.selectADay")}</div>
           )}
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, Calendar } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 function toDateOnlyISO(d) {
   const pad = (n) => String(n).padStart(2, "0");
@@ -57,24 +58,24 @@ function buildDates(centerDate) {
 }
 
 export function DateNavigation({ selectedDate, onSelectDate }) {
+  const { t } = useTranslation();
   const today = useMemo(() => new Date(), []);
   const [centerDate, setCenterDate] = useState(() => normalizeToJSDate(selectedDate));
   const [DatesState, setDatesState] = useState([]);
   const [SelectedIndex, setSelectedIndex] = useState(0);
 
   const dateInputRef = useRef(null);
- 
 
-const openDatePicker = () => {
-  const el = dateInputRef.current;
-  if (!el) return;
+  const openDatePicker = () => {
+    const el = dateInputRef.current;
+    if (!el) return;
 
-  if (typeof el.showPicker === "function") {
-    el.showPicker(); // Chrome / Edge
-  } else {
-    el.click(); // Safari / Firefox fallback
-  }
-};
+    if (typeof el.showPicker === "function") {
+      el.showPicker(); // Chrome / Edge
+    } else {
+      el.click(); // Safari / Firefox fallback
+    }
+  };
 
   // sync with parent
   useEffect(() => {
@@ -82,7 +83,6 @@ const openDatePicker = () => {
     if (toDateOnlyISO(next) !== toDateOnlyISO(centerDate)) setCenterDate(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedDate]);
-  
 
   useEffect(() => {
     const arr = buildDates(centerDate);
@@ -113,8 +113,6 @@ const openDatePicker = () => {
     setCenterAndNotify(next);
   };
 
-
-
   const formatDate = (date, isSelected, isToday) => {
     const ddate = new Date(date.year, date.month, date.day);
     const label = ddate.toLocaleString("en-US", { weekday: "short" });
@@ -139,7 +137,7 @@ const openDatePicker = () => {
         <button
           onClick={() => moveCenter(-1)}
           className="p-2 hover:bg-secondary rounded-circle transition-colors"
-          aria-label="Previous day"
+          aria-label={t("dashboard.dateNav.previousDay")}
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
@@ -173,6 +171,7 @@ const openDatePicker = () => {
                   minHeight: "70px",
                   paddingTop: "5px",
                 }}
+                aria-label={t("dashboard.dateNav.selectDay")}
               >
                 {formatDate(date, isSelected, isToday)}
               </button>
@@ -183,16 +182,14 @@ const openDatePicker = () => {
         <button
           onClick={() => moveCenter(1)}
           className="p-2 hover:bg-secondary rounded-circle transition-colors"
-          aria-label="Next day"
+          aria-label={t("dashboard.dateNav.nextDay")}
         >
           <ChevronRight className="w-5 h-5" />
         </button>
       </div>
 
-      {/* PICKER = 20% */}
+      {/* PICKER */}
       <div className="w-fit flex items-center justify-end">
-        
-        {/* hidden date input */}
         <input
           ref={dateInputRef}
           type="date"
@@ -204,16 +201,14 @@ const openDatePicker = () => {
           className="sr-only"
         />
 
-        {/* small calendar button */}
         <button
           type="button"
           onClick={openDatePicker}
           className="p-2 border border-border rounded-circle hover:bg-secondary transition-colors"
-          aria-label="Select date"
+          aria-label={t("dashboard.dateNav.openCalendar")}
         >
           <Calendar className="w-5 h-5" />
         </button>
-
       </div>
     </div>
   );

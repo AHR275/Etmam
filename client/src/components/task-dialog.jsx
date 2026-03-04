@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { X ,Plus} from "lucide-react";
+import { X, Plus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 function toISODate(d) {
   // returns YYYY-MM-DD (local)
@@ -23,7 +24,9 @@ function localDateTimeToUTCISO(localDateTime) {
   return d.toISOString(); // UTC (Z)
 }
 
-export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories ,openAddCategoryDialog}) {
+export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories, openAddCategoryDialog }) {
+  const { t } = useTranslation();
+
   // Basic
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -45,7 +48,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
 
   // ✅ Recurrence range (NEW)
   const [recurrenceStartDate, setRecurrenceStartDate] = useState(""); // YYYY-MM-DD
-  const [recurrenceEndDate, setRecurrenceEndDate] = useState("");     // YYYY-MM-DD (optional)
+  const [recurrenceEndDate, setRecurrenceEndDate] = useState(""); // YYYY-MM-DD (optional)
 
   // Reminder
   const [reminderEnabled, setReminderEnabled] = useState(false);
@@ -53,12 +56,13 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
 
   const isRecurring = scheduleType !== "one-time";
   const recurrenceFrequency = isRecurring ? scheduleType : null; // daily|weekly|monthly
+
   function toISODateOnly(dateString) {
-  if (!dateString) return "";
-  const d = new Date(dateString);
-  if (isNaN(d.getTime())) return "";
-  return d.toISOString().slice(0, 10); // YYYY-MM-DD
-}
+    if (!dateString) return "";
+    const d = new Date(dateString);
+    if (isNaN(d.getTime())) return "";
+    return d.toISOString().slice(0, 10); // YYYY-MM-DD
+  }
 
   useEffect(() => {
     if (initialTask) {
@@ -80,9 +84,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
         setScheduleType("one-time");
       }
 
-      // Fill dueDate/dueTime (local) from due_at (UTC ISO) if present
-      // setDueTime(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
-// Always set recurrence range (if present)
+      // Always set recurrence range (if present)
       setRecurrenceStartDate(toISODateOnly(initialTask.recurrence_start_date ?? ""));
       setRecurrenceEndDate(toISODateOnly(initialTask.recurrence_end_date ?? ""));
 
@@ -98,31 +100,21 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
         else setDueTime("");
       }
 
-
-
       // Interval
       setInterval(Number(initialTask.recurrence_interval ?? initialTask?.recurrence?.interval ?? 1) || 1);
 
       // weekly days: DB uses 1..7 (Mon..Sun); old might use 0..6 (Sun..Sat)
       const byWeekday =
         initialTask.recurrence_by_weekday ??
-        (initialTask?.recurrence?.daysOfWeek
-          ? initialTask.recurrence.daysOfWeek.map((d) => (d === 0 ? 7 : d))
-          : []);
+        (initialTask?.recurrence?.daysOfWeek ? initialTask.recurrence.daysOfWeek.map((d) => (d === 0 ? 7 : d)) : []);
       setSelectedDaysOfWeek(Array.isArray(byWeekday) ? byWeekday : []);
 
       const daysOfMonth = initialTask?.recurrence?.daysOfMonth ?? initialTask.recurrence_by_monthday ?? [];
       setSelectedDaysOfMonth(Array.isArray(daysOfMonth) ? daysOfMonth : []);
 
-      // ✅ Recurrence range (NEW)
-      // setRecurrenceStartDate(initialTask.recurrence_start_date ?? "");
-      // setRecurrenceEndDate(initialTask.recurrence_end_date ?? "");
-
       // Reminder
-      // const r = initialTask.reminder_enablel ?? null;
       setReminderEnabled(initialTask.reminder_enabled);
       setReminderBeforeMinutes(initialTask.reminder_before_minutes ?? 60);
-
     } else {
       // reset
       setTitle("");
@@ -203,12 +195,9 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
       recurrence_end_date: scheduleType !== "one-time" ? (recurrenceEndDate || undefined) : undefined,
 
       // Anchor date (important for interval math)
-      recurrence_anchor_date:
-        scheduleType !== "one-time" ? (recurrenceStartDate || toISODate(new Date())) : undefined,
+      recurrence_anchor_date: scheduleType !== "one-time" ? (recurrenceStartDate || toISODate(new Date())) : undefined,
 
-      reminder: reminderEnabled
-        ? { enabled: true, before_minutes: reminderBeforeMinutes }
-        : { enabled: false },
+      reminder: reminderEnabled ? { enabled: true, before_minutes: reminderBeforeMinutes } : { enabled: false },
     };
 
     if (initialTask?.id) payload.id = initialTask.id;
@@ -220,13 +209,13 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
 
   // DB expects 1..7 (Mon..Sun)
   const daysOfWeek = [
-    { label: "Mon", value: 1 },
-    { label: "Tue", value: 2 },
-    { label: "Wed", value: 3 },
-    { label: "Thu", value: 4 },
-    { label: "Fri", value: 5 },
-    { label: "Sat", value: 6 },
-    { label: "Sun", value: 7 },
+    { label: t("common.weekdays.mon"), value: 1 },
+    { label: t("common.weekdays.tue"), value: 2 },
+    { label: t("common.weekdays.wed"), value: 3 },
+    { label: t("common.weekdays.thu"), value: 4 },
+    { label: t("common.weekdays.fri"), value: 5 },
+    { label: t("common.weekdays.sat"), value: 6 },
+    { label: t("common.weekdays.sun"), value: 7 },
   ];
 
   return (
@@ -237,11 +226,13 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
       {/* Dialog */}
       <div className="relative bg-card border border-border rounded-lg shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 z-10">
         <div className="flex items-center justify-between mb-6 sticky top-0 bg-card pb-2">
-          <h2 className="text-xl font-semibold">{initialTask ? "Edit Task" : "Add New Task"}</h2>
+          <h2 className="text-xl font-semibold">
+            {initialTask ? t("dialogs.task.editTitle") : t("dialogs.task.addTitle")}
+          </h2>
           <button
             onClick={onClose}
             className="p-2 hover:bg-secondary rounded-lg transition-colors"
-            aria-label="Close dialog"
+            aria-label={t("common.close")}
           >
             <X className="w-5 h-5" />
           </button>
@@ -251,7 +242,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
           {/* Basic Info */}
           <div>
             <label htmlFor="title" className="block mb-2">
-              Task Title
+              {t("dialogs.task.titleLabel")}
             </label>
             <input
               id="title"
@@ -259,21 +250,21 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-              placeholder="Enter task title"
+              placeholder={t("dialogs.task.titlePlaceholder")}
               required
             />
           </div>
 
           <div>
             <label htmlFor="description" className="block mb-2">
-              Description
+              {t("dialogs.task.descriptionLabel")}
             </label>
             <textarea
               id="description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary resize-none"
-              placeholder="Enter task description"
+              placeholder={t("dialogs.task.descriptionPlaceholder")}
               rows={3}
             />
           </div>
@@ -281,7 +272,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label htmlFor="difficulty" className="block mb-2">
-                Difficulty
+                {t("dialogs.task.difficultyLabel")}
               </label>
               <select
                 id="difficulty"
@@ -289,15 +280,15 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
                 onChange={(e) => setDifficulty(e.target.value)}
                 className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
               >
-                <option value="easy">Easy</option>
-                <option value="medium">Medium</option>
-                <option value="hard">Hard</option>
+                <option value="easy">{t("common.difficulty.easy")}</option>
+                <option value="medium">{t("common.difficulty.medium")}</option>
+                <option value="hard">{t("common.difficulty.hard")}</option>
               </select>
             </div>
 
             <div>
               <label htmlFor="importance" className="block mb-2">
-                Importance
+                {t("dialogs.task.importanceLabel")}
               </label>
               <select
                 id="importance"
@@ -305,16 +296,16 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
                 onChange={(e) => setImportance(e.target.value)}
                 className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
               >
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
+                <option value="low">{t("common.importance.low")}</option>
+                <option value="medium">{t("common.importance.medium")}</option>
+                <option value="high">{t("common.importance.high")}</option>
               </select>
             </div>
           </div>
 
-          <div >
+          <div>
             <label htmlFor="category" className="block mb-2">
-              Category
+              {t("dialogs.task.categoryLabel")}
             </label>
             <select
               id="category"
@@ -323,7 +314,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
               className="w-full px-4 py-2 mb-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
               required
             >
-              <option value="">Select a category</option>
+              <option value="">{t("dialogs.task.categoryPlaceholder")}</option>
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
                   {cat.name}
@@ -335,14 +326,14 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
               className="flex items-center gap-2 px-3 py-2 bg-primary text-primary-foreground rounded-2 hover:opacity-90 transition-opacity"
             >
               <Plus className="w-5 h-5" />
-              Add Categoy
+              {t("dialogs.task.addCategoryButton")}
             </button>
           </div>
 
           {/* Schedule Type */}
           <div>
             <label htmlFor="scheduleType" className="block mb-2">
-              Schedule Type
+              {t("dialogs.task.scheduleTypeLabel")}
             </label>
             <select
               id="scheduleType"
@@ -350,10 +341,10 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
               onChange={(e) => setScheduleType(e.target.value)}
               className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
             >
-              <option value="one-time">One-time Task</option>
-              <option value="daily">Daily</option>
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
+              <option value="one-time">{t("dialogs.task.schedule.oneTime")}</option>
+              <option value="daily">{t("dialogs.task.schedule.daily")}</option>
+              <option value="weekly">{t("dialogs.task.schedule.weekly")}</option>
+              <option value="monthly">{t("dialogs.task.schedule.monthly")}</option>
             </select>
           </div>
 
@@ -362,7 +353,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
             {scheduleType === "one-time" && (
               <div>
                 <label htmlFor="dueDate" className="block mb-2">
-                  Due Date
+                  {t("dialogs.task.dueDateLabel")}
                 </label>
                 <input
                   id="dueDate"
@@ -377,7 +368,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
 
             <div className={scheduleType === "one-time" ? "" : "col-span-2"}>
               <label htmlFor="dueTime" className="block mb-2">
-                Time
+                {t("dialogs.task.timeLabel")}
               </label>
               <input
                 id="dueTime"
@@ -394,7 +385,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label htmlFor="recurrenceStartDate" className="block mb-2">
-                  Start Date
+                  {t("dialogs.task.recurrenceStartLabel")}
                 </label>
                 <input
                   id="recurrenceStartDate"
@@ -408,7 +399,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
 
               <div>
                 <label htmlFor="recurrenceEndDate" className="block mb-2">
-                  End Date (optional)
+                  {t("dialogs.task.recurrenceEndLabel")}
                 </label>
                 <input
                   id="recurrenceEndDate"
@@ -426,7 +417,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
           {isRecurring && (
             <div>
               <label htmlFor="interval" className="block mb-2">
-                Repeat every
+                {t("dialogs.task.repeatEvery")}
               </label>
               <div className="grid grid-cols-2 gap-4">
                 <input
@@ -435,13 +426,13 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
                   min="1"
                   max="365"
                   value={interval}
-                  onChange={(e) => setInterval(Math.max(1, parseInt(e.target.value))|| " ")}
+                  onChange={(e) => setInterval(Math.max(1, parseInt(e.target.value)) || " ")}
                   className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                 />
                 <div className="w-full px-4 py-2 bg-input-background border border-border rounded-lg flex items-center">
-                  {scheduleType === "daily" && <span>day(s)</span>}
-                  {scheduleType === "weekly" && <span>week(s)</span>}
-                  {scheduleType === "monthly" && <span>month(s)</span>}
+                  {scheduleType === "daily" && <span>{t("dialogs.task.units.days")}</span>}
+                  {scheduleType === "weekly" && <span>{t("dialogs.task.units.weeks")}</span>}
+                  {scheduleType === "monthly" && <span>{t("dialogs.task.units.months")}</span>}
                 </div>
               </div>
             </div>
@@ -450,7 +441,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
           {/* Weekly: Days of Week */}
           {scheduleType === "weekly" && (
             <div>
-              <label className="block mb-2">Days of Week</label>
+              <label className="block mb-2">{t("dialogs.task.daysOfWeek")}</label>
               <div className="flex gap-2">
                 {daysOfWeek.map((day) => (
                   <button
@@ -473,7 +464,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
           {/* Monthly: Days of Month */}
           {scheduleType === "monthly" && (
             <div>
-              <label className="block mb-2">Days of Month</label>
+              <label className="block mb-2">{t("dialogs.task.daysOfMonth")}</label>
               <div className="grid grid-cols-7 gap-2">
                 {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
                   <button
@@ -503,21 +494,21 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
                 onChange={(e) => setReminderEnabled(e.target.checked)}
                 className="w-4 h-4"
               />
-              <label htmlFor="reminderEnabled">Enable Reminder</label>
+              <label htmlFor="reminderEnabled">{t("dialogs.task.enableReminder")}</label>
             </div>
 
             {reminderEnabled && (
               <div className="space-y-3 pl-6">
                 <div>
                   <label htmlFor="reminderBefore" className="block mb-2 text-sm">
-                    Remind me before (minutes)
+                    {t("dialogs.task.remindBeforeMinutes")}
                   </label>
                   <input
                     id="reminderBefore"
                     type="number"
                     min="1"
                     value={reminderBeforeMinutes}
-                    onChange={(e) => setReminderBeforeMinutes(parseInt(e.target.value ) || " ")}
+                    onChange={(e) => setReminderBeforeMinutes(parseInt(e.target.value) || " ")}
                     className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
@@ -531,13 +522,13 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories 
               onClick={onClose}
               className="flex-1 px-4 py-2 border border-border rounded-2 hover:bg-secondary transition-colors"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
             <button
               type="submit"
               className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-2  hover:opacity-90 transition-opacity"
             >
-              {initialTask ? "Save Changes" : "Add Task"}
+              {initialTask ? t("common.saveChanges") : t("dialogs.task.addButton")}
             </button>
           </div>
         </form>

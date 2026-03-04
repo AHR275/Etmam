@@ -1,0 +1,230 @@
+{
+  "common": {
+    "appName": "إتمام",
+    "close": "إغلاق",
+    "cancel": "إلغاء",
+    "saveChanges": "حفظ التغييرات",
+    "back": "رجوع",
+    "goHome": "الصفحة الرئيسية",
+    "loading": "جاري التحميل...",
+    "difficulty": {
+      "easy": "سهل",
+      "medium": "متوسط",
+      "hard": "صعب"
+    },
+    "importance": {
+      "low": "منخفض",
+      "medium": "متوسط",
+      "high": "عالي"
+    },
+    "weekdays": {
+      "mon": "الإثنين",
+      "tue": "الثلاثاء",
+      "wed": "الأربعاء",
+      "thu": "الخميس",
+      "fri": "الجمعة",
+      "sat": "السبت",
+      "sun": "الأحد"
+    }
+  },
+
+  "lang": {
+    "switchAria": "تبديل اللغة",
+    "switchTitle": "تبديل اللغة"
+  },
+
+  "home": {
+    "brandSubtitle": "ابقَ على المسار، كل يوم",
+    "heroTitlePrefix": "مرحبًا بك في",
+    "heroDesc": "خطّط ليومك، تتبّع تقدّمك، وحافظ على سلسلتك — كل ذلك في مكان واحد.",
+    "features": {
+      "dailyStreaks": {
+        "title": "سلاسل يومية تحفّزك",
+        "desc": "ابنِ عاداتك مع تتبّع تقدّم مستمر."
+      },
+      "smartReminders": {
+        "title": "تذكيرات ذكية",
+        "desc": "احصل على تنبيه قبل موعد المهمة — بدون توتر."
+      },
+      "weeklyMonthly": {
+        "title": "نظرة أسبوعية وشهرية",
+        "desc": "شاهد ما تم إنجازه وما يحتاج اهتمامًا بسرعة."
+      }
+    },
+    "getStarted": {
+      "title": "ابدأ الآن",
+      "subtitle": "سجّل الدخول أو أنشئ حسابًا للمتابعة."
+    },
+    "buttons": {
+      "signIn": "تسجيل الدخول",
+      "createAccount": "إنشاء حساب"
+    },
+    "terms": {
+      "prefix": "بالمتابعة، أنت توافق على",
+      "terms": "الشروط",
+      "and": "و",
+      "privacy": "الخصوصية"
+    },
+    "trustRow": "تسجيل دخول آمن • إعداد سريع • يعمل على الجوال",
+    "footer": {
+      "rights": "جميع الحقوق محفوظة."
+    }
+  },
+
+  "sidebar": {
+    "title": "الأقسام",
+    "main": "الرئيسية",
+    "sections": {
+      "todayTasks": "مهام اليوم",
+      "weeklyTasks": "المهام الأسبوعية",
+      "monthlyTasks": "المهام الشهرية",
+      "evaluation": "التقييم",
+      "categories": "التصنيفات"
+    },
+    "customCategoriesTitle": "التصنيفات"
+  },
+
+  "dashboard": {
+    "header": {
+      "subtitle": "نظّم مهامك اليومية وعاداتك"
+    }
+  },
+
+  "actions": {
+    "addCategory": "إضافة تصنيف",
+    "addTask": "إضافة مهمة",
+    "register": "التسجيل"
+  },
+
+  "auth": {
+    "signInTitle": "تسجيل الدخول",
+    "signUpTitle": "إنشاء حساب",
+    "signInButton": "تسجيل الدخول",
+    "signUpButton": "إنشاء حساب",
+    "toggleAria": "تبديل النافذة",
+    "noAccount": "ليس لديك حساب",
+    "haveAccount": "لديك حساب بالفعل",
+    "createNewAccount": "إنشاء حساب جديد",
+    "signInToAccount": "تسجيل الدخول إلى حسابك",
+    "fields": {
+      "name": "الاسم",
+      "username": "اسم المستخدم",
+      "usernameOrEmail": "اسم المستخدم / البريد",
+      "email": "البريد الإلكتروني",
+      "password": "كلمة المرور",
+      "repeatPassword": "تأكيد كلمة المرور"
+    },
+    "placeholders": {
+      "name": "أدخل اسمك",
+      "username": "أدخل اسم المستخدم",
+      "usernameOrEmail": "أدخل اسم المستخدم أو البريد",
+      "email": "أدخل بريدك الإلكتروني",
+      "password": "أدخل كلمة المرور",
+      "repeatPassword": "أعد إدخال كلمة المرور"
+    },
+    "errors": {
+      "passwordsDontMatch": "كلمتا المرور غير متطابقتين"
+    },
+    "alerts": {
+      "signInFailedTitle": "فشل تسجيل الدخول",
+      "signInFailedDesc": "يرجى التأكد من البيانات التي أدخلتها",
+      "signInSuccessTitle": "تم تسجيل الدخول بنجاح",
+      "signInSuccessDesc": "تم تسجيل دخولك بنجاح",
+      "signUpFailedTitle": "فشل إنشاء الحساب",
+      "signUpFailedDesc": "تحقق من المعلومات التي أدخلتها",
+      "passwordDoesNotMatchDesc": "كلمة المرور غير متطابقة",
+      "signUpSuccessTitle": "تم إنشاء الحساب بنجاح",
+      "signUpSuccessDesc": "تم إنشاء حسابك بنجاح، ابدأ رحلتك"
+    }
+  },
+
+  "profile": {
+    "title": "الملف الشخصي",
+    "logout": "تسجيل الخروج",
+    "backToDashboard": "العودة للوحة التحكم",
+    "personalInfoTitle": "المعلومات الشخصية",
+    "uploadAvatar": "رفع صورة",
+    "nameLabel": "الاسم",
+    "namePlaceholder": "اسمك",
+    "currentStreak": "السلسلة الحالية",
+    "bestStreak": "أفضل سلسلة",
+    "changePasswordTitle": "تغيير كلمة المرور",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "confirmNewPassword": "تأكيد كلمة المرور الجديدة",
+    "updatePassword": "تحديث كلمة المرور",
+    "alerts": {
+      "error": "خطأ",
+      "loadFailed": "فشل تحميل الملف الشخصي",
+      "uploadFailedTitle": "فشل الرفع",
+      "uploadFailedDesc": "تعذر رفع الصورة",
+      "updateFailedTitle": "فشل التحديث",
+      "savedTitle": "تم الحفظ",
+      "savedDesc": "تم تحديث الملف الشخصي بنجاح",
+      "passwordFailedTitle": "فشل تغيير كلمة المرور",
+      "passwordChangedTitle": "نجاح",
+      "passwordChangedDesc": "تم تغيير كلمة المرور بنجاح",
+      "requestFailed": "فشل الطلب"
+    },
+    "errors": {
+      "passwordsDontMatch": "كلمتا المرور غير متطابقتين"
+    }
+  },
+
+  "notFound": {
+    "title": "الصفحة غير موجودة",
+    "desc": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
+    "goBack": "رجوع",
+    "goHome": "الصفحة الرئيسية"
+  },
+
+  "verifyEmail": {
+    "title": "تأكيد البريد الإلكتروني",
+    "emailLabel": "البريد الإلكتروني",
+    "emailPlaceholder": "أدخل بريدك الإلكتروني",
+    "verifyButton": "تحقق"
+  },
+
+  "dialogs": {
+    "task": {
+      "addTitle": "إضافة مهمة جديدة",
+      "editTitle": "تعديل مهمة",
+      "titleLabel": "عنوان المهمة",
+      "titlePlaceholder": "أدخل عنوان المهمة",
+      "descriptionLabel": "الوصف",
+      "descriptionPlaceholder": "أدخل وصف المهمة",
+      "difficultyLabel": "الصعوبة",
+      "importanceLabel": "الأهمية",
+      "categoryLabel": "التصنيف",
+      "selectCategory": "اختر تصنيفًا",
+      "addCategoryButton": "إضافة تصنيف",
+      "scheduleTypeLabel": "نوع الجدولة",
+      "schedule": {
+        "oneTime": "مهمة لمرة واحدة",
+        "daily": "يومي",
+        "weekly": "أسبوعي",
+        "monthly": "شهري"
+      },
+      "dueDateLabel": "تاريخ الاستحقاق",
+      "timeLabel": "الوقت",
+      "startDateLabel": "تاريخ البداية",
+      "endDateLabelOptional": "تاريخ النهاية (اختياري)",
+      "repeatEveryLabel": "تكرار كل",
+      "daysOfWeekLabel": "أيام الأسبوع",
+      "daysOfMonthLabel": "أيام الشهر",
+      "enableReminder": "تفعيل التذكير",
+      "remindBeforeMinutes": "ذكرني قبل (بالدقائق)",
+      "addButton": "إضافة مهمة",
+      "saveButton": "حفظ التغييرات"
+    },
+    "category": {
+      "addTitle": "إضافة تصنيف جديد",
+      "editTitle": "تعديل تصنيف",
+      "nameLabel": "اسم التصنيف",
+      "namePlaceholder": "أدخل اسم التصنيف",
+      "colorPickerLabel": "اختيار اللون",
+      "addButton": "إضافة تصنيف",
+      "saveButton": "حفظ التغييرات"
+    }
+  }
+}

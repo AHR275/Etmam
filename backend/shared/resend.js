@@ -22,9 +22,7 @@ import { fileURLToPath } from "url";
 // }
 
 export default async function sendEmail({from='Etmam <no-reply@etmam.app>', to ,subject , html}) {
-    console.log(ENV.RESEND_API_KEY);
-    console.log(ENV.VITE_API_URL)
-    console.log(ENV.DATABASE_URL)
+
     const resend = new Resend(ENV.RESEND_API_KEY);
     
     

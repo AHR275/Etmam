@@ -1,6 +1,7 @@
 import { createContext, useEffect, useMemo, useState } from "react";
-import { Moon, Sun, Menu,User } from "lucide-react";
+import { Moon, Sun, Menu, User } from "lucide-react";
 import { Outlet, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 import { Sidebar } from "../components/sidebar";
 import LoadingScreen from "../components/loadingScreen";
@@ -21,19 +22,21 @@ import {
 } from "../app/js/userData";
 
 import DailyStreak from "../components/dailyStreak";
-
-
+import LangSwitch from "../components/langSwitch";
 
 export const SidebarContext = createContext(null);
 export const TasksContext = createContext(null);
 
 export default function Dashboard() {
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === "ar";
 
   const navigate = useNavigate();
   const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   // ---------------- UI states ----------------
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [showSidebarPanel, setShowSidebarPanel] = useState(false); // NEW
   const [isDark, setIsDark] = useState(() => !localStorage.getItem("isDark") || false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -56,7 +59,7 @@ export default function Dashboard() {
   const [isCategoryDialogOpen, setIsCategoryDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
 
-  const [isEmailVerficationDialogOpen , setIsEmailVerficationDialogOpen] = useState(false)
+  const [isEmailVerficationDialogOpen, setIsEmailVerficationDialogOpen] = useState(false);
 
   // ---------------- Data states ----------------
   const [user, setUser] = useState(null);
@@ -70,6 +73,8 @@ export default function Dashboard() {
   // refresh flags
   const [refreshCategories, setRefreshCategories] = useState(0);
   const [refreshTasks, setRefreshTasks] = useState(0);
+
+  
 
   // ---------------- Date range for evaluation ----------------
   const toYMDInTZ = (dateLike, tz = userTimeZone) => {
@@ -112,8 +117,8 @@ export default function Dashboard() {
   // auto close alert
   useEffect(() => {
     if (!isAlert) return;
-    const t = setTimeout(() => setIsAlert(false), 5000);
-    return () => clearTimeout(t);
+    const tt = setTimeout(() => setIsAlert(false), 5000);
+    return () => clearTimeout(tt);
   }, [isAlert]);
 
   // ---------------- Load dashboard data ONCE per refresh ----------------
@@ -126,13 +131,12 @@ export default function Dashboard() {
       try {
         if (!cancelled) setIsLoading(true);
 
-        const [categoriesInfo, tasksInfo, dailyInfo, categoryInfo] =
-          await Promise.all([
-            getCategories(user.id),
-            getTasks(user.id),
-            getDailyEvaluation(user.id, from, to),
-            getCategoryEvaluation(),
-          ]);
+        const [categoriesInfo, tasksInfo, dailyInfo, categoryInfo] = await Promise.all([
+          getCategories(user.id),
+          getTasks(user.id),
+          getDailyEvaluation(user.id, from, to),
+          getCategoryEvaluation(),
+        ]);
 
         await updateUserData({
           timezone: userTimeZone,
@@ -148,10 +152,9 @@ export default function Dashboard() {
         console.log(tasksInfo);
       } catch (err) {
         console.error("load dashboard error:", err);
-        setAlert("Error", "Failed to load dashboard data", "error");
+        setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToLoadDashboardData"), "error");
       } finally {
         if (!cancelled) setIsLoading(false);
-    
       }
     }
 
@@ -159,28 +162,27 @@ export default function Dashboard() {
     return () => {
       cancelled = true;
     };
-  }, [isUser, user?.id, refreshCategories, refreshTasks, from, to, userTimeZone, user?.username]);
+  }, [isUser, user?.id, refreshCategories, refreshTasks, from, to, userTimeZone, user?.username, t]);
 
   useEffect(() => {
-  if (user && user.email_verified === false) {
-    
-    setIsEmailVerficationDialogOpen(true);
-  }
-}, [user]);
+    if (user && user.email_verified === false) {
+      setIsEmailVerficationDialogOpen(true);
+    }
+  }, [user]);
 
   // ---------------- Theme ----------------
   const toggleTheme = () => {
     setIsDark((v) => !v);
     localStorage.setItem("isDark", !isDark);
-    
-    if(isDark) document.documentElement.classList.remove("dark");
-    if(!isDark) document.documentElement.classList.add("dark");
+
+    if (isDark) document.documentElement.classList.remove("dark");
+    if (!isDark) document.documentElement.classList.add("dark");
   };
 
   // ---------------- Task CRUD (shared to pages via context) ----------------
   const openAddTaskDialog = () => {
     if (!isUser) {
-      setAlert("Login required", "Please sign in first", "warning");
+      setAlert(t("dashboard.alerts.loginRequiredTitle"), t("dashboard.alerts.pleaseSignInFirst"), "warning");
       return;
     }
     if (!categories.length) {
@@ -201,16 +203,16 @@ export default function Dashboard() {
     setEditingTask(null);
   };
 
-  const closeEmailVerficationDialog=()=>{
+  const closeEmailVerficationDialog = () => {
     setIsEmailVerficationDialogOpen(false);
-  }
+  };
 
-  const handleVerifyEmail= async (e,email)=>{
-    const { name  }=user;
-    const userId= user.id;
-    const body ={email,name,userId};
-    try{
-    const res = await fetch(`${SERVER_URL}/users/send-verification`, {
+  const handleVerifyEmail = async (e, email) => {
+    const { name } = user;
+    const userId = user.id;
+    const body = { email, name, userId };
+    try {
+      const res = await fetch(`${SERVER_URL}/users/send-verification`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -220,22 +222,20 @@ export default function Dashboard() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("Send verification email fieled:", data);
-        setAlert("Error", data?.message || "Failed to Send verification email", "error");
+        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToSendVerificationEmail"), "error");
         return;
       }
 
       setRefreshTasks((n) => n + 1);
-      setAlert("Email has been sent", "Please check your email  ", "success");
-    } catch (e) {
-      console.error(e);
-      setAlert("Error", "Failed to Send verification email", "error");
+      setAlert(t("dashboard.alerts.emailSentTitle"), t("dashboard.alerts.emailSentDesc"), "success");
+    } catch (err) {
+      console.error(err);
+      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToSendVerificationEmail"), "error");
     } finally {
       setIsLoading(false);
       setIsTaskDialogOpen(false);
     }
-  }
-    
-  
+  };
 
   const handleAddTask = async (task) => {
     setIsLoading(true);
@@ -253,15 +253,15 @@ export default function Dashboard() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("Create task failed:", data);
-        setAlert("Error", data?.message || "Failed to create task", "error");
+        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToCreateTask"), "error");
         return;
       }
 
       setRefreshTasks((n) => n + 1);
-      setAlert("Success", "Task created", "success");
-    } catch (e) {
-      console.error(e);
-      setAlert("Error", "Failed to create task", "error");
+      setAlert(t("dashboard.alerts.success"), t("dashboard.alerts.taskCreated"), "success");
+    } catch (err) {
+      console.error(err);
+      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToCreateTask"), "error");
     } finally {
       setIsLoading(false);
       setIsTaskDialogOpen(false);
@@ -285,15 +285,15 @@ export default function Dashboard() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("Update task failed:", data);
-        setAlert("Error", data?.message || "Failed to update task", "error");
+        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToUpdateTask"), "error");
         return;
       }
 
       setRefreshTasks((n) => n + 1);
-      setAlert("Success", "Task updated", "success");
-    } catch (e) {
-      console.error(e);
-      setAlert("Error", "Failed to update task", "error");
+      setAlert(t("dashboard.alerts.success"), t("dashboard.alerts.taskUpdated"), "success");
+    } catch (err) {
+      console.error(err);
+      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToUpdateTask"), "error");
     } finally {
       setIsLoading(false);
       setIsTaskDialogOpen(false);
@@ -316,15 +316,15 @@ export default function Dashboard() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("Delete task failed:", data);
-        setAlert("Error", data?.message || "Failed to delete task", "error");
+        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToDeleteTask"), "error");
         return;
       }
 
       setRefreshTasks((n) => n + 1);
-      setAlert("Success", "Task deleted", "success");
-    } catch (e) {
-      console.error(e);
-      setAlert("Error", "Failed to delete task", "error");
+      setAlert(t("dashboard.alerts.success"), t("dashboard.alerts.taskDeleted"), "success");
+    } catch (err) {
+      console.error(err);
+      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToDeleteTask"), "error");
     } finally {
       setIsLoading(false);
     }
@@ -332,12 +332,10 @@ export default function Dashboard() {
 
   // completion uses date string passed by page
   const toggleComplete = async (task_id, completedDates, dateStr) => {
-    console.log(dateStr,typeof(dateStr));
+    console.log(dateStr, typeof dateStr);
     setIsLoading(true);
     try {
-      const isCompleted = completedDates?.some(
-        (c) => toYMDInTZ(c.completed_on, userTimeZone) === dateStr
-      );
+      const isCompleted = completedDates?.some((c) => toYMDInTZ(c.completed_on, userTimeZone) === dateStr);
 
       const method = isCompleted ? "DELETE" : "POST";
 
@@ -351,26 +349,22 @@ export default function Dashboard() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("toggle complete failed:", res.status, data);
-        setAlert("Error", data?.message || "Failed to update completion", "error");
+        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToUpdateCompletion"), "error");
         return;
       }
 
       setRefreshTasks((n) => n + 1);
-    } catch (e) {
-      console.error(e);
-      setAlert("Error", "Failed to update completion", "error");
+    } catch (err) {
+      console.error(err);
+      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToUpdateCompletion"), "error");
     } finally {
       setIsLoading(false);
     }
   };
 
-
   const handleAddSubTask = async (subTask) => {
     setIsLoading(true);
     try {
-      
-      // if (payload.due_at) payload.due_at = new Date(payload.due_at).toISOString();
-
       const res = await fetch(`${SERVER_URL}/sub_tasks`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -381,15 +375,15 @@ export default function Dashboard() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("Create task failed:", data);
-        setAlert("Error", data?.message || "Failed to create task", "error");
+        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToCreateTask"), "error");
         return;
       }
 
       setRefreshTasks((n) => n + 1);
-      setAlert("Success", "Task created", "success");
-    } catch (e) {
-      console.error(e);
-      setAlert("Error", "Failed to create task", "error");
+      setAlert(t("dashboard.alerts.success"), t("dashboard.alerts.taskCreated"), "success");
+    } catch (err) {
+      console.error(err);
+      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToCreateTask"), "error");
     } finally {
       setIsLoading(false);
       setIsTaskDialogOpen(false);
@@ -399,7 +393,7 @@ export default function Dashboard() {
   const handleEditSubTask = async (subTask) => {
     setIsLoading(true);
     try {
-      const id = subTask.id ; 
+      const id = subTask.id;
 
       const res = await fetch(`${SERVER_URL}/sub_tasks?id=${id}`, {
         method: "PATCH",
@@ -411,15 +405,15 @@ export default function Dashboard() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("Update task failed:", data);
-        setAlert("Error", data?.message || "Failed to update task", "error");
+        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToUpdateTask"), "error");
         return;
       }
 
       setRefreshTasks((n) => n + 1);
-      setAlert("Success", "Task updated", "success");
-    } catch (e) {
-      console.error(e);
-      setAlert("Error", "Failed to update task", "error");
+      setAlert(t("dashboard.alerts.success"), t("dashboard.alerts.taskUpdated"), "success");
+    } catch (err) {
+      console.error(err);
+      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToUpdateTask"), "error");
     } finally {
       setIsLoading(false);
       setIsTaskDialogOpen(false);
@@ -442,27 +436,25 @@ export default function Dashboard() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("Delete task failed:", data);
-        setAlert("Error", data?.message || "Failed to delete task", "error");
+        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToDeleteTask"), "error");
         return;
       }
 
       setRefreshTasks((n) => n + 1);
-      setAlert("Success", "Task deleted", "success");
-    } catch (e) {
-      console.error(e);
-      setAlert("Error", "Failed to delete task", "error");
+      setAlert(t("dashboard.alerts.success"), t("dashboard.alerts.taskDeleted"), "success");
+    } catch (err) {
+      console.error(err);
+      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToDeleteTask"), "error");
     } finally {
       setIsLoading(false);
     }
   };
 
   const toggleSubComplete = async (sub_task_id, completedDates, dateStr) => {
-    console.log(dateStr,typeof(dateStr));
+    console.log(dateStr, typeof dateStr);
     setIsLoading(true);
     try {
-      const isCompleted = completedDates?.some(
-        (c) => toYMDInTZ(c.completed_on, userTimeZone) === dateStr
-      );
+      const isCompleted = completedDates?.some((c) => toYMDInTZ(c.completed_on, userTimeZone) === dateStr);
 
       const method = isCompleted ? "DELETE" : "POST";
 
@@ -476,23 +468,23 @@ export default function Dashboard() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("toggle complete failed:", res.status, data);
-        setAlert("Error", data?.message || "Failed to update completion", "error");
+        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToUpdateCompletion"), "error");
         return;
       }
 
       setRefreshTasks((n) => n + 1);
-    } catch (e) {
-      console.error(e);
-      setAlert("Error", "Failed to update completion", "error");
+    } catch (err) {
+      console.error(err);
+      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToUpdateCompletion"), "error");
     } finally {
       setIsLoading(false);
     }
   };
 
-  // ---------------- Category CRUD (keep what you already had) ----------------
+  // ---------------- Category CRUD ----------------
   const onAddCategory = () => {
     if (isUser) setIsCategoryDialogOpen(true);
-    else setAlert("Login required", "Please sign in first", "warning");
+    else setAlert(t("dashboard.alerts.loginRequiredTitle"), t("dashboard.alerts.pleaseSignInFirst"), "warning");
   };
 
   const openEditCategoryDialog = (category) => {
@@ -516,13 +508,13 @@ export default function Dashboard() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("Delete category failed:", data);
-        setAlert("Error", data?.message || "Failed to delete category", "error");
+        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToDeleteCategory"), "error");
         return;
       }
       setRefreshCategories((n) => n + 1);
-    } catch (e) {
-      console.error(e);
-      setAlert("Error", "Failed to delete category", "error");
+    } catch (err) {
+      console.error(err);
+      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToDeleteCategory"), "error");
     } finally {
       setIsLoading(false);
     }
@@ -539,13 +531,13 @@ export default function Dashboard() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setAlert("Error", data?.message || "Failed to create category", "error");
+        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToCreateCategory"), "error");
         return;
       }
       setRefreshCategories((n) => n + 1);
-    } catch (e) {
-      console.error(e);
-      setAlert("Error", "Failed to create category", "error");
+    } catch (err) {
+      console.error(err);
+      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToCreateCategory"), "error");
     } finally {
       setIsLoading(false);
     }
@@ -563,22 +555,17 @@ export default function Dashboard() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setAlert("Error", data?.message || "Failed to update category", "error");
+        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToUpdateCategory"), "error");
         return;
       }
       setRefreshCategories((n) => n + 1);
-    } catch (e) {
-      console.error(e);
-      setAlert("Error", "Failed to update category", "error");
+    } catch (err) {
+      console.error(err);
+      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToUpdateCategory"), "error");
     } finally {
       setIsLoading(false);
     }
   };
-
-
-
-  // ---------------- Logout ----------------
- 
 
   // ---------------- Context values ----------------
   const sidebarCtx = useMemo(
@@ -639,8 +626,14 @@ export default function Dashboard() {
 
         <div
           id="main-div"
-          className={`min-h-screen flex flex-col relative z-10 transform transition-transform duration-300
-            ${isSidebarOpen ? "translate-x-64" : "translate-x-0"}`}
+          className={[
+            "min-h-screen flex flex-col relative z-10 transform transition-transform duration-300",
+            isSidebarOpen
+              ? isRtl
+                ? "-translate-x-64" // ✅ move content LEFT when sidebar opens on the right
+                : "translate-x-64"  // ✅ move content RIGHT when sidebar opens on the left
+              : "translate-x-0",
+          ].join(" ")}
         >
           {isSidebarOpen && (
             <div
@@ -652,22 +645,23 @@ export default function Dashboard() {
           <header className="bg-background pl-8 relative z-10">
             <button
               className="p-2 hover:bg-accent rounded-circle transition-colors absolute"
-              style={{ top: "22px", left: "10px" }}
+              style={{
+                top: "22px",
+                ...(isRtl ? { right: "10px" } : { left: "10px" }) // ✅ opener goes to right in AR
+              }}
               onClick={() => setIsSidebarOpen((v) => !v)}
-              aria-label="Toggle sidebar"
+              aria-label={t("dashboard.header.toggleSidebar")}
             >
               <Menu className="w-5 h-5" />
             </button>
 
             <div className="px-6 md:px-3 pb-1 pt-6 flex items-center justify-end md:justify-between md:mr-3">
               <div className="hidden md:block">
-                <div className="  inline-block  text-[50px]  w-fit h-[50px] align-top font-extrabold bg-gradient-to-r from-blue-600 to-purple-600 text-transparent bg-clip-text p-1">
-                  <h1 className=" inline-block h-[50px] align-top">
-                    𝑬𝒕𝒎𝒂𝒎
-                  </h1>
+                <div className="inline-block text-[50px] w-fit h-[50px] align-top font-extrabold bg-gradient-to-r from-blue-600 to-purple-600 text-transparent bg-clip-text p-1">
+                  <h1 className="inline-block h-[50px] align-top">{t("common.appName")}</h1>
                 </div>
                 <p className="text-muted-foreground mt-1">
-                  Manage your daily tasks and habits{" "}
+                  {t("dashboard.header.subtitle")}
                   {user?.name ? (
                     <span className="font-extrabold bg-gradient-to-r from-blue-600 to-purple-600 text-transparent bg-clip-text">
                       , {user.name}
@@ -680,40 +674,35 @@ export default function Dashboard() {
                 {isUser ? (
                   <DailyStreak userStreak_current={user?.streak_current} isDark={isDark} />
                 ) : null}
-
+                <LangSwitch />
                 <button
                   onClick={toggleTheme}
                   className="p-3 rounded-circle hover:bg-accent transition-colors"
-                  aria-label="Toggle theme"
+                  aria-label={t("dashboard.header.toggleTheme")}
                 >
                   {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
                 </button>
 
                 {isUser ? (
                   <>
-
-
-                      <button onClick={() => navigate("/profile")}>
-                    {user?.avatar_url ? (
+                    <button onClick={() => navigate("/profile")} aria-label={t("dashboard.header.openProfile")}>
+                      {user?.avatar_url ? (
                         <img
                           src={user.avatar_url}
                           className="rounded-circle w-[50px] h-[50px] border-border border"
-                          alt="avatar"
+                          alt={t("dashboard.header.avatarAlt")}
                         />
-                      ) : 
-
-                        <User className=" w-[50px] h-[50px] border-border border rounded-circle"/>
-                    }
-                      </button>
-                    
-                    
+                      ) : (
+                        <User className="w-[50px] h-[50px] border-border border rounded-circle" />
+                      )}
+                    </button>
                   </>
                 ) : (
                   <button
                     className="p-3 rounded-2 hover:bg-accent transition-colors"
-                    onClick={() => setAlert("Info", "Please login first", "info")}
+                    onClick={() => setAlert(t("dashboard.alerts.info"), t("dashboard.alerts.pleaseLoginFirst"), "info")}
                   >
-                    Register
+                    {t("dashboard.header.register")}
                   </button>
                 )}
               </div>

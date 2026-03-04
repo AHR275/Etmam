@@ -4,11 +4,14 @@ import LoadingScreen from "../components/loadingScreen";
 import Alert from "../components/alert";
 import { SERVER_URL } from "../app/js/config";
 import IsAuth from "../app/js/Auth";
-import uploadAvatar  from "../app/js/uploadAvatar";
+import uploadAvatar from "../app/js/uploadAvatar";
 import { User } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export default function Profile() {
-  var winw = window.innerWidth ;
+  const { t } = useTranslation();
+
+  var winw = window.innerWidth;
   const navigate = useNavigate();
 
   const [isLoading, setIsLoading] = useState(false);
@@ -37,7 +40,8 @@ export default function Profile() {
     setAlertDescription(description);
     setAlertVariant(variant);
   };
-   const handleLogout = async (e) => {
+
+  const handleLogout = async (e) => {
     e.preventDefault();
     setIsLoading(true);
     try {
@@ -68,7 +72,7 @@ export default function Profile() {
         setAvatarPreview(userinfo?.avatar_url || "");
       } catch (e) {
         console.error(e);
-        setAlert("Error", "Failed to load profile", "error");
+        setAlert(t("common.error"), t("profile.errors.loadFailed"), "error");
       } finally {
         setIsLoading(false);
       }
@@ -87,27 +91,26 @@ export default function Profile() {
     setIsLoading(true);
 
     try {
-      
-      let secure_url,public_id 
+      let secure_url, public_id;
       const file = document.getElementById("avatar-input")?.files?.[0];
       if (file) {
         const formData = new FormData();
 
-        formData.append("image", file);        // 🔥 must match upload.single("image")
+        formData.append("image", file); // 🔥 must match upload.single("image")
         formData.append("name", name);
-         const res  = await fetch(`${SERVER_URL}/users/profile/avatar`, {
-            method: "PUT",
-            credentials: "include",
-            
-            body:  formData,
+        const res = await fetch(`${SERVER_URL}/users/profile/avatar`, {
+          method: "PUT",
+          credentials: "include",
+
+          body: formData,
         });
-        const data =await  res.json();
-         console.log("data avatar : \n", data)
-         secure_url = data?.secure_url ;
-         public_id = data?.public_id 
-        console.log("public id : ", public_id)
+        const data = await res.json();
+        console.log("data avatar : \n", data);
+        secure_url = data?.secure_url;
+        public_id = data?.public_id;
+        console.log("public id : ", public_id);
         if (!secure_url) {
-          setAlert("Upload Failed", "Could not upload avatar", "error");
+          setAlert(t("profile.errors.uploadFailedTitle"), t("profile.errors.uploadFailedDesc"), "error");
           return;
         }
       }
@@ -116,21 +119,21 @@ export default function Profile() {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, avatar_url:secure_url, avatar_public_id:public_id }),
+        body: JSON.stringify({ name, avatar_url: secure_url, avatar_public_id: public_id }),
       });
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setErrors(data?.errors || {});
-        setAlert("Update Failed", data?.message || "Something went wrong", "error");
+        setAlert(t("profile.errors.updateFailedTitle"), data?.message || t("profile.errors.generic"), "error");
         return;
       }
 
       setUser(data); // backend should return updated user
-      setAlert("Saved", "Profile updated successfully", "success");
+      setAlert(t("profile.savedTitle"), t("profile.savedDesc"), "success");
     } catch (err) {
       console.error(err);
-      setAlert("Error", "Request failed", "error");
+      setAlert(t("common.error"), t("profile.errors.requestFailed"), "error");
     } finally {
       setIsLoading(false);
     }
@@ -141,7 +144,7 @@ export default function Profile() {
     setErrors({});
 
     if (newPassword !== confirmNewPassword) {
-      setErrors((p) => ({ ...p, confirmNewPassword: "Passwords do not match" }));
+      setErrors((p) => ({ ...p, confirmNewPassword: t("profile.errors.passwordsDontMatch") }));
       return;
     }
 
@@ -157,7 +160,7 @@ export default function Profile() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setErrors(data?.errors || {});
-        setAlert("Password Failed", data?.message || "Something went wrong", "error");
+        setAlert(t("profile.errors.passwordFailedTitle"), data?.message || t("profile.errors.generic"), "error");
         return;
       }
 
@@ -165,10 +168,10 @@ export default function Profile() {
       setNewPassword("");
       setConfirmNewPassword("");
 
-      setAlert("Success", "Password changed successfully", "success");
+      setAlert(t("common.success"), t("profile.passwordChanged"), "success");
     } catch (err) {
       console.error(err);
-      setAlert("Error", "Request failed", "error");
+      setAlert(t("common.error"), t("profile.errors.requestFailed"), "error");
     } finally {
       setIsLoading(false);
     }
@@ -194,116 +197,99 @@ export default function Profile() {
 
       <div className="max-w-3xl mx-auto space-y-8">
         <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-semibold">Profile</h1>
+          <h1 className="text-3xl font-semibold">{t("profile.title")}</h1>
           <div className="flex flex-row gap-2">
-                    <button
-                      className="px-4 py-2 rounded-2 border border-danger  text-danger  hover:bg-red-400 hover:!text-white transition-colors"
-                      onClick={handleLogout}
-                    >
-                      Log out
-                    </button>
+            <button
+              className="px-4 py-2 rounded-2 border border-danger  text-danger  hover:bg-red-400 hover:!text-white transition-colors"
+              onClick={handleLogout}
+            >
+              {t("profile.logout")}
+            </button>
 
-          <button
-            className="px-4 py-2 rounded-2 border border-primary  text-primary  hover:bg-primary hover:!text-white transition-colors"
-            onClick={() => navigate("/dashboard")}
-          >
-            Back to Dashboard
-          </button>
+            <button
+              className="px-4 py-2 rounded-2 border border-primary  text-primary  hover:bg-primary hover:!text-white transition-colors"
+              onClick={() => navigate("/dashboard")}
+            >
+              {t("profile.backToDashboard")}
+            </button>
           </div>
         </div>
 
         {/* Profile info */}
-       
-        <div 
-        className="grid grid-cols-1 md:grid-cols-2 gap-4  justify-between p-6 rounded-2xl border border-border space-y-5 bg-card shadow-sm"
-        >
-
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4  justify-between p-6 rounded-2xl border border-border space-y-5 bg-card shadow-sm">
           <form onSubmit={handleSaveProfile} className=" flex flex-column flex-auto gap-2  space-y-5 px-2 ">
-            <h2 className="text-xl font-semibold">Personal Information</h2>
+            <h2 className="text-xl font-semibold">{t("profile.personalInfoTitle")}</h2>
 
             <div className="flex items-center gap-4 ">
               <div className="rounded-full border border-border">
-              {
-                user?.avatar_url?
-              
-              <img
-                src={avatarPreview || user.avatar_url || ""}
-                alt="avatar"
-                className="w-20 h-20 rounded-full border border-border object-cover"
-              />
-              :
-
-              <User  className="w-18 h-18"/>
-              
-            }
-            </div>
-              <div>
-                  <label className="inline-flex items-center gap-3 px-4 py-2 rounded-xl border border-border cursor-pointer hover:bg-accent transition-colors">
-                  <span className="text-sm font-medium">Upload Avatar</span>
-                  <input
-                      id="avatar-input"
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={onAvatarChange}
+                {user?.avatar_url ? (
+                  <img
+                    src={avatarPreview || user.avatar_url || ""}
+                    alt="avatar"
+                    className="w-20 h-20 rounded-full border border-border object-cover"
                   />
-                  </label>
+                ) : (
+                  <User className="w-18 h-18" />
+                )}
+              </div>
+              <div>
+                <label className="inline-flex items-center gap-3 px-4 py-2 rounded-xl border border-border cursor-pointer hover:bg-accent transition-colors">
+                  <span className="text-sm font-medium">{t("profile.uploadAvatar")}</span>
+                  <input
+                    id="avatar-input"
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={onAvatarChange}
+                  />
+                </label>
                 {errors.avatar_url && <p className="text-sm text-red-500 mt-1">{errors.avatar_url}</p>}
               </div>
             </div>
 
             <div>
-              <label className="block text-sm text-muted-foreground mb-2">Name</label>
+              <label className="block text-sm text-muted-foreground mb-2">{t("profile.nameLabel")}</label>
               <input
                 className="w-full p-3 rounded-xl border border-border "
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Your name"
+                placeholder={t("profile.namePlaceholder")}
               />
               {errors.name && <p className="text-sm text-red-500 mt-1">{errors.name}</p>}
             </div>
 
             <div className="flex gap-3">
               <button className="px-5 py-3 rounded-2 bg-primary text-primary-foreground">
-                Save Changes
+                {t("common.saveChanges")}
               </button>
             </div>
           </form>
 
-          
           <div className="flex flex-column gap-4 mt-6 ">
             <div className="p-5 rounded-2xl bg-background/40 ">
-              <p className="text-sm text-muted-foreground">Current Streak</p>
+              <p className="text-sm text-muted-foreground">{t("profile.currentStreak")}</p>
               <div className="flex items-center gap-2 mt-2">
-                <span className="text-3xl font-bold text-primary">
-                  {user.streak_current}
-                </span>
+                <span className="text-3xl font-bold text-primary">{user.streak_current}</span>
                 <span className="text-lg">🔥</span>
               </div>
             </div>
 
             <div className="p-5 rounded-2xl bg-background/40 ">
-              <p className="text-sm text-muted-foreground">Best Streak</p>
+              <p className="text-sm text-muted-foreground">{t("profile.bestStreak")}</p>
               <div className="flex items-center gap-2 mt-2">
-                <span className="text-3xl font-bold text-yellow-400">
-                  {user.streak_best}
-                </span>
+                <span className="text-3xl font-bold text-yellow-400">{user.streak_best}</span>
                 <span className="text-lg">🏆</span>
               </div>
             </div>
           </div>
-
         </div>
-
-        
-
 
         {/* Password */}
         <form onSubmit={handleChangePassword} className="p-6 rounded-2xl border border-border space-y-5 bg-card shadow-sm">
-          <h2 className="text-xl font-semibold">Change Password</h2>
+          <h2 className="text-xl font-semibold">{t("profile.changePasswordTitle")}</h2>
 
           <div>
-            <label className="block text-sm text-muted-foreground mb-2">Current Password</label>
+            <label className="block text-sm text-muted-foreground mb-2">{t("profile.currentPassword")}</label>
             <input
               type="password"
               className="w-full p-3 rounded-xl border border-border "
@@ -314,7 +300,7 @@ export default function Profile() {
           </div>
 
           <div>
-            <label className="block text-sm text-muted-foreground mb-2">New Password</label>
+            <label className="block text-sm text-muted-foreground mb-2">{t("profile.newPassword")}</label>
             <input
               type="password"
               className="w-full p-3 rounded-xl border border-border "
@@ -325,7 +311,7 @@ export default function Profile() {
           </div>
 
           <div>
-            <label className="block text-sm text-muted-foreground mb-2">Confirm New Password</label>
+            <label className="block text-sm text-muted-foreground mb-2">{t("profile.confirmNewPassword")}</label>
             <input
               type="password"
               className="w-full p-3 rounded-xl border border-border "
@@ -336,7 +322,7 @@ export default function Profile() {
           </div>
 
           <button className="px-5 py-3 rounded-2 bg-primary text-primary-foreground">
-            Update Password
+            {t("profile.updatePassword")}
           </button>
         </form>
       </div>

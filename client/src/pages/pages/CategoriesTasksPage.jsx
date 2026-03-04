@@ -1,6 +1,7 @@
 import { useContext, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 import { TasksContext } from "../dashboard";
 import { TaskList } from "../../components/task-list";
@@ -12,16 +13,16 @@ function toDateOnlyISO(d) {
 }
 
 export default function CategoriesTasks() {
-  const navigate=useNavigate()
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   const [selectedDate] = useState(toDateOnlyISO(new Date()));
   const ctx = useContext(TasksContext);
 
-  const { tasks = [], categories = [], openAddTaskDialog , openEditCategoryDialog, isUser} = ctx || {};
-  if(!isUser)navigate("/dashboard");
+  const { tasks = [], categories = [], openAddTaskDialog, openEditCategoryDialog, isUser } = ctx || {};
+  if (!isUser) navigate("/dashboard");
+
   // default selected category = first one (or "" if none)
-  const [selectedCategoryId, setSelectedCategoryId] = useState(
-    categories?.[0]?.id ?? ""
-  );
+  const [selectedCategoryId, setSelectedCategoryId] = useState(categories?.[0]?.id ?? "");
 
   // if categories load after first render, set default once
   useMemo(() => {
@@ -46,7 +47,7 @@ export default function CategoriesTasks() {
       <div className="max-w-4xl mx-auto">
         {/* Categories navigation (horizontal) */}
         <div className="mt-4">
-          <AddActions/>
+          <AddActions />
           <div className="flex mt-3 items-center justify-between gap-3">
             <div className="flex-1 overflow-x-auto px-2">
               <div className="flex gap-2 min-w-max pb-2">
@@ -63,8 +64,9 @@ export default function CategoriesTasks() {
                             ? ` text-primary-foreground border-primary`
                             : "bg-card text-foreground border-border hover:bg-secondary"
                         }`}
-                        style={active?{backgroundColor:cat.color}:null }
+                      style={active ? { backgroundColor: cat.color } : null}
                       title={cat.name}
+                      aria-label={t("dashboard.categories.selectCategoryAria", { name: cat.name })}
                     >
                       {cat.name}
                     </button>
@@ -72,17 +74,13 @@ export default function CategoriesTasks() {
                 })}
               </div>
             </div>
-
-   
           </div>
 
           {/* Optional small label */}
           {selectedCategory ? (
             <p className="text-sm text-muted-foreground mt-2">
-              Showing tasks in:{" "}
-              <span className="font-semibold text-foreground">
-                {selectedCategory.name}
-              </span>
+              {t("dashboard.categories.showingTasksIn")}{" "}
+              <span className="font-semibold text-foreground">{selectedCategory.name}</span>
             </p>
           ) : null}
         </div>

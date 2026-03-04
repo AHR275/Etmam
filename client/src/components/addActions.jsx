@@ -2,8 +2,10 @@ import { useContext } from "react";
 import { Plus } from "lucide-react";
 // import { TasksContext } from "../dashboard"; // adjust path if needed
 import { TasksContext } from "../pages/dashboard";
+import { useTranslation } from "react-i18next";
 
 export function AddActions() {
+  const { t } = useTranslation();
   const ctx = useContext(TasksContext);
 
   const { openAddCategoryDialog, openAddTaskDialog } = ctx || {};
@@ -17,7 +19,7 @@ export function AddActions() {
         className="flex items-center gap-2 px-3 py-2 bg-primary text-primary-foreground rounded-2 hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <Plus className="w-5 h-5" />
-        Add Category
+        {t("actions.addCategory")}
       </button>
 
       <button
@@ -27,7 +29,7 @@ export function AddActions() {
         className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-2 hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <Plus className="w-5 h-5" />
-        Add Task
+        {t("actions.addTask")}
       </button>
     </div>
   );

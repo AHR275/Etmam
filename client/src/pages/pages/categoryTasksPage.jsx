@@ -21,7 +21,7 @@ export default function CategoryTasks() {
   const [selectedDate, setSelectedDate] = useState(toDateOnlyISO(new Date()));
   
   const ctx = useContext(TasksContext);
-
+ 
   const {
     tasks = [],
     openAddTaskDialog,

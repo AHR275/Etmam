@@ -292,7 +292,7 @@ export function TaskCard({ task, selectedDate }) {
 
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-4 mb-2">
-              <button className="w-full text-left" type="button"
+              <button className="w-full "  type="button"
                 onClick={() => setOpen(!open)}
 
               >

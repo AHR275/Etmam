@@ -1,0 +1,230 @@
+{
+  "common": {
+    "appName": "Etmam",
+    "close": "Close",
+    "cancel": "Cancel",
+    "saveChanges": "Save changes",
+    "back": "Back",
+    "goHome": "Go home",
+    "loading": "Loading...",
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "importance": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "weekdays": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    }
+  },
+
+  "lang": {
+    "switchAria": "Switch language",
+    "switchTitle": "Switch language"
+  },
+
+  "home": {
+    "brandSubtitle": "Stay on track, every day",
+    "heroTitlePrefix": "Welcome to",
+    "heroDesc": "Plan your day, track your progress, and keep your streak going — all in one place.",
+    "features": {
+      "dailyStreaks": {
+        "title": "Daily streaks that motivate",
+        "desc": "Build habits with consistent progress tracking."
+      },
+      "smartReminders": {
+        "title": "Smart reminders",
+        "desc": "Get notified before tasks are due — no stress."
+      },
+      "weeklyMonthly": {
+        "title": "Weekly & monthly overview",
+        "desc": "See what’s done and what needs attention at a glance."
+      }
+    },
+    "getStarted": {
+      "title": "Get started",
+      "subtitle": "Sign in or create an account to continue."
+    },
+    "buttons": {
+      "signIn": "Sign in",
+      "createAccount": "Create account"
+    },
+    "terms": {
+      "prefix": "By continuing, you agree to our",
+      "terms": "Terms",
+      "and": "and",
+      "privacy": "Privacy"
+    },
+    "trustRow": "Secure sign-in • Fast setup • Works on mobile",
+    "footer": {
+      "rights": "All rights reserved."
+    }
+  },
+
+  "sidebar": {
+    "title": "Sections",
+    "main": "Main",
+    "sections": {
+      "todayTasks": "Today Tasks",
+      "weeklyTasks": "Weekly Tasks",
+      "monthlyTasks": "Monthly Tasks",
+      "evaluation": "Evaluation",
+      "categories": "Categories"
+    },
+    "customCategoriesTitle": "Categories"
+  },
+
+  "dashboard": {
+    "header": {
+      "subtitle": "Manage your daily tasks and habits"
+    }
+  },
+
+  "actions": {
+    "addCategory": "Add Category",
+    "addTask": "Add Task",
+    "register": "Register"
+  },
+
+  "auth": {
+    "signInTitle": "Sign In",
+    "signUpTitle": "Sign Up",
+    "signInButton": "Sign In",
+    "signUpButton": "Sign Up",
+    "toggleAria": "Toggle dialog",
+    "noAccount": "You don't have an account",
+    "haveAccount": "You already have an account",
+    "createNewAccount": "Create a new account",
+    "signInToAccount": "Sign in to your account",
+    "fields": {
+      "name": "Name",
+      "username": "Username",
+      "usernameOrEmail": "Username / Email",
+      "email": "Email",
+      "password": "Password",
+      "repeatPassword": "Repeat password"
+    },
+    "placeholders": {
+      "name": "Enter your name",
+      "username": "Enter your username",
+      "usernameOrEmail": "Enter username or email",
+      "email": "Enter your email",
+      "password": "Enter your password",
+      "repeatPassword": "Repeat your password"
+    },
+    "errors": {
+      "passwordsDontMatch": "Passwords don't match"
+    },
+    "alerts": {
+      "signInFailedTitle": "Failed to sign in",
+      "signInFailedDesc": "Please check the data you inserted",
+      "signInSuccessTitle": "Signed in successfully",
+      "signInSuccessDesc": "You have been signed in successfully",
+      "signUpFailedTitle": "Failed to create an account",
+      "signUpFailedDesc": "Check the information you have inserted",
+      "passwordDoesNotMatchDesc": "Password does not match",
+      "signUpSuccessTitle": "Account created successfully",
+      "signUpSuccessDesc": "Your account has been created successfully, start your journey"
+    }
+  },
+
+  "profile": {
+    "title": "Profile",
+    "logout": "Log out",
+    "backToDashboard": "Back to Dashboard",
+    "personalInfoTitle": "Personal Information",
+    "uploadAvatar": "Upload Avatar",
+    "nameLabel": "Name",
+    "namePlaceholder": "Your name",
+    "currentStreak": "Current Streak",
+    "bestStreak": "Best Streak",
+    "changePasswordTitle": "Change Password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "confirmNewPassword": "Confirm New Password",
+    "updatePassword": "Update Password",
+    "alerts": {
+      "error": "Error",
+      "loadFailed": "Failed to load profile",
+      "uploadFailedTitle": "Upload Failed",
+      "uploadFailedDesc": "Could not upload avatar",
+      "updateFailedTitle": "Update Failed",
+      "savedTitle": "Saved",
+      "savedDesc": "Profile updated successfully",
+      "passwordFailedTitle": "Password Failed",
+      "passwordChangedTitle": "Success",
+      "passwordChangedDesc": "Password changed successfully",
+      "requestFailed": "Request failed"
+    },
+    "errors": {
+      "passwordsDontMatch": "Passwords do not match"
+    }
+  },
+
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The page you’re looking for doesn’t exist or was moved.",
+    "goBack": "Go back",
+    "goHome": "Go home"
+  },
+
+  "verifyEmail": {
+    "title": "Verify Your Email",
+    "emailLabel": "Email",
+    "emailPlaceholder": "Enter your email",
+    "verifyButton": "Verify"
+  },
+
+  "dialogs": {
+    "task": {
+      "addTitle": "Add New Task",
+      "editTitle": "Edit Task",
+      "titleLabel": "Task Title",
+      "titlePlaceholder": "Enter task title",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Enter task description",
+      "difficultyLabel": "Difficulty",
+      "importanceLabel": "Importance",
+      "categoryLabel": "Category",
+      "selectCategory": "Select a category",
+      "addCategoryButton": "Add Category",
+      "scheduleTypeLabel": "Schedule Type",
+      "schedule": {
+        "oneTime": "One-time Task",
+        "daily": "Daily",
+        "weekly": "Weekly",
+        "monthly": "Monthly"
+      },
+      "dueDateLabel": "Due Date",
+      "timeLabel": "Time",
+      "startDateLabel": "Start Date",
+      "endDateLabelOptional": "End Date (optional)",
+      "repeatEveryLabel": "Repeat every",
+      "daysOfWeekLabel": "Days of Week",
+      "daysOfMonthLabel": "Days of Month",
+      "enableReminder": "Enable Reminder",
+      "remindBeforeMinutes": "Remind me before (minutes)",
+      "addButton": "Add Task",
+      "saveButton": "Save Changes"
+    },
+    "category": {
+      "addTitle": "Add New Category",
+      "editTitle": "Edit Category",
+      "nameLabel": "Category Name",
+      "namePlaceholder": "Enter category name",
+      "colorPickerLabel": "Color picker",
+      "addButton": "Add Category",
+      "saveButton": "Save Changes"
+    }
+  }
+}

@@ -1,69 +1,87 @@
-import { Calendar, CalendarDays, CalendarRange, X , Tags} from "lucide-react";
+import { Calendar, CalendarDays, CalendarRange, X, Tags } from "lucide-react";
 import { useContext } from "react";
-import { NavLink ,useNavigate ,useLocation} from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+
 import Categories from "./categories";
 import { SidebarContext } from "../pages/dashboard";
 
-const mainSections = [
-  { to: "/dashboard", name: "Today Tasks", icon: Calendar, end: true },
-  { to: "/dashboard/weekly", name: "Weekly Tasks", icon: CalendarDays },
-  { to: "/dashboard/monthly", name: "Monthly Tasks", icon: CalendarRange },
-  { to: "/dashboard/evaluation", name: "Evaluation", icon: CalendarRange },
-  { to: "/dashboard/categories", name: "Categories", icon: Tags  },
-  // ❌ undone removed
-];
 export function Sidebar() {
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === "ar";
+
   const navigate = useNavigate();
-  const location= useLocation();
+  const location = useLocation();
+
+  const mainSections = [
+    { to: "/dashboard", name: t("sidebar.sections.todayTasks"), icon: Calendar, end: true },
+    { to: "/dashboard/weekly", name: t("sidebar.sections.weeklyTasks"), icon: CalendarDays },
+    { to: "/dashboard/monthly", name: t("sidebar.sections.monthlyTasks"), icon: CalendarRange },
+    { to: "/dashboard/evaluation", name: t("sidebar.sections.evaluation"), icon: CalendarRange },
+    { to: "/dashboard/categories", name: t("sidebar.sections.categories"), icon: Tags },
+  ];
 
   const { isSidebarOpen, setIsSidebarOpen } = useContext(SidebarContext);
-
-  const linkBase =
-    "w-full flex items-center gap-2 px-3 py-2 rounded-2 transition-colors";
 
   return (
     <aside
       id="side-bar"
-      className={`fixed top-0 left-0 h-screen w-64 bg-card border-r border-border z-30
-        transform transition-transform duration-300
-        ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"}
-      `}
+      className={[
+        "fixed top-0 h-screen w-64 bg-card border-border z-30",
+        "transform transition-transform duration-300",
+        isRtl ? "right-0 border-l" : "left-0 border-r",
+        isSidebarOpen
+          ? "translate-x-0"
+          : isRtl
+          ? "translate-x-full" // ✅ hidden off-screen to the right, slides in from right
+          : "-translate-x-full" // ✅ hidden off-screen to the left, slides in from left
+      ].join(" ")}
       style={{ zIndex: "3" }}
     >
       <div className="p-6 border-b border-border relative">
         <h2 className="text-lg font-semibold" style={{ maxWidth: "fit-content" }}>
-          Sections
+          {t("sidebar.title")}
         </h2>
 
         <button
           className="p-1 open-close-sideBar-btns rounded-circle transition-colors absolute"
-          style={{ maxWidth: "fit-content", top: "20px", right: "10px" }}
+          style={{
+            maxWidth: "fit-content",
+            top: "20px",
+            ...(isRtl ? { left: "10px" } : { right: "10px" })
+          }}
           onClick={() => setIsSidebarOpen(false)}
           type="button"
-          aria-label="Close sidebar"
+          aria-label={t("sidebar.closeAria")}
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
       <div className="flex-1 overflow-y-auto py-2 space-y-6">
-        {/* Main Sections */}
         <div className="px-3">
-          <h3 className="text-sm text-muted-foreground mb-2 px-2">Main</h3>
+          <h3 className="text-sm text-muted-foreground mb-2 px-2">
+            {t("sidebar.main")}
+          </h3>
 
           <div className="space-y-1 grid items-center gap-1">
             {mainSections.map((section) => {
               const Icon = section.icon;
+              const active = location.pathname === section.to;
 
               return (
                 <button
                   key={section.to}
-        
-                  onClick={() => {navigate(section.to) ;setIsSidebarOpen(false)}} // close after navigate (optional)
-                     className={`w-full flex items-center gap-2 px-3 py-2 rounded-2 transition-colors ${ location.pathname===section.to
-                      ? 'bg-primary text-primary-foreground'
-                      : 'hover:bg-secondary text-foreground'
-                  }`}
+                  onClick={() => {
+                    navigate(section.to);
+                    setIsSidebarOpen(false);
+                  }}
+                  className={[
+                    "w-full flex items-center gap-2 px-3 py-2 rounded-2 transition-colors",
+                    active ? "bg-primary text-primary-foreground" : "hover:bg-secondary text-foreground",
+                    isRtl ? "flex-row-reverse justify-end" : ""
+                  ].join(" ")}
+                  aria-label={t("sidebar.goToAria", { name: section.name })}
                 >
                   <Icon className="w-5 h-5" />
                   <span>{section.name}</span>
@@ -73,8 +91,6 @@ export function Sidebar() {
           </div>
         </div>
 
-        {/* Custom Categories */}
-        {/* You can keep your Categories component, but it also must use NavLink inside */}
         <Categories onNavigate={() => setIsSidebarOpen(false)} />
       </div>
     </aside>
