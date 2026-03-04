@@ -37,6 +37,22 @@ export default function Profile() {
     setAlertDescription(description);
     setAlertVariant(variant);
   };
+   const handleLogout = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      await fetch(`${SERVER_URL}/users/logout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoading(false);
+      navigate("/");
+    }
+  };
 
   useEffect(() => {
     (async () => {
@@ -179,12 +195,21 @@ export default function Profile() {
       <div className="max-w-3xl mx-auto space-y-8">
         <div className="flex items-center justify-between">
           <h1 className="text-3xl font-semibold">Profile</h1>
+          <div className="flex flex-row gap-2">
+                    <button
+                      className="px-4 py-2 rounded-2 border border-danger  text-danger  hover:bg-red-400 hover:!text-white transition-colors"
+                      onClick={handleLogout}
+                    >
+                      Log out
+                    </button>
+
           <button
             className="px-4 py-2 rounded-2 border border-primary  text-primary  hover:bg-primary hover:!text-white transition-colors"
             onClick={() => navigate("/dashboard")}
           >
             Back to Dashboard
           </button>
+          </div>
         </div>
 
         {/* Profile info */}
@@ -196,12 +221,22 @@ export default function Profile() {
           <form onSubmit={handleSaveProfile} className=" flex flex-column flex-auto gap-2  space-y-5 px-2 ">
             <h2 className="text-xl font-semibold">Personal Information</h2>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 ">
+              <div className="rounded-full border border-border">
+              {
+                user?.avatar_url?
+              
               <img
                 src={avatarPreview || user.avatar_url || ""}
                 alt="avatar"
                 className="w-20 h-20 rounded-full border border-border object-cover"
               />
+              :
+
+              <User  className="w-18 h-18"/>
+              
+            }
+            </div>
               <div>
                   <label className="inline-flex items-center gap-3 px-4 py-2 rounded-xl border border-border cursor-pointer hover:bg-accent transition-colors">
                   <span className="text-sm font-medium">Upload Avatar</span>

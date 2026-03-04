@@ -30,11 +30,11 @@ export default function AppRoutes() {
       <Route element={<RequireAuth />}>
         <Route path="/dashboard" element={<Dashboard />} >
           <Route index element={<TodayTasks />} />
-          <Route path="/dashboard/evaluation" element={<EvaluationTracker />} />
-          <Route path="/dashboard/weekly" element={<WeeklyTasks />} />
-          <Route path="/dashboard/monthly" element={<MonthlyTasks />} />
-          <Route path="/dashboard/category/:id" element={<CategoryTasks />} /> 
-          <Route path="/dashboard/categories" element={<CategoriesTasks />} /> 
+          <Route path="evaluation" element={<EvaluationTracker />} />
+          <Route path="weekly" element={<WeeklyTasks />} />
+          <Route path="monthly" element={<MonthlyTasks />} />
+          <Route path="category" element={<CategoryTasks />} /> 
+          <Route path="categories" element={<CategoriesTasks />} /> 
           {
           /* 
           <Route path="/undone" element={<UndonePage />} />

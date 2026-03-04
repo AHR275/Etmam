@@ -22,16 +22,19 @@ import {
 
 import DailyStreak from "../components/dailyStreak";
 
+
+
 export const SidebarContext = createContext(null);
 export const TasksContext = createContext(null);
 
 export default function Dashboard() {
+
   const navigate = useNavigate();
   const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   // ---------------- UI states ----------------
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isDark, setIsDark] = useState(() => localStorage.getItem("isDark") || false);
+  const [isDark, setIsDark] = useState(() => !localStorage.getItem("isDark") || false);
   const [isLoading, setIsLoading] = useState(false);
 
   // alerts
@@ -168,8 +171,10 @@ export default function Dashboard() {
   // ---------------- Theme ----------------
   const toggleTheme = () => {
     setIsDark((v) => !v);
-    localStorage.setItem("isDark", isDark);
-    document.documentElement.classList.toggle("dark");
+    localStorage.setItem("isDark", !isDark);
+    
+    if(isDark) document.documentElement.classList.remove("dark");
+    if(!isDark) document.documentElement.classList.add("dark");
   };
 
   // ---------------- Task CRUD (shared to pages via context) ----------------
@@ -573,22 +578,7 @@ export default function Dashboard() {
 
 
   // ---------------- Logout ----------------
-  const handleLogout = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-    try {
-      await fetch(`${SERVER_URL}/users/logout`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-      });
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsLoading(false);
-      navigate("/");
-    }
-  };
+ 
 
   // ---------------- Context values ----------------
   const sidebarCtx = useMemo(
@@ -701,12 +691,7 @@ export default function Dashboard() {
 
                 {isUser ? (
                   <>
-                    <button
-                      className="p-3 rounded-2 hover:bg-accent transition-colors"
-                      onClick={handleLogout}
-                    >
-                      Log out
-                    </button>
+
 
                       <button onClick={() => navigate("/profile")}>
                     {user?.avatar_url ? (

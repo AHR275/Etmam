@@ -116,15 +116,7 @@ UsersRoutes.post("/signin", validateSignin, async (req, res) => {
 
     const user = result.rows[0];
 
-    // If password is empty/null, set it once (optional behavior)
-    if (!user.password) {
-      const passwordHashed = await bcrypt.hash(password, 10);
-      await pool.query("UPDATE users SET password=$1 WHERE id=$2", [
-        passwordHashed,
-        user.id,
-      ]);
-      user.password = passwordHashed;
-    }
+
 
     const isValid = await bcrypt.compare(password, user.password);
     if (!isValid) {
@@ -162,6 +154,7 @@ UsersRoutes.get("/profile", requireAuth, async (req, res) => {
     );
     return res.json(result.rows[0]);
   } catch (error) {
+    console.error(error.message)
     return res.status(500).json({ message: error.message });
   }
 });

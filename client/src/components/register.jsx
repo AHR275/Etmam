@@ -49,7 +49,7 @@ export default function Register({isSignin }){
     const handleSignin = async (e,username,password) => {
         e.preventDefault();
         setIsLoading(true);
-        await new Promise(r => setTimeout(r, 800));
+        // await new Promise(r => setTimeout(r, 800));
         try{
 
                 console.log("server Url : ", SERVER_URL)
@@ -74,7 +74,7 @@ export default function Register({isSignin }){
             }
             
             console.log("Login success:", data);
-            setIsLoading(false);
+            // setIsLoading(false);
 
             setAlert("Sign in successfully","You have been signed in successfully","success")
     
@@ -89,11 +89,24 @@ export default function Register({isSignin }){
     
     };
 
-    const handleSignup = async (e,name,username,email,password) => {
+    const handleSignup = async (e,name,username,email,password,repeatePassword) => {
     
             e.preventDefault();
             setIsLoading(true)
             setErrors({});
+
+            if(password!==repeatePassword){
+                console.error("does not match ")
+                setErrors((prev) => ({
+                ...prev,
+                repeatePassword: "Passwords don't match",
+                }));
+                setAlert("Failed to create an account  ","Password does not match ","error")
+
+                setIsLoading(false);
+            
+                return ;
+            } 
     
             // const Timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
             
@@ -146,7 +159,7 @@ export default function Register({isSignin }){
         };
     return(<>
    
-        {isLoading && <LoadingScreen></LoadingScreen>}
+        {isLoading && <LoadingScreen show={isLoading}></LoadingScreen>}
         <div className="  min-h-screen bg-background text-foreground flex items-center justify-center px-6">
     <Alert
         title={alertTitle}

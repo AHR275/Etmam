@@ -1,8 +1,35 @@
-import React from "react";
+import React, { useEffect ,useState ,useContext} from "react";
 import { Link } from "react-router-dom";
 import logo from "../assets/imgs/etmam_logo.png"
+import IsAuth from "../app/js/Auth";
+import { useNavigate } from "react-router-dom";
 
-export default function Home() {
+export default  function Home() {
+  const navigate = useNavigate();
+ const [isDark, setIsDark] = useState(() => localStorage.getItem("isDark") || false);
+ // apply theme
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", !!isDark);
+  }, [isDark]);
+
+  // auth redirect
+  useEffect(() => {
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const [authed] = await IsAuth();
+        if (!cancelled && authed) navigate("/dashboard", { replace: true });
+      } catch (e) {
+        console.error(e);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate]);
+
   return (
     <div className="min-h-screen bg-background">
       {/* Top bar */}
@@ -28,7 +55,7 @@ export default function Home() {
         {/* Left hero */}
         <section>
           <h1 className="text-4xl md:text-5xl font-semibold tracking-tight text-foreground">
-            Welcome to <span className="font-extrabold bg-gradient-to-r from-blue-600 to-purple-600 text-transparent bg-clip-text">Etmam</span>
+          <span className="text-foreground"> Welcome to </span>   <span className="font-extrabold bg-gradient-to-r from-blue-600 to-purple-600 text-transparent bg-clip-text">Etmam</span>
           </h1>
 
           <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-xl">

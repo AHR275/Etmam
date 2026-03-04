@@ -13,6 +13,7 @@ export default function SignUp({setIsLoading,onSubmit,errors}){
     const [username,setUsername]=useState('');
     const [email,setEmail]=useState('');
     const [password,setPassword]=useState('');
+    const [repeatePassword,setRepeatePassword]=useState('');
 
     
 
@@ -70,6 +71,14 @@ export default function SignUp({setIsLoading,onSubmit,errors}){
                     className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                     />
                     {errors.password ? <p style={{ color: "red", fontSize: "12px" }}>{errors.password}</p> : null}
+                </div>
+                <div>
+                    <label htmlFor='password'>Repeate Password</label>
+                    <input required type="password" name="password" placeholder="Enter your password "   
+                    value={repeatePassword} onChange={(e)=>{setRepeatePassword(e.currentTarget.value)}}
+                    className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                    {errors.repeatePassword ? <p style={{ color: "red", fontSize: "12px" }}>{errors.password}</p> : null}
                 </div>
 
             </div>

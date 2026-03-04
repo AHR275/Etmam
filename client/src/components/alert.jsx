@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 export default function Alert({
   title,
   description,
@@ -7,6 +8,13 @@ export default function Alert({
 }) {
 
     if(!isOpen)return null ;
+
+
+      useEffect(() => {
+        if (!isOpen) return;
+        const t = setTimeout(() => onClose(false), 1400);
+        return () => clearTimeout(t);
+      }, [isOpen]);
     
   const variants = {
     info: {
@@ -47,12 +55,12 @@ ${style.container}`}
 
       <div className="flex-1">
         {title && (
-          <h4 className="font-semibold text-sm my-1">
+          <h4 className="font-semibold text-sm text-gray-700 my-1">
             {title}
           </h4>
         )}
         {description && (
-          <p className="text-sm opacity-90 my-auto ">
+          <p className="text-sm text-gray-700 opacity-90 my-auto ">
             {description}
           </p>
         )}

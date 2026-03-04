@@ -1,7 +1,7 @@
-import { useContext, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
-import { useLocation } from "react-router-dom";
-
+import { useLocation ,useNavigate } from "react-router-dom";
+import { useSearchParams ,useParams } from "react-router-dom";
 import { TasksContext } from "../dashboard";
 
 import { TaskList } from "../../components/task-list";
@@ -16,25 +16,31 @@ function toDateOnlyISO(d) {
 
 export default function CategoryTasks() {
   const location = useLocation();
+  const navigate = useNavigate();
+  // const [searchParams, setSearchParams] = useSearchParams();
   const [selectedDate, setSelectedDate] = useState(toDateOnlyISO(new Date()));
-
+  
   const ctx = useContext(TasksContext);
 
   const {
     tasks = [],
     openAddTaskDialog,
-    categories 
+    categories ,
+    isUser
 
   } = ctx || {};
 
 
+
+
     const isInCategory = (task, categoryId) => task.category_id === categoryId;
-    const pathname = location.pathname; 
-    const categoryId = pathname.split("/").filter(Boolean).pop();
+    const {id} = useParams();
+    const  categoryId = id ; 
   
 
     const filteredTasks = tasks.filter((task) => {return isInCategory(task,categoryId)})
-    const categoryName = (categories.filter((category)=>{return category.id===categoryId}))[0].name; 
+   const category = categories.find((c) => c.id === categoryId);
+  const categoryName = category?.name ?? "Not Found";
     // console.log("filt:=>  " ,filteredTasks);
 
 

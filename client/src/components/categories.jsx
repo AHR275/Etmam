@@ -10,7 +10,7 @@ export default function Categories(){
   
   const navigate  = useNavigate();
   const hanldeSelectCategory = async(categoryId)=>{
-      navigate(`/dashboard/category/${categoryId}`)
+      navigate(`/dashboard/category?id=${categoryId}`)
   }
 
     const {

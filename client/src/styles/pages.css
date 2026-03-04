@@ -26,3 +26,18 @@
 }
 
 
+.dark *::-webkit-scrollbar-track {
+  background: #3f3e3e; /* color of the track (background) */
+}
+
+.dark *::-webkit-scrollbar-thumb {
+  background: #727070; /* color of the thumb (draggable handle) */
+  border-radius: 5px; /* rounds the corners of the thumb */
+}
+
+.dark *::-webkit-scrollbar-thumb:hover {
+  background: #b8b4b4; /* color on hover */
+  
+}
+
+

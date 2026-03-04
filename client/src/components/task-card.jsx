@@ -264,9 +264,8 @@ export function TaskCard({ task, selectedDate }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <button className="w-full text-left" type="button">
+    
       <div
-        onClick={() => setOpen(!open)}
         className={`border rounded-2 py-2 px-3 md:p-5 shadow-sm
         transition-all duration-300 ease-in-out overflow-hidden
         ${open ? "h-fit py-5" : "max-h-[50px]"}
@@ -293,7 +292,13 @@ export function TaskCard({ task, selectedDate }) {
 
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-4 mb-2">
+              <button className="w-full text-left" type="button"
+                onClick={() => setOpen(!open)}
+
+              >
+
               <h3 className={`text-lg font-medium ${isCompleted ? "line-through" : ""}`}>{task.title}</h3>
+              </button>
 
               <div className="flex gap-2 flex-shrink-0">
                 <button
@@ -385,6 +390,6 @@ export function TaskCard({ task, selectedDate }) {
           </div>
         </div>
       </div>
-    </button>
+   
   );
 }

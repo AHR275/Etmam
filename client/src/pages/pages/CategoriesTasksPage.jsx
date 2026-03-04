@@ -1,5 +1,6 @@
 import { useContext, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 import { TasksContext } from "../dashboard";
 import { TaskList } from "../../components/task-list";
@@ -11,11 +12,12 @@ function toDateOnlyISO(d) {
 }
 
 export default function CategoriesTasks() {
+  const navigate=useNavigate()
   const [selectedDate] = useState(toDateOnlyISO(new Date()));
   const ctx = useContext(TasksContext);
 
-  const { tasks = [], categories = [], openAddTaskDialog } = ctx || {};
-
+  const { tasks = [], categories = [], openAddTaskDialog , openEditCategoryDialog, isUser} = ctx || {};
+  if(!isUser)navigate("/dashboard");
   // default selected category = first one (or "" if none)
   const [selectedCategoryId, setSelectedCategoryId] = useState(
     categories?.[0]?.id ?? ""
