@@ -23,9 +23,9 @@ import {
 
 import DailyStreak from "../components/dailyStreak";
 import LangSwitch from "../components/langSwitch";
+import { SidebarContext,TasksContext } from "../contexts/dashboardContexts";
+import ThemeSwitch from "../components/themeSwitch";
 
-export const SidebarContext = createContext(null);
-export const TasksContext = createContext(null);
 
 export default function Dashboard() {
   const { t, i18n } = useTranslation();
@@ -162,7 +162,7 @@ export default function Dashboard() {
     return () => {
       cancelled = true;
     };
-  }, [isUser, user?.id, refreshCategories, refreshTasks, from, to, userTimeZone, user?.username, t]);
+  }, [isUser, user?.id, refreshCategories, refreshTasks, from, to, userTimeZone, user?.username]);
 
   useEffect(() => {
     if (user && user.email_verified === false) {
@@ -171,13 +171,7 @@ export default function Dashboard() {
   }, [user]);
 
   // ---------------- Theme ----------------
-  const toggleTheme = () => {
-    setIsDark((v) => !v);
-    localStorage.setItem("isDark", !isDark);
 
-    if (isDark) document.documentElement.classList.remove("dark");
-    if (!isDark) document.documentElement.classList.add("dark");
-  };
 
   // ---------------- Task CRUD (shared to pages via context) ----------------
   const openAddTaskDialog = () => {
@@ -642,7 +636,9 @@ export default function Dashboard() {
             />
           )}
 
-          <header className="bg-background pl-8 relative z-10">
+          <header className={`bg-background  relative z-10
+            ${isRtl ? 'pr-8':'pl-8'}
+            `}>
             <button
               className="p-2 hover:bg-accent rounded-circle transition-colors absolute"
               style={{
@@ -655,8 +651,10 @@ export default function Dashboard() {
               <Menu className="w-5 h-5" />
             </button>
 
-            <div className="px-6 md:px-3 pb-1 pt-6 flex items-center justify-end md:justify-between md:mr-3">
-              <div className="hidden md:block">
+            <div className={`px-6 md:px-3 pb-1 pt-6 flex items-center justify-end md:justify-between 
+              
+              `}>
+              <div className="hidden md:block ">
                 <div className="inline-block text-[50px] w-fit h-[50px] align-top font-extrabold bg-gradient-to-r from-blue-600 to-purple-600 text-transparent bg-clip-text p-1">
                   <h1 className="inline-block h-[50px] align-top">{t("common.appName")}</h1>
                 </div>
@@ -672,16 +670,10 @@ export default function Dashboard() {
 
               <div className="flex flex-row items-end md:items-center md:gap-3 px-2 py-1 px-2 md:px-6">
                 {isUser ? (
-                  <DailyStreak userStreak_current={user?.streak_current} isDark={isDark} />
+                  <DailyStreak userStreak_current={user?.streak_current}  />
                 ) : null}
                 <LangSwitch />
-                <button
-                  onClick={toggleTheme}
-                  className="p-3 rounded-circle hover:bg-accent transition-colors"
-                  aria-label={t("dashboard.header.toggleTheme")}
-                >
-                  {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-                </button>
+                <ThemeSwitch />
 
                 {isUser ? (
                   <>

@@ -133,7 +133,7 @@ export function CategoryDialog({
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity"
+              className="flex-1 px-4 py-2 bg-[var(--primary0)] text-[var(--primary0-foreground)] rounded-lg hover:opacity-90 transition-opacity"
             >
               {initialCategory ? t("common.saveChanges") : t("dialogs.category.addButton")}
             </button>

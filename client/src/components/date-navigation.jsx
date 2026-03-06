@@ -133,13 +133,18 @@ export function DateNavigation({ selectedDate, onSelectDate }) {
   return (
     <div className="flex items-center justify-between gap-1 md:gap-3 mb-6 w-full">
       {/* NAV = 75% */}
-      <div className="flex items-center gap-1 md:gap-3 w-full">
+      <div className="flex items-center gap-1 md:gap-3 w-[80%]">
         <button
           onClick={() => moveCenter(-1)}
           className="p-2 hover:bg-secondary rounded-circle transition-colors"
           aria-label={t("dashboard.dateNav.previousDay")}
         >
-          <ChevronLeft className="w-5 h-5" />
+          {
+            localStorage.getItem("lang")==="ar"?
+            <ChevronRight className="w-5 h-5" />:
+            <ChevronLeft className="w-5 h-5" />
+
+          }
         </button>
 
         <div className="flex gap-2 flex-1 items-center justify-center">
@@ -160,8 +165,8 @@ export function DateNavigation({ selectedDate, onSelectDate }) {
                 className={`flex-1 px-1 py-3 rounded-circle border transition-all ${
                   isSelected
                     ? isToday
-                      ? "bg-green-500 text-primary-foreground border-green-500 shadow-sm"
-                      : "bg-primary text-primary-foreground border-primary shadow-sm"
+                      ? "bg-green-500 text-[var(--primary0-foreground)] border-green-500 shadow-sm"
+                      : "bg-[var(--primary0)] text-[var(--primary0-foreground)] border-primary shadow-sm"
                     : "border-border hover:bg-secondary"
                 }`}
                 style={{
@@ -184,7 +189,11 @@ export function DateNavigation({ selectedDate, onSelectDate }) {
           className="p-2 hover:bg-secondary rounded-circle transition-colors"
           aria-label={t("dashboard.dateNav.nextDay")}
         >
+        {   localStorage.getItem("lang")==="ar"?
+          <ChevronLeft className="w-5 h-5" />
+          :
           <ChevronRight className="w-5 h-5" />
+          }
         </button>
       </div>
 

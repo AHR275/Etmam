@@ -39,5 +39,13 @@
   background: #b8b4b4; /* color on hover */
   
 }
+input:checked + .toggle-switch-background {
+    background-color: #1625fe;
+    box-shadow: inset 0 0 0 2px #112fd7;
+}
+.dark input:checked + .dark .toggle-switch-background {
+    background-color: #5d0acb;
+    box-shadow: inset 0 0 0 2px #4501c4;
+}
 
 

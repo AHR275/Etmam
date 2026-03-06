@@ -1,5 +1,5 @@
 import { useContext, useState } from "react";
-import { TasksContext } from "../pages/dashboard";
+import { TasksContext } from "../contexts/dashboardContexts";
 import { Circle, CheckCircle2, Edit,Plus ,Trash2, Edit2 ,XCircle  } from "lucide-react";
 
 
@@ -124,7 +124,7 @@ export default function SubTasks({subTasks,selectedDate,task_id}){
       <div className="flex flex-row md:flex-row gap-2">
         <button
           type="submit"
-          className="flex flex-row justify-center w-[104px] items-center gap-1 text-xs px-2 py-2 bg-primary text-primary-foreground rounded-2 hover:opacity-90 transition-opacity"
+          className="flex flex-row justify-center w-[104px] items-center gap-1 text-xs px-2 py-2 bg-[var(--primary0)] text-[var(--primary0-foreground)] rounded-2 hover:opacity-90 transition-opacity"
         >
           <Edit className="w-4 h-4" />
           <p className="py-auto text-sm my-auto">Edit Task</p>
@@ -133,7 +133,7 @@ export default function SubTasks({subTasks,selectedDate,task_id}){
         <button
           type="button"
           onClick={cancelEditSubTask}
-          className="flex flex-row justify-center w-[104px] items-center gap-1 text-xs px-2 py-2 bg-primary text-primary-foreground rounded-2 hover:opacity-90 transition-opacity"
+          className="flex flex-row justify-center w-[104px] items-center gap-1 text-xs px-2 py-2 bg-[var(--primary0)] text-[var(--primary0-foreground)] rounded-2 hover:opacity-90 transition-opacity"
         >
           <XCircle className="w-4 h-4" />
           <p className="py-auto text-sm my-auto">Cancel</p>
@@ -142,7 +142,7 @@ export default function SubTasks({subTasks,selectedDate,task_id}){
     ) : (
       <button
         type="submit"
-        className="flex flex-row justify-center w-[104px]  items-center gap-1 text-xs px-2 py-2 bg-primary text-primary-foreground rounded-2 hover:opacity-90 transition-opacity"
+        className="flex flex-row justify-center w-[104px]  items-center gap-1 text-xs px-2 py-2 bg-[var(--primary0)] text-[var(--primary0-foreground)] rounded-2 hover:opacity-90 transition-opacity"
       >
         <Plus className="w-4 h-4" />
         <p className="py-auto text-sm my-auto">Add Task</p>

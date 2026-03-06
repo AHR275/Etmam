@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { Globe } from "lucide-react";
 
 export default function LangSwitch() {
   const { i18n, t } = useTranslation();
@@ -15,11 +16,11 @@ export default function LangSwitch() {
     <button
       type="button"
       onClick={toggle}
-      className="px-3 py-2 rounded-2 border border-border hover:bg-secondary transition-colors"
+      className="p-3 rounded-circle hover:bg-accent  transition-colors"
       aria-label={t("lang.switchAria")}
       title={t("lang.switchTitle")}
     >
-      {current === "ar" ? "EN" : "عربي"}
+      <Globe className="w-5 h-5"/>
     </button>
   );
 }

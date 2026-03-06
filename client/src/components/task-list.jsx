@@ -4,8 +4,7 @@ import { DateNavigation } from "./date-navigation";
 // import ev from "./evaluationTracker";
 import EvaluationTracker from "../pages/pages/evaluationTrackerPage";
 import { useContext, useMemo } from "react";
-import { TasksContext } from "../pages/dashboard";
-import { SidebarContext } from "../pages/dashboard";
+import { TasksContext } from "../contexts/dashboardContexts";
 
 
 /**

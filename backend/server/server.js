@@ -40,11 +40,11 @@ app.use(
 const allowedOrigins = [
   "http://localhost:5173",
   "http://127.0.0.1:5173",
-      
-         
+        
+            
   "https://taskmanagementui-client.onrender.com",
   "https://etmam.app",
-  "https://www.etmam.app",
+  "https://www.etmam.app",  
   "https://etmamdev-client.onrender.com",
 ];
 
@@ -59,7 +59,7 @@ const corsOptions = {
 
     console.warn("Blocked by CORS:", origin);
     return cb(null, false); // ❌ block
-  },
+  },  
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   optionsSuccessStatus: 204,

@@ -1,6 +1,6 @@
 import { useMemo, useState, useContext } from "react";
 import { useTranslation } from "react-i18next";
-import { TasksContext } from "../pages/dashboard";
+import { TasksContext } from "../contexts/dashboardContexts";
 
 // Convert timestamp to local YYYY-MM-DD
 const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;

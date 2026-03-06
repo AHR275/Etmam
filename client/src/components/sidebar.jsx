@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import Categories from "./categories";
-import { SidebarContext } from "../pages/dashboard";
+import { SidebarContext } from "../contexts/dashboardContexts";
 
 export function Sidebar() {
   const { t, i18n } = useTranslation();
@@ -31,10 +31,10 @@ export function Sidebar() {
         "transform transition-transform duration-300",
         isRtl ? "right-0 border-l" : "left-0 border-r",
         isSidebarOpen
-          ? "translate-x-0"
+          ? "translate-x-0 "
           : isRtl
-          ? "translate-x-full" // ✅ hidden off-screen to the right, slides in from right
-          : "-translate-x-full" // ✅ hidden off-screen to the left, slides in from left
+          ? "translate-x-full opacity-0" // ✅ hidden off-screen to the right, slides in from right
+          : "-translate-x-full opacity-0" // ✅ hidden off-screen to the left, slides in from left
       ].join(" ")}
       style={{ zIndex: "3" }}
     >
@@ -76,10 +76,11 @@ export function Sidebar() {
                     navigate(section.to);
                     setIsSidebarOpen(false);
                   }}
+                  dir={isRtl?"rtl":"ltr"}
                   className={[
                     "w-full flex items-center gap-2 px-3 py-2 rounded-2 transition-colors",
-                    active ? "bg-primary text-primary-foreground" : "hover:bg-secondary text-foreground",
-                    isRtl ? "flex-row-reverse justify-end" : ""
+                    active ? "bg-[var(--primary0)] text-[var(--primary0-foreground)]" : "hover:bg-secondary text-foreground",
+                    isRtl ? "flex-row " : ""
                   ].join(" ")}
                   aria-label={t("sidebar.goToAria", { name: section.name })}
                 >

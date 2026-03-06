@@ -7,6 +7,7 @@ import IsAuth from "../app/js/Auth";
 import uploadAvatar from "../app/js/uploadAvatar";
 import { User } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import Settings from "../components/setting";
 
 export default function Profile() {
   const { t } = useTranslation();
@@ -200,14 +201,14 @@ export default function Profile() {
           <h1 className="text-3xl font-semibold">{t("profile.title")}</h1>
           <div className="flex flex-row gap-2">
             <button
-              className="px-4 py-2 rounded-2 border border-danger  text-danger  hover:bg-red-400 hover:!text-white transition-colors"
+              className="px-2 md:px-4 py-2 rounded-2 border border-danger  text-danger  hover:bg-red-400 hover:!text-white transition-colors"
               onClick={handleLogout}
             >
               {t("profile.logout")}
             </button>
 
             <button
-              className="px-4 py-2 rounded-2 border border-primary  text-primary  hover:bg-primary hover:!text-white transition-colors"
+              className="px-2 md:px-4 py-2 rounded-2 border border-[var(--primary0)] text-[var(--primary0)]  hover:bg-[var(--primary0)] hover:!text-white transition-colors"
               onClick={() => navigate("/dashboard")}
             >
               {t("profile.backToDashboard")}
@@ -259,7 +260,7 @@ export default function Profile() {
             </div>
 
             <div className="flex gap-3">
-              <button className="px-5 py-3 rounded-2 bg-primary text-primary-foreground">
+              <button className="px-5 py-3 rounded-2 bg-[var(--primary0)] text-[var(--primary0-foreground)]">
                 {t("common.saveChanges")}
               </button>
             </div>
@@ -283,6 +284,9 @@ export default function Profile() {
             </div>
           </div>
         </div>
+
+        {/* Settings */}
+        <Settings/>
 
         {/* Password */}
         <form onSubmit={handleChangePassword} className="p-6 rounded-2xl border border-border space-y-5 bg-card shadow-sm">
@@ -321,7 +325,7 @@ export default function Profile() {
             {errors.confirmNewPassword && <p className="text-sm text-red-500 mt-1">{errors.confirmNewPassword}</p>}
           </div>
 
-          <button className="px-5 py-3 rounded-2 bg-primary text-primary-foreground">
+          <button className="px-5 py-3 rounded-2 bg-[var(--primary0)] text-[var(--primary0-foreground)]">
             {t("profile.updatePassword")}
           </button>
         </form>

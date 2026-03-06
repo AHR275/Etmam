@@ -1,5 +1,7 @@
 import { useEffect,useState,useContext, Children } from "react";
-import { SidebarContext } from "../../pages/dashboard";
+// import { SidebarContext } from "../../pages/dashboard";
+import { SidebarContext } from "../../contexts/dashboardContexts";
+
 import {  Edit2, Trash2 } from "lucide-react"
 import { useLocation } from "react-router-dom";
 export default function ListGroup({children  ,
@@ -7,6 +9,8 @@ export default function ListGroup({children  ,
       onDeleteItem,
       onSelectItem}){
   const location = useLocation();
+
+  const isRtl = localStorage.getItem("lang")==="ar"?true:false ; 
   
 
     const items= children;
@@ -31,7 +35,9 @@ export default function ListGroup({children  ,
                   />
                   <button
                     onClick={() => onSelectItem(item.id)}
-                    className="flex-1 text-left truncate"
+                    className={`flex-1 text-left truncate
+                      ${isRtl ?'text-right':'text-left'}
+                    `}
                   >
                     {item.name}
                   </button>

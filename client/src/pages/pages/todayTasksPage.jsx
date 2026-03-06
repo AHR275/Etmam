@@ -2,7 +2,9 @@ import { useContext, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { useLocation } from "react-router-dom";
 
-import { TasksContext } from "../dashboard";
+// import { TasksContext } from "../dashboard";
+import { TasksContext } from "../../contexts/dashboardContexts";
+
 import { DateNavigation } from "../../components/date-navigation";
 import { TaskCard } from "../../components/task-card";
 import { TaskList } from "../../components/task-list";

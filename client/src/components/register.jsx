@@ -185,7 +185,7 @@ export default function Register({ isSignin }) {
             </p>
 
             <button
-              className="flex flex-auto items-center justify-center gap-2 px-2 py-2 bg-primary text-primary-foreground rounded-2 hover:opacity-90 transition-opacity "
+              className="flex flex-auto items-center justify-center gap-2 px-2 py-2 bg-[var(--primary0)] text-[var(--primary0-foreground)] rounded-2 hover:opacity-90 transition-opacity "
               aria-label={t("auth.toggleAria")}
               onClick={handleToggle}
             >

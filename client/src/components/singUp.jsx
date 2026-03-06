@@ -106,7 +106,7 @@ export default function SignUp({ setIsLoading, onSubmit, errors }) {
 
         <button
           type="submit"
-          className="flex  items-center  justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-2 hover:opacity-90 transition-opacity
+          className="flex  items-center  justify-center gap-2 px-4 py-2 bg-[var(--primary0)] text-[var(--primary0-foreground)] rounded-2 hover:opacity-90 transition-opacity
             "
         >
           {t("auth.signUpButton")}

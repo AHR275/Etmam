@@ -3,7 +3,9 @@ import { useState,useEffect,useContext } from "react";
 import { Plus } from "lucide-react"
 import ListGroup from "./baseComps/listGroup";
 // import { SidebarContext } from "../App";
-import { SidebarContext } from "../pages/dashboard";
+// import { SidebarContext } from "../pages/dashboard";
+import { SidebarContext } from "../contexts/dashboardContexts";
+
 import { useNavigate } from "react-router-dom";
 
 export default function Categories(){

@@ -5,6 +5,8 @@
     "cancel": "إلغاء",
     "saveChanges": "حفظ التغييرات",
     "back": "رجوع",
+    "yes": "نعم",
+    "no": "لا",
     "goHome": "الصفحة الرئيسية",
     "loading": "جاري التحميل...",
     "difficulty": {
@@ -138,6 +140,35 @@
     }
   },
 
+ "settings": {
+    "title": "الإعدادات",
+    "language": "اللغة",
+    "languageDesc": "اختر لغتك المفضلة.",
+
+    "emailTitle": "البريد الإلكتروني",
+    "emailLabel": "البريد الإلكتروني",
+    "verified": "موثّق",
+    "verifyEmail": "توثيق البريد",
+    "verifyEmailHint": "اربط زر التوثيق بواجهة API لإرسال رابط/رمز التحقق.",
+    "emailOptIn": "استقبال التذكيرات عبر البريد الإلكتروني",
+
+    "whatsappTitle": "واتساب",
+    "whatsappLabel": "رقم واتساب",
+    "verifyWhatsapp": "توثيق الرقم",
+    "verifyWhatsappHint": "اربط زر التوثيق بواجهة API لإرسال رمز OTP عبر واتساب.",
+    "whatsappOptIn": "استقبال التذكيرات عبر واتساب",
+
+    "appearance": "المظهر",
+    "theme": {
+      "system": "حسب النظام",
+      "light": "فاتح",
+      "dark": "داكن"
+    },
+
+    "unsaved": "لديك تغييرات غير محفوظة.",
+    "savedState": "كل التغييرات محفوظة."
+  },
+
   "profile": {
     "title": "الملف الشخصي",
     "logout": "تسجيل الخروج",
@@ -146,29 +177,29 @@
     "uploadAvatar": "رفع صورة",
     "nameLabel": "الاسم",
     "namePlaceholder": "اسمك",
-    "currentStreak": "السلسلة الحالية",
-    "bestStreak": "أفضل سلسلة",
+    "currentStreak": "الانضباط  الحالي",
+    "bestStreak": "أفضل انباط ",
     "changePasswordTitle": "تغيير كلمة المرور",
     "currentPassword": "كلمة المرور الحالية",
     "newPassword": "كلمة المرور الجديدة",
     "confirmNewPassword": "تأكيد كلمة المرور الجديدة",
     "updatePassword": "تحديث كلمة المرور",
-    "alerts": {
-      "error": "خطأ",
+
+    "savedTitle": "تم الحفظ",
+    "savedDesc": "تم تحديث الملف الشخصي بنجاح",
+    "passwordChanged": "تم تغيير كلمة المرور بنجاح",
+
+    "errors": {
       "loadFailed": "فشل تحميل الملف الشخصي",
       "uploadFailedTitle": "فشل الرفع",
       "uploadFailedDesc": "تعذر رفع الصورة",
       "updateFailedTitle": "فشل التحديث",
-      "savedTitle": "تم الحفظ",
-      "savedDesc": "تم تحديث الملف الشخصي بنجاح",
       "passwordFailedTitle": "فشل تغيير كلمة المرور",
-      "passwordChangedTitle": "نجاح",
-      "passwordChangedDesc": "تم تغيير كلمة المرور بنجاح",
-      "requestFailed": "فشل الطلب"
-    },
-    "errors": {
+      "requestFailed": "فشل الطلب",
+      "generic": "حدث خطأ، حاول مرة أخرى.",
       "passwordsDontMatch": "كلمتا المرور غير متطابقتين"
     }
+  
   },
 
   "notFound": {

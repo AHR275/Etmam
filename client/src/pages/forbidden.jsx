@@ -24,7 +24,7 @@ export default function Forbidden() {
 
           <Link
             to="/"
-            className="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition"
+            className="px-4 py-2 rounded-lg bg-[var(--primary0)] text-[var(--primary0-foreground)] hover:opacity-90 transition"
           >
             Go home
           </Link>

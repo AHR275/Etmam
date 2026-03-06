@@ -1,6 +1,6 @@
 import { Edit2, Trash2, Clock, Calendar, Bell, CheckCircle2, Circle } from "lucide-react";
 import { useContext, useState } from "react";
-import { TasksContext } from "../pages/dashboard";
+import { TasksContext } from "../contexts/dashboardContexts";
 import SubTasks from "./subTasks";
 
 const difficultyColors = {
@@ -262,7 +262,7 @@ export function TaskCard({ task, selectedDate }) {
   const reminderText = getReminderText();
 
   const [open, setOpen] = useState(false);
-
+  const isRtl = localStorage.getItem("lang")==="ar"?true : false ; 
   return (
     
       <div
@@ -297,7 +297,9 @@ export function TaskCard({ task, selectedDate }) {
 
               >
 
-              <h3 className={`text-lg font-medium ${isCompleted ? "line-through" : ""}`}>{task.title}</h3>
+              <h3 className={`text-lg font-medium ${isCompleted ? "line-through" : ""}
+                  ${isRtl ?"text-right":'text-left'}
+              `}>{task.title}</h3>
               </button>
 
               <div className="flex gap-2 flex-shrink-0">

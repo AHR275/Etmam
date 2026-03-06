@@ -323,7 +323,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
             </select>
             <button
               onClick={openAddCategoryDialog}
-              className="flex items-center gap-2 px-3 py-2 bg-primary text-primary-foreground rounded-2 hover:opacity-90 transition-opacity"
+              className="flex items-center gap-2 px-3 py-2 bg-[var(--primary0)] text-[var(--primary0-foreground)] rounded-2 hover:opacity-90 transition-opacity"
             >
               <Plus className="w-5 h-5" />
               {t("dialogs.task.addCategoryButton")}
@@ -450,7 +450,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                     onClick={() => toggleDayOfWeek(day.value)}
                     className={`flex-1 px-3 py-2 rounded-lg border transition-colors ${
                       selectedDaysOfWeek.includes(day.value)
-                        ? "bg-primary text-primary-foreground border-primary"
+                        ? "bg-[var(--primary0)] text-[var(--primary0-foreground)] border-primary"
                         : "border-border hover:bg-secondary"
                     }`}
                   >
@@ -473,7 +473,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                     onClick={() => toggleDayOfMonth(day)}
                     className={`px-3 py-2 rounded-lg border transition-colors ${
                       selectedDaysOfMonth.includes(day)
-                        ? "bg-primary text-primary-foreground border-primary"
+                        ? "bg-[var(--primary0)] text-[var(--primary0-foreground)] border-primary"
                         : "border-border hover:bg-secondary"
                     }`}
                   >
@@ -526,7 +526,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-2  hover:opacity-90 transition-opacity"
+              className="flex-1 px-4 py-2 bg-[var(--primary0)] text-[var(--primary0-foreground)] rounded-2  hover:opacity-90 transition-opacity"
             >
               {initialTask ? t("common.saveChanges") : t("dialogs.task.addButton")}
             </button>

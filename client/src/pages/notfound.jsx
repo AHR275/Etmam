@@ -17,13 +17,13 @@ export default function NotFound() {
         <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={() => navigate(-1)}
-            className=" px-4 py-2 rounded-2 border border-primary hover:bg-primary hover:text-white transition"
+            className=" px-4 py-2 rounded-2 border border-primary hover:bg-[var(--primary0)] hover:text-white transition"
           >
             {t("notFound.goBack")}
           </button>
           <button
             onClick={() => navigate("/")}
-            className="px-4 py-2 rounded-2 border  border-primary hover:bg-primary hover:text-white transition"
+            className="px-4 py-2 rounded-2 border  border-primary hover:bg-[var(--primary0)] hover:text-white transition"
           >
             {t("notFound.goHome")}
           </button>

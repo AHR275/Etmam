@@ -5,7 +5,9 @@
     "cancel": "Cancel",
     "saveChanges": "Save changes",
     "back": "Back",
-    "goHome": "Go home",
+    "yes": "Yes",
+    "no": "No",
+    "goHome": "Home",
     "loading": "Loading...",
     "difficulty": {
       "easy": "Easy",
@@ -18,13 +20,13 @@
       "high": "High"
     },
     "weekdays": {
-      "mon": "Mon",
-      "tue": "Tue",
-      "wed": "Wed",
-      "thu": "Thu",
-      "fri": "Fri",
-      "sat": "Sat",
-      "sun": "Sun"
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
     }
   },
 
@@ -36,19 +38,19 @@
   "home": {
     "brandSubtitle": "Stay on track, every day",
     "heroTitlePrefix": "Welcome to",
-    "heroDesc": "Plan your day, track your progress, and keep your streak going — all in one place.",
+    "heroDesc": "Plan your day, track your progress, and keep your streak — all in one place.",
     "features": {
       "dailyStreaks": {
-        "title": "Daily streaks that motivate",
-        "desc": "Build habits with consistent progress tracking."
+        "title": "Daily streaks that motivate you",
+        "desc": "Build your habits with consistent progress tracking."
       },
       "smartReminders": {
         "title": "Smart reminders",
-        "desc": "Get notified before tasks are due — no stress."
+        "desc": "Get notified before your task is due — stress-free."
       },
       "weeklyMonthly": {
         "title": "Weekly & monthly overview",
-        "desc": "See what’s done and what needs attention at a glance."
+        "desc": "Quickly see what’s done and what still needs attention."
       }
     },
     "getStarted": {
@@ -60,12 +62,12 @@
       "createAccount": "Create account"
     },
     "terms": {
-      "prefix": "By continuing, you agree to our",
+      "prefix": "By continuing, you agree to the",
       "terms": "Terms",
       "and": "and",
-      "privacy": "Privacy"
+      "privacy": "Privacy Policy"
     },
-    "trustRow": "Secure sign-in • Fast setup • Works on mobile",
+    "trustRow": "Secure sign-in • Quick setup • Mobile friendly",
     "footer": {
       "rights": "All rights reserved."
     }
@@ -73,11 +75,11 @@
 
   "sidebar": {
     "title": "Sections",
-    "main": "Main",
+    "main": "Home",
     "sections": {
-      "todayTasks": "Today Tasks",
-      "weeklyTasks": "Weekly Tasks",
-      "monthlyTasks": "Monthly Tasks",
+      "todayTasks": "Today's tasks",
+      "weeklyTasks": "Weekly tasks",
+      "monthlyTasks": "Monthly tasks",
       "evaluation": "Evaluation",
       "categories": "Categories"
     },
@@ -86,24 +88,24 @@
 
   "dashboard": {
     "header": {
-      "subtitle": "Manage your daily tasks and habits"
+      "subtitle": "Organize your daily tasks and habits"
     }
   },
 
   "actions": {
-    "addCategory": "Add Category",
-    "addTask": "Add Task",
+    "addCategory": "Add category",
+    "addTask": "Add task",
     "register": "Register"
   },
 
   "auth": {
-    "signInTitle": "Sign In",
-    "signUpTitle": "Sign Up",
-    "signInButton": "Sign In",
-    "signUpButton": "Sign Up",
-    "toggleAria": "Toggle dialog",
-    "noAccount": "You don't have an account",
-    "haveAccount": "You already have an account",
+    "signInTitle": "Sign in",
+    "signUpTitle": "Create account",
+    "signInButton": "Sign in",
+    "signUpButton": "Create account",
+    "toggleAria": "Toggle view",
+    "noAccount": "Don't have an account",
+    "haveAccount": "Already have an account",
     "createNewAccount": "Create a new account",
     "signInToAccount": "Sign in to your account",
     "fields": {
@@ -112,74 +114,102 @@
       "usernameOrEmail": "Username / Email",
       "email": "Email",
       "password": "Password",
-      "repeatPassword": "Repeat password"
+      "repeatPassword": "Confirm password"
     },
     "placeholders": {
       "name": "Enter your name",
-      "username": "Enter your username",
+      "username": "Enter username",
       "usernameOrEmail": "Enter username or email",
       "email": "Enter your email",
-      "password": "Enter your password",
-      "repeatPassword": "Repeat your password"
+      "password": "Enter password",
+      "repeatPassword": "Re-enter password"
     },
     "errors": {
-      "passwordsDontMatch": "Passwords don't match"
+      "passwordsDontMatch": "Passwords do not match"
     },
     "alerts": {
-      "signInFailedTitle": "Failed to sign in",
-      "signInFailedDesc": "Please check the data you inserted",
+      "signInFailedTitle": "Sign-in failed",
+      "signInFailedDesc": "Please make sure the information you entered is correct",
       "signInSuccessTitle": "Signed in successfully",
-      "signInSuccessDesc": "You have been signed in successfully",
-      "signUpFailedTitle": "Failed to create an account",
-      "signUpFailedDesc": "Check the information you have inserted",
+      "signInSuccessDesc": "You have signed in successfully",
+      "signUpFailedTitle": "Account creation failed",
+      "signUpFailedDesc": "Check the information you entered",
       "passwordDoesNotMatchDesc": "Password does not match",
       "signUpSuccessTitle": "Account created successfully",
-      "signUpSuccessDesc": "Your account has been created successfully, start your journey"
+      "signUpSuccessDesc": "Your account has been created successfully — start your journey"
     }
+  },
+
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "languageDesc": "Choose your preferred language.",
+
+    "emailTitle": "Email",
+    "emailLabel": "Email",
+    "verified": "Verified",
+    "verifyEmail": "Verify email",
+    "verifyEmailHint": "Connect the verification button to an API endpoint to send a verification link/code.",
+    "emailOptIn": "Receive reminders via email",
+
+    "whatsappTitle": "WhatsApp",
+    "whatsappLabel": "WhatsApp number",
+    "verifyWhatsapp": "Verify number",
+    "verifyWhatsappHint": "Connect the verification button to an API endpoint to send an OTP via WhatsApp.",
+    "whatsappOptIn": "Receive reminders via WhatsApp",
+
+    "appearance": "Appearance",
+    "theme": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+
+    "unsaved": "You have unsaved changes.",
+    "savedState": "All changes are saved."
   },
 
   "profile": {
     "title": "Profile",
-    "logout": "Log out",
-    "backToDashboard": "Back to Dashboard",
-    "personalInfoTitle": "Personal Information",
-    "uploadAvatar": "Upload Avatar",
+    "logout": "Logout",
+    "backToDashboard": "Back to dashboard",
+    "personalInfoTitle": "Personal info",
+    "uploadAvatar": "Upload photo",
     "nameLabel": "Name",
     "namePlaceholder": "Your name",
-    "currentStreak": "Current Streak",
-    "bestStreak": "Best Streak",
-    "changePasswordTitle": "Change Password",
-    "currentPassword": "Current Password",
-    "newPassword": "New Password",
-    "confirmNewPassword": "Confirm New Password",
-    "updatePassword": "Update Password",
-    "alerts": {
-      "error": "Error",
-      "loadFailed": "Failed to load profile",
-      "uploadFailedTitle": "Upload Failed",
-      "uploadFailedDesc": "Could not upload avatar",
-      "updateFailedTitle": "Update Failed",
-      "savedTitle": "Saved",
-      "savedDesc": "Profile updated successfully",
-      "passwordFailedTitle": "Password Failed",
-      "passwordChangedTitle": "Success",
-      "passwordChangedDesc": "Password changed successfully",
-      "requestFailed": "Request failed"
-    },
+    "currentStreak": "Current streak",
+    "bestStreak": "Best streak",
+    "changePasswordTitle": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmNewPassword": "Confirm new password",
+    "updatePassword": "Update password",
+
+    "savedTitle": "Saved",
+    "savedDesc": "Profile updated successfully",
+    "passwordChanged": "Password changed successfully",
+
     "errors": {
+      "loadFailed": "Failed to load profile",
+      "uploadFailedTitle": "Upload failed",
+      "uploadFailedDesc": "Could not upload the image",
+      "updateFailedTitle": "Update failed",
+      "passwordFailedTitle": "Password change failed",
+      "requestFailed": "Request failed",
+      "generic": "Something went wrong. Please try again.",
       "passwordsDontMatch": "Passwords do not match"
     }
   },
 
   "notFound": {
     "title": "Page not found",
-    "desc": "The page you’re looking for doesn’t exist or was moved.",
-    "goBack": "Go back",
-    "goHome": "Go home"
+    "desc": "The page you're looking for doesn't exist or has been moved.",
+    "goBack": "Back",
+    "goHome": "Home"
   },
 
   "verifyEmail": {
-    "title": "Verify Your Email",
+    "title": "Verify email",
     "emailLabel": "Email",
     "emailPlaceholder": "Enter your email",
     "verifyButton": "Verify"
@@ -187,9 +217,9 @@
 
   "dialogs": {
     "task": {
-      "addTitle": "Add New Task",
-      "editTitle": "Edit Task",
-      "titleLabel": "Task Title",
+      "addTitle": "Add new task",
+      "editTitle": "Edit task",
+      "titleLabel": "Task title",
       "titlePlaceholder": "Enter task title",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "Enter task description",
@@ -197,34 +227,34 @@
       "importanceLabel": "Importance",
       "categoryLabel": "Category",
       "selectCategory": "Select a category",
-      "addCategoryButton": "Add Category",
-      "scheduleTypeLabel": "Schedule Type",
+      "addCategoryButton": "Add category",
+      "scheduleTypeLabel": "Schedule type",
       "schedule": {
-        "oneTime": "One-time Task",
+        "oneTime": "One-time task",
         "daily": "Daily",
         "weekly": "Weekly",
         "monthly": "Monthly"
       },
-      "dueDateLabel": "Due Date",
+      "dueDateLabel": "Due date",
       "timeLabel": "Time",
-      "startDateLabel": "Start Date",
-      "endDateLabelOptional": "End Date (optional)",
+      "startDateLabel": "Start date",
+      "endDateLabelOptional": "End date (optional)",
       "repeatEveryLabel": "Repeat every",
-      "daysOfWeekLabel": "Days of Week",
-      "daysOfMonthLabel": "Days of Month",
-      "enableReminder": "Enable Reminder",
+      "daysOfWeekLabel": "Days of week",
+      "daysOfMonthLabel": "Days of month",
+      "enableReminder": "Enable reminder",
       "remindBeforeMinutes": "Remind me before (minutes)",
-      "addButton": "Add Task",
-      "saveButton": "Save Changes"
+      "addButton": "Add task",
+      "saveButton": "Save changes"
     },
     "category": {
-      "addTitle": "Add New Category",
-      "editTitle": "Edit Category",
-      "nameLabel": "Category Name",
+      "addTitle": "Add new category",
+      "editTitle": "Edit category",
+      "nameLabel": "Category name",
       "namePlaceholder": "Enter category name",
-      "colorPickerLabel": "Color picker",
-      "addButton": "Add Category",
-      "saveButton": "Save Changes"
+      "colorPickerLabel": "Choose color",
+      "addButton": "Add category",
+      "saveButton": "Save changes"
     }
   }
 }
