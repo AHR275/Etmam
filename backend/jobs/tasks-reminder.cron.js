@@ -206,9 +206,19 @@ export async function dueMonthlyToday(userId, todayLocal,timezone) {
 // ---------- Entrypoint (cron) ----------
 
  async function tasksReminder() {
-  const usersRes = await pool.query(
-    "SELECT id, username,email, timezone FROM users where email_verified = TRUE::boolean"
-  );
+  const usersRes = await pool.query(`
+  SELECT 
+    u.id,
+    u.username,
+    u.timezone,
+    c.contact_value AS email
+  FROM users u
+  JOIN contacts c
+    ON c.user_id = u.id
+   AND c.contact_type = 'email'
+   AND c.is_verified = TRUE
+   AND c.is_enabled = TRUE
+`);
 
   for (const user of usersRes.rows) {
     console.log(user.username)

@@ -12,6 +12,7 @@ import CategoriesRoutes from "./routes/categories.routes.js";
 import EvaluationRoutes from "./routes/evaluations.routes.js";
 import CompletionsRoutes from "./routes/completions.routes.js";
 import SubTasksRoutes from "./routes/subTasks.routes.js"; 
+import verificationsRoutes from "./routes/verfications.routes.js";
 
 import { requireAuth } from "./middleware/checkAuth.js";
 import { fileURLToPath } from "url";
@@ -76,6 +77,7 @@ app.use("/users", UsersRoutes);
 app.use("/categories", CategoriesRoutes);
 app.use("/evaluations", EvaluationRoutes);
 app.use("/completions", CompletionsRoutes);
+app.use("/verifications", verificationsRoutes);
 
 // console.log( "vite app url  : ", ENV.VITE_API_URL);
 // console.log( "env database url : ", ENV.DATABASE_URL);

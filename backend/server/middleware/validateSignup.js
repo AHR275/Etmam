@@ -3,7 +3,7 @@
 import {isValidCloudinaryImage}  from "./validateAvatar.js";
 
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,20}$/; // 3-20, letters/numbers/underscore
-const NAME_RE = /^[a-zA-Z\s'-]{2,25}$/;     // simple human names
+const NAME_RE = /^[\p{L}\s'-]{2,25}$/u;  // simple human names
 
 export function validateSignup(req, res, next) {
   const errors = {};

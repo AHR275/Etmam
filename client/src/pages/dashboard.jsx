@@ -105,14 +105,19 @@ export default function Dashboard() {
   const to = useMemo(() => shiftDaysInTZ(today, 7), [today]);
 
   // ---------------- Auth ----------------
-  useEffect(() => {
-    (async () => {
-      const [authed, userinfo] = await IsAuth();
-      if (!authed) return navigate("/login");
-      setIsUser(true);
-      setUser(userinfo);
-    })();
-  }, [navigate]);
+useEffect(() => {
+  (async () => {
+    const [authed, userinfo] = await IsAuth();
+
+    if (!authed) {
+      navigate("/login");
+      return;
+    }
+
+    setIsUser(true);
+    setUser(userinfo);
+  })();
+}, [navigate]);
 
   // auto close alert
   useEffect(() => {
@@ -127,6 +132,8 @@ export default function Dashboard() {
 
     async function load() {
       if (!isUser || !user?.id) return;
+
+      console.log(user);
 
       try {
         if (!cancelled) setIsLoading(true);
@@ -165,10 +172,16 @@ export default function Dashboard() {
   }, [isUser, user?.id, refreshCategories, refreshTasks, from, to, userTimeZone, user?.username]);
 
   useEffect(() => {
-    if (user && user.email_verified === false) {
-      setIsEmailVerficationDialogOpen(true);
-    }
-  }, [user]);
+  if (!user) return;
+
+  const emailContact = user.contacts?.find(
+    (c) => c.type === "email"
+  );
+
+  if (emailContact && emailContact.verified === false) {
+    setIsEmailVerficationDialogOpen(true);
+  }
+}, [user]);
 
   // ---------------- Theme ----------------
 
@@ -177,6 +190,7 @@ export default function Dashboard() {
   const openAddTaskDialog = () => {
     if (!isUser) {
       setAlert(t("dashboard.alerts.loginRequiredTitle"), t("dashboard.alerts.pleaseSignInFirst"), "warning");
+      navigate("/login")
       return;
     }
     if (!categories.length) {
@@ -205,8 +219,9 @@ export default function Dashboard() {
     const { name } = user;
     const userId = user.id;
     const body = { email, name, userId };
+    console.log(body);
     try {
-      const res = await fetch(`${SERVER_URL}/users/send-verification`, {
+      const res = await fetch(`${SERVER_URL}/verifications/email/send-verification`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

@@ -37,7 +37,7 @@
 
   "home": {
     "brandSubtitle": "ابقَ على المسار، كل يوم",
-    "heroTitlePrefix": "مرحبًا بك في",
+    "welcomeTo": "مرحبًا بك في",
     "heroDesc": "خطّط ليومك، تتبّع تقدّمك، وحافظ على سلسلتك — كل ذلك في مكان واحد.",
     "features": {
       "dailyStreaks": {
@@ -209,12 +209,7 @@
     "goHome": "الصفحة الرئيسية"
   },
 
-  "verifyEmail": {
-    "title": "تأكيد البريد الإلكتروني",
-    "emailLabel": "البريد الإلكتروني",
-    "emailPlaceholder": "أدخل بريدك الإلكتروني",
-    "verifyButton": "تحقق"
-  },
+
 
   "dialogs": {
     "task": {
@@ -256,6 +251,12 @@
       "colorPickerLabel": "اختيار اللون",
       "addButton": "إضافة تصنيف",
       "saveButton": "حفظ التغييرات"
-    }
+    },
+      "verifyEmail": {
+    "title": "تأكيد البريد الإلكتروني",
+    "emailLabel": "البريد الإلكتروني",
+    "emailPlaceholder": "أدخل بريدك الإلكتروني",
+    "submit": "تحقق"
+  }
   }
 }

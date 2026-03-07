@@ -37,7 +37,7 @@
 
   "home": {
     "brandSubtitle": "Stay on track, every day",
-    "heroTitlePrefix": "Welcome to",
+    "welcomeTo": "Welcome to",
     "heroDesc": "Plan your day, track your progress, and keep your streak — all in one place.",
     "features": {
       "dailyStreaks": {
@@ -208,12 +208,7 @@
     "goHome": "Home"
   },
 
-  "verifyEmail": {
-    "title": "Verify email",
-    "emailLabel": "Email",
-    "emailPlaceholder": "Enter your email",
-    "verifyButton": "Verify"
-  },
+ 
 
   "dialogs": {
     "task": {
@@ -255,6 +250,12 @@
       "colorPickerLabel": "Choose color",
       "addButton": "Add category",
       "saveButton": "Save changes"
-    }
+    },
+     "verifyEmail": {
+    "title": "Verify email",
+    "emailLabel": "Email",
+    "emailPlaceholder": "Enter your email",
+    "submit": "Verify"
+  }
   }
 }

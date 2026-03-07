@@ -1,8 +1,6 @@
 import { SERVER_URL } from "./config";
 
-
 export default async function IsAuth() {
-  // let categories=[{}]
   try {
     const res = await fetch(`${SERVER_URL}/users/profile`, {
       method: "GET",
@@ -10,19 +8,18 @@ export default async function IsAuth() {
     });
 
     if (res.status === 401) {
-      return [false, {}];
+      return [false, null];
     }
 
-    const user = await res.json();
-    // categories = await getCategories(user.id) ;
-   
-      return [true, user];
-    
-      // return [true, user];
+    if (!res.ok) {
+      return [false, null];
+    }
 
+    const data = await res.json();
 
+    return [true, data.user];
   } catch (err) {
-    console.error("error A :" ,err.message);
-    return [false, {}];
+    console.error("error A:", err.message);
+    return [false, null];
   }
 }

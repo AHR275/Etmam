@@ -286,7 +286,7 @@ export default function Profile() {
         </div>
 
         {/* Settings */}
-        <Settings/>
+        <Settings user={user}/>
 
         {/* Password */}
         <form onSubmit={handleChangePassword} className="p-6 rounded-2xl border border-border space-y-5 bg-card shadow-sm">

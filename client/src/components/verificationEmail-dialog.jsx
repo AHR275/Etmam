@@ -5,8 +5,12 @@ export default function VerificationEmailDialog({ user, isOpen, onClose, onSubmi
   const { t } = useTranslation();
 
   if (!isOpen) return null;
-  const [email, setEmail] = useState(user.email);
-  const [name, setName] = useState(user.name);
+  const [email, setEmail] = useState(user.contacts.find(
+    
+    (c) => c.type === "email"
+  ).value);
+  console.log("email : " , email)
+  // const [name, setName] = useState(user.name);
 
   return (
     <>
@@ -43,7 +47,8 @@ export default function VerificationEmailDialog({ user, isOpen, onClose, onSubmi
             className="flex flex-column gap-2 mb-[10px]"
             onSubmit={(e) => {
               e.preventDefault();
-              onSubmit(e, email);
+              console.log("email - :" , email.value)
+              onSubmit(e, email.value);
             }}
           >
             <div className="flex flex-column gap-4">
