@@ -224,14 +224,14 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
 
       {/* Dialog */}
-      <div className="relative bg-card border border-border rounded-lg shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 z-10">
+      <div className="relative bg-card border border-border rounded-2 shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 z-10">
         <div className="flex items-center justify-between mb-6 sticky top-0 bg-card pb-2">
           <h2 className="text-xl font-semibold">
             {initialTask ? t("dialogs.task.editTitle") : t("dialogs.task.addTitle")}
           </h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-secondary rounded-lg transition-colors"
+            className="p-2 hover:bg-secondary rounded-2 transition-colors"
             aria-label={t("common.close")}
           >
             <X className="w-5 h-5" />
@@ -249,7 +249,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
               placeholder={t("dialogs.task.titlePlaceholder")}
               required
             />
@@ -263,7 +263,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
               id="description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+              className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary resize-none"
               placeholder={t("dialogs.task.descriptionPlaceholder")}
               rows={3}
             />
@@ -278,7 +278,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                 id="difficulty"
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
-                className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
               >
                 <option value="easy">{t("common.difficulty.easy")}</option>
                 <option value="medium">{t("common.difficulty.medium")}</option>
@@ -294,7 +294,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                 id="importance"
                 value={importance}
                 onChange={(e) => setImportance(e.target.value)}
-                className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
               >
                 <option value="low">{t("common.importance.low")}</option>
                 <option value="medium">{t("common.importance.medium")}</option>
@@ -311,7 +311,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
               id="category"
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full px-4 py-2 mb-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-4 py-2 mb-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
               required
             >
               <option value="">{t("dialogs.task.categoryPlaceholder")}</option>
@@ -339,7 +339,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
               id="scheduleType"
               value={scheduleType}
               onChange={(e) => setScheduleType(e.target.value)}
-              className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
             >
               <option value="one-time">{t("dialogs.task.schedule.oneTime")}</option>
               <option value="daily">{t("dialogs.task.schedule.daily")}</option>
@@ -360,7 +360,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                   type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
                   required
                 />
               </div>
@@ -375,7 +375,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                 type="time"
                 value={dueTime}
                 onChange={(e) => setDueTime(e.target.value)}
-                className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
           </div>
@@ -392,7 +392,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                   type="date"
                   value={recurrenceStartDate}
                   onChange={(e) => setRecurrenceStartDate(e.target.value)}
-                  className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
                   required
                 />
               </div>
@@ -406,7 +406,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                   type="date"
                   value={recurrenceEndDate}
                   onChange={(e) => setRecurrenceEndDate(e.target.value)}
-                  className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
                   min={recurrenceStartDate || undefined}
                 />
               </div>
@@ -427,9 +427,9 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                   max="365"
                   value={interval}
                   onChange={(e) => setInterval(Math.max(1, parseInt(e.target.value)) || " ")}
-                  className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
                 />
-                <div className="w-full px-4 py-2 bg-input-background border border-border rounded-lg flex items-center">
+                <div className="w-full px-4 py-2 bg-input-background border border-border rounded-2 flex items-center">
                   {scheduleType === "daily" && <span>{t("dialogs.task.units.days")}</span>}
                   {scheduleType === "weekly" && <span>{t("dialogs.task.units.weeks")}</span>}
                   {scheduleType === "monthly" && <span>{t("dialogs.task.units.months")}</span>}
@@ -448,7 +448,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                     key={day.value}
                     type="button"
                     onClick={() => toggleDayOfWeek(day.value)}
-                    className={`flex-1 px-3 py-2 rounded-lg border transition-colors ${
+                    className={`flex-1 px-3 py-2 rounded-2 border transition-colors ${
                       selectedDaysOfWeek.includes(day.value)
                         ? "bg-[var(--primary0)] text-[var(--primary0-foreground)] border-primary"
                         : "border-border hover:bg-secondary"
@@ -471,7 +471,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                     key={day}
                     type="button"
                     onClick={() => toggleDayOfMonth(day)}
-                    className={`px-3 py-2 rounded-lg border transition-colors ${
+                    className={`px-3 py-2 rounded-2 border transition-colors ${
                       selectedDaysOfMonth.includes(day)
                         ? "bg-[var(--primary0)] text-[var(--primary0-foreground)] border-primary"
                         : "border-border hover:bg-secondary"
@@ -509,7 +509,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                     min="1"
                     value={reminderBeforeMinutes}
                     onChange={(e) => setReminderBeforeMinutes(parseInt(e.target.value) || " ")}
-                    className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
               </div>

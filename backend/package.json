@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "main": "server/index.js",
   "scripts": {
-    "dev": "nodemon server/server.js"
+    "dev": "nodemon server/server.js",
+    "tasks-reminder": "node backend/jobs/tasks-reminder.cron.js"
   },
   "keywords": [],
   "author": "",

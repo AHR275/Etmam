@@ -22,7 +22,7 @@ export default function ListGroup({children  ,
               return (
                 <div
                   key={item.id}
-                  className={`group flex items-center gap-2 px-2 py-2 rounded-lg transition-colors ${
+                  className={`group flex items-center gap-2 px-2 py-2 rounded-2 transition-colors ${
                     isActive
                       ? ' text-primary-foreground'
                       : 'hover:border-2px'

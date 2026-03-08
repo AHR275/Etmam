@@ -29,7 +29,7 @@ export default function SignIn({ setIsLoading, onSubmit, errors }) {
               onChange={(e) => {
                 setUsername(e.currentTarget.value);
               }}
-              className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
             />
             {errors.username ? <p style={{ color: "red", fontSize: "12px" }}>{errors.username}</p> : null}
           </div>
@@ -45,7 +45,7 @@ export default function SignIn({ setIsLoading, onSubmit, errors }) {
               onChange={(e) => {
                 setPassword(e.currentTarget.value);
               }}
-              className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
             />
             {errors.password ? <p style={{ color: "red", fontSize: "12px" }}>{errors.password}</p> : null}
           </div>

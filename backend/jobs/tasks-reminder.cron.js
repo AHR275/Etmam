@@ -22,7 +22,7 @@ import { renderTaskReminderHtml } from "../templates/taskRiminder.js";
  *   If time_of_day is only TIME, tell me and I’ll rewrite the SQL to build a timestamp for today.
  */
 
-const WINDOW_MINUTES = 20;
+const WINDOW_MINUTES = 12;
 
 // ---------- Date helpers ----------
 
@@ -278,6 +278,8 @@ export async function dueMonthlyToday(userId, todayLocal,timezone) {
     }
   }
 }
+
+
 
 tasksReminder().catch((err) => {
   console.error(err);

@@ -77,14 +77,14 @@ export function CategoryDialog({
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
 
       {/* Dialog */}
-      <div className="relative bg-card border border-border rounded-lg shadow-lg max-w-md w-full p-6 z-10">
+      <div className="relative bg-card border border-border rounded-2 shadow-lg max-w-md w-full p-6 z-10">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-semibold">
             {initialCategory ? t("dialogs.category.editTitle") : t("dialogs.category.addTitle")}
           </h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-secondary rounded-lg transition-colors"
+            className="p-2 hover:bg-secondary rounded-2 transition-colors"
             aria-label={t("common.close")}
           >
             <X className="w-5 h-5" />
@@ -101,7 +101,7 @@ export function CategoryDialog({
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
               placeholder={t("dialogs.category.namePlaceholder")}
               required
             />
@@ -127,13 +127,13 @@ export function CategoryDialog({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-border rounded-lg hover:bg-secondary transition-colors"
+              className="flex-1 px-4 py-2 border border-border rounded-2 hover:bg-secondary transition-colors"
             >
               {t("common.cancel")}
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 bg-[var(--primary0)] text-[var(--primary0-foreground)] rounded-lg hover:opacity-90 transition-opacity"
+              className="flex-1 px-4 py-2 bg-[var(--primary0)] text-[var(--primary0-foreground)] rounded-2 hover:opacity-90 transition-opacity"
             >
               {initialCategory ? t("common.saveChanges") : t("dialogs.category.addButton")}
             </button>

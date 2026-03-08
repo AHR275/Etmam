@@ -131,9 +131,9 @@ export function DateNavigation({ selectedDate, onSelectDate }) {
   };
 
   return (
-    <div className="flex items-center justify-between gap-1 md:gap-3 mb-6 w-full">
+    <div className="flex flex-row items-center justify-between gap-1 md:gap-3 mb-6 w-full">
       {/* NAV = 75% */}
-      <div className="flex items-center gap-1 md:gap-3 w-[80%]">
+      <div className="flex items-center gap-1 md:gap-3 w-[70%] md:w-[80%]">
         <button
           onClick={() => moveCenter(-1)}
           className="p-2 hover:bg-secondary rounded-circle transition-colors"
