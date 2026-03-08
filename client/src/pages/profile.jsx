@@ -16,6 +16,8 @@ export default function Profile() {
   const navigate = useNavigate();
 
   const [isLoading, setIsLoading] = useState(false);
+  const [isDark, setIsDark] = useState(() => localStorage.getItem("isDark")==='true' || false);
+
 
   const [user, setUser] = useState(null);
   const [errors, setErrors] = useState({});
@@ -181,6 +183,9 @@ export default function Profile() {
   if (!user) return <LoadingScreen show={true} />;
 
   return (
+    
+
+   
     <div className="min-h-screen bg-background text-foreground p-6">
       <LoadingScreen show={isLoading} />
 
@@ -331,5 +336,7 @@ export default function Profile() {
         </form>
       </div>
     </div>
+
+    
   );
 }

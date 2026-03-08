@@ -6,8 +6,15 @@ export default function ThemeSwitch(){
     setIsDark((v) => !v);
     localStorage.setItem("isDark", !isDark);
 
-    if (isDark) document.documentElement.classList.remove("dark");
-    if (!isDark) document.documentElement.classList.add("dark");
+    if (isDark){
+     document.getElementById('root').classList.remove("dark");
+     document.getElementById('root').classList.add("light");
+    }  
+    if (!isDark){
+     document.getElementById('root').classList.add("dark");
+     document.getElementById('root').classList.remove("light");
+    }  
+    // if (!isDark) document.getElementById('root').classList.add("dark");
   };
   return(
                     <button

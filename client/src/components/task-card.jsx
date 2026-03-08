@@ -291,30 +291,35 @@ export function TaskCard({ task, selectedDate }) {
           </button>
 
           <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-4 mb-2">
-              <button className="w-full "  type="button"
-                onClick={() => setOpen(!open)}
-
+           <div className="flex items-start gap-3 mb-2">
+            <button
+              className="flex-1 min-w-0"
+              type="button"
+              onClick={() => setOpen(!open)}
+            >
+              <h3
+                className={`text-lg font-medium ${
+                  isCompleted ? "line-through" : ""
+                } ${isRtl ? "text-right" : "text-left"} ${
+                  !open ? "truncate" : "text-clip"
+                }`}
               >
+                {task.title}
+              </h3>
+            </button>
 
-              <h3 className={`text-lg font-medium ${isCompleted ? "line-through" : ""}
-                  ${isRtl ?"text-right":'text-left'}
-              `}>{task.title}</h3>
+            <div className="flex gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openEditTaskDialog(task);
+                }}
+                className="p-2 text-muted-foreground hover:text-primary hover:bg-secondary rounded-2 transition-colors"
+                aria-label="Edit task"
+              >
+                <Edit2 className="w-5 h-5" />
               </button>
-
-              <div className="flex gap-2 flex-shrink-0">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    openEditTaskDialog(task);
-                  }}
-                  className="p-2 text-muted-foreground hover:text-primary hover:bg-secondary rounded-2 transition-colors"
-                  aria-label="Edit task"
-                >
-                  <Edit2 className="w-5 h-5" />
-                </button>
-
                 <button
                   type="button"
                   onClick={(e) => {

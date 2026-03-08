@@ -89,6 +89,16 @@
   "dashboard": {
     "header": {
       "subtitle": "Organize your daily tasks and habits"
+    },
+    "evaluation":{
+      "weeksTitle":" Daily Evaluation",
+      "categoryTitle":"Category Evaluation",
+      "categorySubTitle":"Category Evaluation",
+      "noCategories":"There is no category", 
+      "selectADay":"Select a date ",
+      "noTasks":"No tasks"
+
+
     }
   },
 

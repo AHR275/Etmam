@@ -16,7 +16,7 @@ function percent(done, total) {
  * Props:
  * categories: Array<{ name: string, color: string, total_done: number, total_due: number }>
  */
-export default function CategoryEvaluation() {
+export default function categoryEvaluation() {
   const { t } = useTranslation();
   const categories = useContext(TasksContext).categoryEvaluation;
 
@@ -53,10 +53,10 @@ export default function CategoryEvaluation() {
       {/* Title */}
       <div className="">
         <h2 className="text-xl font-semibold text-foreground">
-          {t("dashboard.categoryEvaluation.title")}
+          {t("dashboard.evaluation.categoryTitle")}
         </h2>
         <p className="text-sm text-muted-foreground">
-          {t("dashboard.categoryEvaluation.subtitle")}
+          {t("dashboard.evaluation.categorySubTitle")}
         </p>
       </div>
 
@@ -82,7 +82,7 @@ export default function CategoryEvaluation() {
                 backgroundColor: isActive ? activeBackgroundColor : backgroundColor,
                 borderColor: barBackgroundColor,
               }}
-              aria-label={t("dashboard.categoryEvaluation.selectAria", { name: c.name })}
+              aria-label={t("dashboard.evaluation.selectAria", { name: c.name })}
             >
               <div className="min-w-[110px] text-left mb-2">
                 <div className="text-sm font-medium text-foreground">{c.name}</div>
@@ -126,9 +126,7 @@ export default function CategoryEvaluation() {
                 <div className="text-lg font-semibold" style={{ color: active.color }}>
                   {active.name}
                 </div>
-                <div className="text-sm text-muted-foreground">
-                  {t("dashboard.categoryEvaluation.selectedCategory")}
-                </div>
+           
               </div>
 
               <div
@@ -152,13 +150,13 @@ export default function CategoryEvaluation() {
             </div>
 
             <div className="mt-2 text-xs text-muted-foreground ">
-              {t("dashboard.categoryEvaluation.completion")}{" "}
+            
               <span style={{ color: active.color, fontWeight: 600 }}>{active.pct}%</span>
             </div>
           </div>
         ) : (
           <div className="rounded-2xl border border-border p-4 text-sm text-muted-foreground">
-            {t("dashboard.categoryEvaluation.noCategories")}
+            {t("dashboard.evaluation.noCategories")}
           </div>
         )}
       </div>

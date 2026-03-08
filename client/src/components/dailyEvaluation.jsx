@@ -114,13 +114,13 @@ export default function DailyEvaluation() {
       {/* Weekdays header */}
       <div className="grid grid-cols-7 gap-2 mb-3 text-sm font-medium text-muted-foreground">
         {[
-          t("dashboard.evaluation.weekdays.mon"),
-          t("dashboard.evaluation.weekdays.tue"),
-          t("dashboard.evaluation.weekdays.wed"),
-          t("dashboard.evaluation.weekdays.thu"),
-          t("dashboard.evaluation.weekdays.fri"),
-          t("dashboard.evaluation.weekdays.sat"),
-          t("dashboard.evaluation.weekdays.sun"),
+          t("common.weekdays.mon"),
+          t("common.weekdays.tue"),
+          t("common.weekdays.wed"),
+          t("common.weekdays.thu"),
+          t("common.weekdays.fri"),
+          t("common.weekdays.sat"),
+          t("common.weekdays.sun"),
         ].map((d) => (
           <div key={d} className="text-center">
             {d}

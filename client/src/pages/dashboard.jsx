@@ -37,7 +37,7 @@ export default function Dashboard() {
   // ---------------- UI states ----------------
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [showSidebarPanel, setShowSidebarPanel] = useState(false); // NEW
-  const [isDark, setIsDark] = useState(() => !localStorage.getItem("isDark") || false);
+  const [isDark, setIsDark] = useState(() => localStorage.getItem("isDark")==='true' || false);
   const [isLoading, setIsLoading] = useState(false);
 
   // alerts
@@ -117,7 +117,7 @@ useEffect(() => {
     setIsUser(true);
     setUser(userinfo);
   })();
-}, [navigate]);
+}, []);
 
   // auto close alert
   useEffect(() => {
@@ -618,7 +618,7 @@ useEffect(() => {
   );
 
   return (
-    <div className={isDark ? "dark" : ""}>
+    
       <div className="min-h-screen bg-background text-foreground overflow-hidden">
         <LoadingScreen show={isLoading} />
         {isEmailVerficationDialogOpen && (
@@ -754,6 +754,6 @@ useEffect(() => {
           </div>
         )}
       </div>
-    </div>
+    
   );
 }

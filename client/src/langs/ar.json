@@ -89,6 +89,15 @@
   "dashboard": {
     "header": {
       "subtitle": "نظّم مهامك اليومية وعاداتك"
+    },
+    "evaluation":{
+      "weeksTitle":" التقييم اليومي",
+      "categoryTitle":"التقييم حسب التصنيف ",
+      "categorySubTitle":"اختر تصنيفا لرؤية التفاصيل ",
+      "noCategories":"لا توجد اية تصانيف", 
+      "selectADay":"اختر يوما  ", 
+      "noTasks":"لا توجد اية مهام"
+
     }
   },
 

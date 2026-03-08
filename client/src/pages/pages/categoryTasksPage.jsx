@@ -25,7 +25,7 @@ export default function CategoryTasks() {
   const ctx = useContext(TasksContext);
  
   const {
-    tasks = [],
+    tasks ,
     openAddTaskDialog,
     categories ,
     isUser
@@ -36,12 +36,20 @@ export default function CategoryTasks() {
 
 
     const isInCategory = (task, categoryId) => task.category_id === categoryId;
-    const {id} = useParams();
-    const  categoryId = id ; 
+      const [searchParams] = useSearchParams();
+  const categoryId = searchParams.get("id");
+    
+    console.log("id : " , categoryId)
   
 
     const filteredTasks = tasks.filter((task) => {return isInCategory(task,categoryId)})
+    console.log(
+      "tasks : ", tasks , 
+      "\nfilterd tasks: ", filteredTasks ,
+      "\n categories : " , categories
+    )
    const category = categories.find((c) => c.id === categoryId);
+   console.log(category);
   const categoryName = category?.name ?? "Not Found";
     // console.log("filt:=>  " ,filteredTasks);
 
