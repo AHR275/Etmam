@@ -4,7 +4,9 @@
   "main": "server/index.js",
   "scripts": {
     "dev": "nodemon server/server.js",
-    "tasks-reminder": "node jobs/tasks-reminder.cron.js"
+    "tasks-reminder": "node jobs/tasks-reminder.cron.js",
+    "daily":"node jobs/daily.cron.js"
+    
   },
   "keywords": [],
   "author": "",

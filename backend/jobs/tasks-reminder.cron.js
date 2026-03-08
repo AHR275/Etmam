@@ -274,9 +274,13 @@ export async function dueMonthlyToday(userId, todayLocal,timezone) {
         });
 
 
+
+
       }
     }
   }
+
+  console.log("finished");
 }
 
 
