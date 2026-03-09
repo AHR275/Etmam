@@ -136,18 +136,8 @@
     },
     "errors": {
       "passwordsDontMatch": "Passwords do not match"
-    },
-    "alerts": {
-      "signInFailedTitle": "Sign-in failed",
-      "signInFailedDesc": "Please make sure the information you entered is correct",
-      "signInSuccessTitle": "Signed in successfully",
-      "signInSuccessDesc": "You have signed in successfully",
-      "signUpFailedTitle": "Account creation failed",
-      "signUpFailedDesc": "Check the information you entered",
-      "passwordDoesNotMatchDesc": "Password does not match",
-      "signUpSuccessTitle": "Account created successfully",
-      "signUpSuccessDesc": "Your account has been created successfully — start your journey"
     }
+
   },
 
   "settings": {
@@ -267,5 +257,54 @@
     "emailPlaceholder": "Enter your email",
     "submit": "Verify"
   }
+  }, 
+  
+  "alerts": {
+    "success": "Success",
+    "error": "Error",
+    "info": "Info",
+    "warning": "Warning",
+
+    "loginRequiredTitle": "Login required",
+    "pleaseSignInFirst": "Please sign in first.",
+    "pleaseLoginFirst": "Please log in first.",
+
+    "failedToLoadDashboardData": "Failed to load dashboard data.",
+
+    "failedToSendVerificationEmail": "Failed to send verification email.",
+    "emailSentTitle": "Email sent",
+    "emailSentDesc": "Verification email has been sent successfully.",
+
+    "failedToCreateTask": "Failed to create task.",
+    "taskCreated": "Task created successfully.",
+
+    "failedToUpdateTask": "Failed to update task.",
+    "taskUpdated": "Task updated successfully.",
+
+    "failedToDeleteTask": "Failed to delete task.",
+    "taskDeleted": "Task deleted successfully.",
+
+    "failedToUpdateCompletion": "Failed to update completion status.",
+
+    "failedToDeleteCategory": "Failed to delete category.",
+    "failedToCreateCategory": "Failed to create category.",
+    "failedToUpdateCategory": "Failed to update category.", 
+
+
+    
+    "signInFailedTitle": "Sign in failed",
+    "signInFailedDesc": "Invalid username or password.",
+
+    "signInSuccessTitle": "Signed in successfully",
+    "signInSuccessDesc": "Welcome back.",
+
+    "signUpFailedTitle": "Sign up failed",
+    "signUpFailedDesc": "Failed to create your account. Please check your information and try again.",
+
+    "signUpSuccessTitle": "Account created successfully",
+    "signUpSuccessDesc": "Your account has been created. You can sign in now.",
+
+    "passwordDoesNotMatchDesc": "Passwords do not match."
   }
+
 }

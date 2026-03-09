@@ -55,12 +55,12 @@ ${style.container}`}
 
       <div className="flex-1">
         {title && (
-          <h4 className="font-semibold text-sm text-gray-700 my-1">
+          <p className="font-semibold text-l text-[#121212] my-1">
             {title}
-          </h4>
+          </p>
         )}
         {description && (
-          <p className="text-sm text-gray-700 opacity-90 my-auto ">
+          <p className="text-sm text-[#121212] opacity-90 my-auto ">
             {description}
           </p>
         )}

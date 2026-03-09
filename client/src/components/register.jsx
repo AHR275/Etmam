@@ -57,8 +57,8 @@ export default function Register({ isSignin }) {
 
         console.log("Login failed:", data);
         setAlert(
-          t("auth.alerts.signInFailedTitle"),
-          t("auth.alerts.signInFailedDesc"),
+          t("alerts.signInFailedTitle"),
+          t("alerts.signInFailedDesc"),
           "error"
         );
 
@@ -69,8 +69,8 @@ export default function Register({ isSignin }) {
       // setIsLoading(false);
 
       setAlert(
-        t("auth.alerts.signInSuccessTitle"),
-        t("auth.alerts.signInSuccessDesc"),
+        t("alerts.signInSuccessTitle"),
+        t("alerts.signInSuccessDesc"),
         "success"
       );
 
@@ -95,8 +95,8 @@ export default function Register({ isSignin }) {
         repeatePassword: t("auth.errors.passwordsDontMatch"),
       }));
       setAlert(
-        t("auth.alerts.signUpFailedTitle"),
-        t("auth.alerts.passwordDoesNotMatchDesc"),
+        t("alerts.signUpFailedTitle"),
+        t("alerts.passwordDoesNotMatchDesc"),
         "error"
       );
 
@@ -124,8 +124,8 @@ export default function Register({ isSignin }) {
 
         setErrors(data.errors || {});
         setAlert(
-          t("auth.alerts.signUpFailedTitle"),
-          t("auth.alerts.signUpFailedDesc"),
+          t("alerts.signUpFailedTitle"),
+          t("alerts.signUpFailedDesc"),
           "error"
         );
 
@@ -135,8 +135,8 @@ export default function Register({ isSignin }) {
       console.log("Success:", data);
 
       setAlert(
-        t("auth.alerts.signUpSuccessTitle"),
-        t("auth.alerts.signUpSuccessDesc"),
+        t("alerts.signUpSuccessTitle"),
+        t("alerts.signUpSuccessDesc"),
         "success"
       );
       setIsLoading(false);
@@ -164,7 +164,7 @@ export default function Register({ isSignin }) {
         />
         {/* Backdrop */}
 
-        <div className="relative bg-card border border-border rounded-lg shadow-lg max-w-[500px] w-full max-h-[90vh] overflow-y-auto p-6 z-1">
+        <div className="relative bg-card border border-border rounded-2 shadow-lg max-w-[500px] w-full max-h-[90vh] overflow-y-auto p-6 z-1">
           <div className="flex items-center justify-between mb-6 sticky top-0 bg-card pb-2">
             <h2 className="text-xl font-semibold">
               {isSigninCopy ? t("auth.signInTitle") : t("auth.signUpTitle")}

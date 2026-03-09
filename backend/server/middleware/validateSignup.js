@@ -10,7 +10,7 @@ export function validateSignup(req, res, next) {
 
   // normalize
   const name = (req.body.name ?? "").trim();
-  const username = (req.body.username ?? "").trim();
+  const username = (req.body.username ?? "").trim().toLowerCase();
   const email = (req.body.email ?? "").trim().toLowerCase();
   const password = req.body.password ?? "";
 

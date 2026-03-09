@@ -72,7 +72,7 @@ UsersRoutes.post("/signup", validateSignup, async (req, res) => {
     }
 
     const checkEmail = await client.query(
-      `SELECT 1 FROM users WHERE email = $1`,
+      `SELECT 1 FROM contacts WHERE contact_type='email' and contact_value  = $1`,
       [email]
     );
 
@@ -89,11 +89,11 @@ UsersRoutes.post("/signup", validateSignup, async (req, res) => {
 
     const created = await client.query(
       `
-        INSERT INTO users (username, password, email, name, timezone)
-        VALUES ($1, $2, $3, $4, $5)
-        RETURNING id, name, username, email, signup_date, timezone, email_verified
+        INSERT INTO users (username, password, name, timezone)
+        VALUES ($1, $2, $3, $4)
+        RETURNING id, name, username, signup_date, timezone
       `,
-      [username, passwordHashed, email, name, timezone || "UTC"]
+      [username, passwordHashed, name, timezone || "UTC"]
     );
 
     const newUser = created.rows[0];
@@ -101,8 +101,8 @@ UsersRoutes.post("/signup", validateSignup, async (req, res) => {
     await upsertEmailContact(
       client,
       newUser.id,
-      newUser.email,
-      newUser.email_verified ?? false,
+      email,
+      false,
       true
     );
 

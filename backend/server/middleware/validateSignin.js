@@ -2,7 +2,7 @@ export function validateSignin(req, res, next) {
   const errors = {};
   const body = req.body ?? {}; // ✅ prevent crash
 
-  const username = (body.username ?? "").trim();
+  const username = (body.username ?? "").trim().toLowerCase();
   const password = body.password ?? "";
 
   if (!username) errors.username = "Username is required";

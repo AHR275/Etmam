@@ -159,7 +159,7 @@ useEffect(() => {
         console.log(tasksInfo);
       } catch (err) {
         console.error("load dashboard error:", err);
-        setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToLoadDashboardData"), "error");
+        setAlert(t("alerts.error"), t("alerts.failedToLoadDashboardData"), "error");
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -189,7 +189,7 @@ useEffect(() => {
   // ---------------- Task CRUD (shared to pages via context) ----------------
   const openAddTaskDialog = () => {
     if (!isUser) {
-      setAlert(t("dashboard.alerts.loginRequiredTitle"), t("dashboard.alerts.pleaseSignInFirst"), "warning");
+      setAlert(t("alerts.loginRequiredTitle"), t("alerts.pleaseSignInFirst"), "warning");
       navigate("/login")
       return;
     }
@@ -231,15 +231,15 @@ useEffect(() => {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("Send verification email fieled:", data);
-        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToSendVerificationEmail"), "error");
+        setAlert(t("alerts.error"), data?.message || t("alerts.failedToSendVerificationEmail"), "error");
         return;
       }
 
       setRefreshTasks((n) => n + 1);
-      setAlert(t("dashboard.alerts.emailSentTitle"), t("dashboard.alerts.emailSentDesc"), "success");
+      setAlert(t("alerts.emailSentTitle"), t("alerts.emailSentDesc"), "success");
     } catch (err) {
       console.error(err);
-      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToSendVerificationEmail"), "error");
+      setAlert(t("alerts.error"), t("alerts.failedToSendVerificationEmail"), "error");
     } finally {
       setIsLoading(false);
       setIsTaskDialogOpen(false);
@@ -262,15 +262,15 @@ useEffect(() => {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("Create task failed:", data);
-        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToCreateTask"), "error");
+        setAlert(t("alerts.error"), data?.message || t("alerts.failedToCreateTask"), "error");
         return;
       }
 
       setRefreshTasks((n) => n + 1);
-      setAlert(t("dashboard.alerts.success"), t("dashboard.alerts.taskCreated"), "success");
+      setAlert(t("alerts.success"), t("alerts.taskCreated"), "success");
     } catch (err) {
       console.error(err);
-      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToCreateTask"), "error");
+      setAlert(t("alerts.error"), t("alerts.failedToCreateTask"), "error");
     } finally {
       setIsLoading(false);
       setIsTaskDialogOpen(false);
@@ -294,15 +294,15 @@ useEffect(() => {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("Update task failed:", data);
-        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToUpdateTask"), "error");
+        setAlert(t("alerts.error"), data?.message || t("alerts.failedToUpdateTask"), "error");
         return;
       }
 
       setRefreshTasks((n) => n + 1);
-      setAlert(t("dashboard.alerts.success"), t("dashboard.alerts.taskUpdated"), "success");
+      setAlert(t("alerts.success"), t("alerts.taskUpdated"), "success");
     } catch (err) {
       console.error(err);
-      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToUpdateTask"), "error");
+      setAlert(t("alerts.error"), t("alerts.failedToUpdateTask"), "error");
     } finally {
       setIsLoading(false);
       setIsTaskDialogOpen(false);
@@ -325,15 +325,15 @@ useEffect(() => {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("Delete task failed:", data);
-        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToDeleteTask"), "error");
+        setAlert(t("alerts.error"), data?.message || t("alerts.failedToDeleteTask"), "error");
         return;
       }
 
       setRefreshTasks((n) => n + 1);
-      setAlert(t("dashboard.alerts.success"), t("dashboard.alerts.taskDeleted"), "success");
+      setAlert(t("alerts.success"), t("alerts.taskDeleted"), "success");
     } catch (err) {
       console.error(err);
-      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToDeleteTask"), "error");
+      setAlert(t("alerts.error"), t("alerts.failedToDeleteTask"), "error");
     } finally {
       setIsLoading(false);
     }
@@ -358,14 +358,14 @@ useEffect(() => {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("toggle complete failed:", res.status, data);
-        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToUpdateCompletion"), "error");
+        setAlert(t("alerts.error"), data?.message || t("alerts.failedToUpdateCompletion"), "error");
         return;
       }
 
       setRefreshTasks((n) => n + 1);
     } catch (err) {
       console.error(err);
-      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToUpdateCompletion"), "error");
+      setAlert(t("alerts.error"), t("alerts.failedToUpdateCompletion"), "error");
     } finally {
       setIsLoading(false);
     }
@@ -384,15 +384,15 @@ useEffect(() => {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("Create task failed:", data);
-        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToCreateTask"), "error");
+        setAlert(t("alerts.error"), data?.message || t("alerts.failedToCreateTask"), "error");
         return;
       }
 
       setRefreshTasks((n) => n + 1);
-      setAlert(t("dashboard.alerts.success"), t("dashboard.alerts.taskCreated"), "success");
+      setAlert(t("alerts.success"), t("alerts.taskCreated"), "success");
     } catch (err) {
       console.error(err);
-      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToCreateTask"), "error");
+      setAlert(t("alerts.error"), t("alerts.failedToCreateTask"), "error");
     } finally {
       setIsLoading(false);
       setIsTaskDialogOpen(false);
@@ -414,15 +414,15 @@ useEffect(() => {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("Update task failed:", data);
-        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToUpdateTask"), "error");
+        setAlert(t("alerts.error"), data?.message || t("alerts.failedToUpdateTask"), "error");
         return;
       }
 
       setRefreshTasks((n) => n + 1);
-      setAlert(t("dashboard.alerts.success"), t("dashboard.alerts.taskUpdated"), "success");
+      setAlert(t("alerts.success"), t("alerts.taskUpdated"), "success");
     } catch (err) {
       console.error(err);
-      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToUpdateTask"), "error");
+      setAlert(t("alerts.error"), t("alerts.failedToUpdateTask"), "error");
     } finally {
       setIsLoading(false);
       setIsTaskDialogOpen(false);
@@ -445,15 +445,15 @@ useEffect(() => {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("Delete task failed:", data);
-        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToDeleteTask"), "error");
+        setAlert(t("alerts.error"), data?.message || t("alerts.failedToDeleteTask"), "error");
         return;
       }
 
       setRefreshTasks((n) => n + 1);
-      setAlert(t("dashboard.alerts.success"), t("dashboard.alerts.taskDeleted"), "success");
+      setAlert(t("alerts.success"), t("alerts.taskDeleted"), "success");
     } catch (err) {
       console.error(err);
-      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToDeleteTask"), "error");
+      setAlert(t("alerts.error"), t("alerts.failedToDeleteTask"), "error");
     } finally {
       setIsLoading(false);
     }
@@ -477,14 +477,14 @@ useEffect(() => {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("toggle complete failed:", res.status, data);
-        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToUpdateCompletion"), "error");
+        setAlert(t("alerts.error"), data?.message || t("alerts.failedToUpdateCompletion"), "error");
         return;
       }
 
       setRefreshTasks((n) => n + 1);
     } catch (err) {
       console.error(err);
-      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToUpdateCompletion"), "error");
+      setAlert(t("alerts.error"), t("alerts.failedToUpdateCompletion"), "error");
     } finally {
       setIsLoading(false);
     }
@@ -493,7 +493,7 @@ useEffect(() => {
   // ---------------- Category CRUD ----------------
   const onAddCategory = () => {
     if (isUser) setIsCategoryDialogOpen(true);
-    else setAlert(t("dashboard.alerts.loginRequiredTitle"), t("dashboard.alerts.pleaseSignInFirst"), "warning");
+    else setAlert(t("alerts.loginRequiredTitle"), t("alerts.pleaseSignInFirst"), "warning");
   };
 
   const openEditCategoryDialog = (category) => {
@@ -517,13 +517,13 @@ useEffect(() => {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         console.error("Delete category failed:", data);
-        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToDeleteCategory"), "error");
+        setAlert(t("alerts.error"), data?.message || t("alerts.failedToDeleteCategory"), "error");
         return;
       }
       setRefreshCategories((n) => n + 1);
     } catch (err) {
       console.error(err);
-      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToDeleteCategory"), "error");
+      setAlert(t("alerts.error"), t("alerts.failedToDeleteCategory"), "error");
     } finally {
       setIsLoading(false);
     }
@@ -540,13 +540,13 @@ useEffect(() => {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToCreateCategory"), "error");
+        setAlert(t("alerts.error"), data?.message || t("alerts.failedToCreateCategory"), "error");
         return;
       }
       setRefreshCategories((n) => n + 1);
     } catch (err) {
       console.error(err);
-      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToCreateCategory"), "error");
+      setAlert(t("alerts.error"), t("alerts.failedToCreateCategory"), "error");
     } finally {
       setIsLoading(false);
     }
@@ -564,13 +564,13 @@ useEffect(() => {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setAlert(t("dashboard.alerts.error"), data?.message || t("dashboard.alerts.failedToUpdateCategory"), "error");
+        setAlert(t("alerts.error"), data?.message || t("alerts.failedToUpdateCategory"), "error");
         return;
       }
       setRefreshCategories((n) => n + 1);
     } catch (err) {
       console.error(err);
-      setAlert(t("dashboard.alerts.error"), t("dashboard.alerts.failedToUpdateCategory"), "error");
+      setAlert(t("alerts.error"), t("alerts.failedToUpdateCategory"), "error");
     } finally {
       setIsLoading(false);
     }
@@ -707,7 +707,7 @@ useEffect(() => {
                 ) : (
                   <button
                     className="p-3 rounded-2 hover:bg-accent transition-colors"
-                    onClick={() => setAlert(t("dashboard.alerts.info"), t("dashboard.alerts.pleaseLoginFirst"), "info")}
+                    onClick={() => setAlert(t("alerts.info"), t("alerts.pleaseLoginFirst"), "info")}
                   >
                     {t("dashboard.header.register")}
                   </button>

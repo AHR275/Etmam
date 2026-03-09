@@ -267,5 +267,55 @@
     "emailPlaceholder": "أدخل بريدك الإلكتروني",
     "submit": "تحقق"
   }
+  }, 
+
+
+  
+  "alerts": {
+    "success": "نجاح",
+    "error": "خطأ",
+    "info": "معلومة",
+    "warning": "تنبيه",
+
+    "loginRequiredTitle": "تسجيل الدخول مطلوب",
+    "pleaseSignInFirst": "يرجى تسجيل الدخول أولاً.",
+    "pleaseLoginFirst": "يرجى تسجيل الدخول أولاً.",
+
+    "failedToLoadDashboardData": "فشل في تحميل بيانات لوحة التحكم.",
+
+    "failedToSendVerificationEmail": "فشل في إرسال رسالة التحقق إلى البريد الإلكتروني.",
+    "emailSentTitle": "تم الإرسال",
+    "emailSentDesc": "تم إرسال رسالة التحقق إلى البريد الإلكتروني بنجاح.",
+
+    "failedToCreateTask": "فشل في إنشاء المهمة.",
+    "taskCreated": "تم إنشاء المهمة بنجاح.",
+
+    "failedToUpdateTask": "فشل في تحديث المهمة.",
+    "taskUpdated": "تم تحديث المهمة بنجاح.",
+
+    "failedToDeleteTask": "فشل في حذف المهمة.",
+    "taskDeleted": "تم حذف المهمة بنجاح.",
+
+    "failedToUpdateCompletion": "فشل في تحديث حالة الإنجاز.",
+
+    "failedToDeleteCategory": "فشل في حذف الفئة.",
+    "failedToCreateCategory": "فشل في إنشاء الفئة.",
+    "failedToUpdateCategory": "فشل في تحديث الفئة.", 
+
+
+    "signInFailedTitle": "فشل تسجيل الدخول",
+    "signInFailedDesc": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+
+    "signInSuccessTitle": "تم تسجيل الدخول بنجاح",
+    "signInSuccessDesc": "مرحبًا بعودتك.",
+
+    "signUpFailedTitle": "فشل إنشاء الحساب",
+    "signUpFailedDesc": "فشل في إنشاء حسابك. يرجى التحقق من البيانات والمحاولة مرة أخرى.",
+
+    "signUpSuccessTitle": "تم إنشاء الحساب بنجاح",
+    "signUpSuccessDesc": "تم إنشاء حسابك بنجاح. يمكنك الآن تسجيل الدخول.",
+
+    "passwordDoesNotMatchDesc": "كلمتا المرور غير متطابقتين."
   }
+
 }
