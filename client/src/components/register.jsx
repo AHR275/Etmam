@@ -10,8 +10,8 @@ import SignIn from "./signIn";
 import LoadingScreen from "./loadingScreen";
 import Alert from "./alert";
 import { useTranslation } from "react-i18next";
-import { GoogleSignIn } from "./googleSingin";
-import { AppleSignIn } from "./appleSingIn";
+import { GoogleSignIn } from "./googleSignIn";
+import { AppleSignIn } from "./appleSignIn";
 
 export default function Register({ isSignin }) {
   const { t } = useTranslation();
