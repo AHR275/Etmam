@@ -4,7 +4,8 @@ import {
   GoogleAuthProvider,
   OAuthProvider,
   signInWithRedirect,
-  getRedirectResult
+  getRedirectResult, 
+  onAuthStateChanged
 } from "firebase/auth";
 
 import firebase from "../middleware/firebase";
@@ -46,125 +47,141 @@ export default function Register({ isSignin }) {
     setIsSigninCopy(!isSigninCopy);
   };
 
+
+  useEffect(() => {
+  let cancelled = false;
+
+  const unsubscribe = onAuthStateChanged(firebase, async (user) => {
+    try {
+      if (!user || cancelled) return;
+
+      console.log("firebase auth user detected:", user.email);
+
+      const idToken = await user.getIdToken();
+
+      const res = await fetch(`${SERVER_URL}/users/signin/firebase`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ token: idToken }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      setErrors(data.errors || {});
+
+      if (!res.ok) {
+        console.error("backend firebase signin failed:", data);
+        setAlert(
+          t("alerts.signInFailedTitle"),
+          data.message || t("alerts.signInFailedDesc"),
+          "error"
+        );
+        return;
+      }
+
+      navigate("/dashboard");
+    } catch (err) {
+      console.error("onAuthStateChanged signin error:", err);
+      setAlert(
+        t("alerts.signInFailedTitle"),
+        err.message || t("alerts.signInFailedDesc"),
+        "error"
+      );
+    }
+  });
+
+  return () => {
+    cancelled = true;
+    unsubscribe();
+  };
+}, [navigate, t]);
   /*
   -----------------------------------------
   Handle Firebase redirect result
   -----------------------------------------
   */
 
-  useEffect(() => {
 
-    const handleRedirectLogin = async () => {
-      try {
+//   useEffect(() => {
+//   const handleRedirectLogin = async () => {
+//     try {
+//       console.log("checking redirect result...");
 
-        const result = await getRedirectResult(firebase);
+//       const result = await getRedirectResult(firebase);
+//       console.log("redirect result:", result);
 
-        if (!result?.user) return;
+//       if (!result?.user) {
+//         console.log("no redirect user");
+//         return;
+//       }
 
-        setIsLoading(true);
+//       console.log("redirect user found:", result.user.email);
 
-        const token = await result.user.getIdToken();
+//       const token = await result.user.getIdToken();
+//       console.log("firebase token exists:", !!token);
 
-        const res = await fetch(`${SERVER_URL}/users/signin/firebase`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ token })
-        });
+//       const res = await fetch(`${SERVER_URL}/users/signin/firebase`, {
+//         method: "POST",
+//         headers: { "Content-Type": "application/json" },
+//         credentials: "include",
+//         body: JSON.stringify({ token })
+//       });
 
-        const data = await res.json().catch(() => ({}));
-        setErrors(data.errors || {});
+//       console.log("backend firebase signin status:", res.status);
 
-        if (!res.ok) {
-          setAlert(
-            t("alerts.signInFailedTitle"),
-            data.message || t("alerts.signInFailedDesc"),
-            "error"
-          );
-          return;
-        }
+//       const data = await res.json().catch(() => ({}));
+//       console.log("backend firebase signin data:", data);
 
-        navigate("/dashboard");
+//       if (!res.ok) {
+//         throw new Error(data.message || "Firebase backend signin failed");
+//       }
 
-      } catch (err) {
+//       navigate("/dashboard");
+//     } catch (err) {
+//       console.error("Redirect login error:", err);
+//     }
+//   };
 
-        console.error("Redirect login error:", err);
-
-        setAlert(
-          t("alerts.signInFailedTitle"),
-          err.message || t("alerts.signInFailedDesc"),
-          "error"
-        );
-
-      } finally {
-
-        setIsLoading(false);
-
-      }
-    };
-
-    handleRedirectLogin();
-
-  }, [navigate, t]);
+//   handleRedirectLogin();
+// }, [navigate]);
 
   /*
   -----------------------------------------
-  Google Login
+  Google and Apple  Login
   -----------------------------------------
   */
 
   const loginWithGoogle = async () => {
-    try {
+  try {
+    setIsLoading(true);
+    const provider = new GoogleAuthProvider();
+    await signInWithRedirect(firebase, provider);
+  } catch (err) {
+    console.error("Google login error:", err);
+    setAlert(
+      t("alerts.signInFailedTitle"),
+      t("alerts.signInFailedDesc"),
+      "error"
+    );
+    setIsLoading(false);
+  }
+};
 
-      setIsLoading(true);
-
-      const provider = new GoogleAuthProvider();
-
-      await signInWithRedirect(firebase, provider);
-
-    } catch (err) {
-
-      console.error("Google login error:", err);
-
-      setAlert(
-        t("alerts.signInFailedTitle"),
-        t("alerts.signInFailedDesc"),
-        "error"
-      );
-
-      setIsLoading(false);
-    }
-  };
-
-  /*
-  -----------------------------------------
-  Apple Login
-  -----------------------------------------
-  */
-
-  const loginWithApple = async () => {
-    try {
-
-      setIsLoading(true);
-
-      const provider = new OAuthProvider("apple.com");
-
-      await signInWithRedirect(firebase, provider);
-
-    } catch (err) {
-
-      console.error("Apple login error:", err);
-
-      setAlert(
-        t("alerts.signInFailedTitle"),
-        t("alerts.signInFailedDesc"),
-        "error"
-      );
-
-      setIsLoading(false);
-    }
-  };
-
+const loginWithApple = async () => {
+  try {
+    setIsLoading(true);
+    const provider = new OAuthProvider("apple.com");
+    await signInWithRedirect(firebase, provider);
+  } catch (err) {
+    console.error("Apple login error:", err);
+    setAlert(
+      t("alerts.signInFailedTitle"),
+      t("alerts.signInFailedDesc"),
+      "error"
+    );
+    setIsLoading(false);
+  }
+};
   /*
   -----------------------------------------
   Email / Password Signin
