@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { SERVER_URL } from "../app/js/config";
+import { SERVER_URL } from "../middleware/config";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 

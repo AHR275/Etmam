@@ -2,7 +2,7 @@ import React, { useEffect, useState, useContext } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import logo from "../assets/imgs/etmam_logo.png";
-import IsAuth from "../app/js/Auth";
+import IsAuth from "../middleware/Auth";
 import { useNavigate } from "react-router-dom";
 
 export default function Home() {
@@ -39,7 +39,7 @@ export default function Home() {
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <div className="flex items-center gap-1">
           {/* Logo */}
-          <div className="h-13 w-13 rounded-xl  flex items-center justify-center  ">
+          <div className="h-13 w-13 rounded-2  flex items-center justify-center  ">
             <img src={logo} alt={t("home.logoAlt")} />
           </div>
 

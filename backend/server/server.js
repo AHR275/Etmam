@@ -29,7 +29,11 @@ import ENV from "../shared/config.js";
 const app = express();
 
 app.use(cookieParser());
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+  })
+);
 
 app.use(
   rateLimit({
@@ -106,7 +110,7 @@ app.use("/verifications", verificationsRoutes);
 
 
 const PORT =ENV.PORT ||5122; 
-console.log(PORT)
+// console.log(PORT)
 app.listen(PORT,()=>{
     console.log("the server is running on port 5122 ........")
 })

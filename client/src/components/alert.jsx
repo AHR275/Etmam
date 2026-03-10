@@ -12,7 +12,7 @@ export default function Alert({
 
       useEffect(() => {
         if (!isOpen) return;
-        const t = setTimeout(() => onClose(false), 1400);
+        const t = setTimeout(() => onClose(false), 2000);
         return () => clearTimeout(t);
       }, [isOpen]);
     
@@ -41,7 +41,7 @@ export default function Alert({
    <div
   className={`fixed top-6 left-1/2 -translate-x-1/2 
 w-[92%] max-w-xl z-[9999] 
-border rounded-xl shadow-sm flex items-start gap-3 
+border rounded-2 shadow-sm flex items-start gap-3 
 px-3 py-2
 ${style.container}`}
   role="alert"

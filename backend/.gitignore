@@ -15,3 +15,5 @@ uploads/
 # OS
 .DS_Store
 
+firebase-service-account.json
+

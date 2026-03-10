@@ -11,15 +11,15 @@ import { TaskDialog } from "../components/task-dialog";
 import { CategoryDialog } from "../components/category-dialog";
 import VerificationEmailDialog from "../components/verificationEmail-dialog";
 
-import { SERVER_URL } from "../app/js/config";
-import IsAuth from "../app/js/Auth";
+import { SERVER_URL } from "../middleware/config";
+import IsAuth from "../middleware/Auth";
 import {
   getCategories,
   getDailyEvaluation,
   getTasks,
   getCategoryEvaluation,
   updateUserData,
-} from "../app/js/userData";
+} from "../middleware/userData";
 
 import DailyStreak from "../components/dailyStreak";
 import LangSwitch from "../components/langSwitch";

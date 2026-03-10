@@ -1,8 +1,9 @@
 import express from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-
 import pool from "../../shared/databases/db.js";
+import firebase from "../middleware/firebase.js";
+
 import cloudinary, { upload } from "../../shared/databases/cloudinary.js";
 import { toUser } from "../models/users.model.js";
 import { validateSignup } from "../middleware/validateSignup.js";
@@ -128,43 +129,114 @@ UsersRoutes.post("/signup", validateSignup, async (req, res) => {
 
 UsersRoutes.post("/signin", validateSignin, async (req, res) => {
   const { username, password } = req.validatedUser;
+  const client = await pool.connect();
 
-  try {
-    const result = await pool.query(
+ if (!username || !password) {
+      return res.status(400).json({
+        ok: false,
+        message: "Email and password are required",
+      });
+    }
+
+    try{
+
+    await client.query("BEGIN");
+
+    // 1) Find user by email from contacts table
+    const userResult = await client.query(
       `
-        SELECT id, password
-        FROM users
-        WHERE username = $1 OR email = $1
-        LIMIT 1
+      SELECT 
+        u.id,
+        u.name,
+        u.avatar_url,
+        u.password,
+        
+        c.contact_value AS email,
+        c.is_verified 
+      FROM users u
+      JOIN contacts c
+      ON c.user_id = u.id
+      AND c.contact_type = 'email'
+      WHERE LOWER(c.contact_value) = LOWER($1) OR u.username= $1
+      LIMIT 1
       `,
       [username]
     );
 
-    if (result.rowCount === 0) {
+    if (userResult.rowCount === 0) {
+      await client.query("ROLLBACK");
       return res.status(401).json({
-        message: "Invalid credentials",
-        errors: {
-          email: "Email/Username or password is wrong",
-          username: "Email/Username or password is wrong",
-          password: "Email/Username or password is wrong",
-        },
+        ok: false,
+        message: `Invalid email or password =>username : ${username} / `,
       });
     }
 
-    const user = result.rows[0];
-    const isValid = await bcrypt.compare(password, user.password);
+    const user = userResult.rows[0];
 
-    if (!isValid) {
+
+
+    // 2) Verify local password
+    const isValidPassword = await bcrypt.compare(password, user.password);
+
+    if (!isValidPassword) {
+      await client.query("ROLLBACK");
       return res.status(401).json({
-        message: "Invalid credentials",
-        errors: {
-          email: "Email/Username or password is wrong",
-          username: "Email/Username or password is wrong",
-          password: "Email/Username or password is wrong",
-        },
+        ok: false,
+        message: "Invalid email or password",
       });
     }
 
+    // 3) Check if Firebase provider is already linked
+    const firebaseProviderResult = await client.query(
+      `
+      SELECT provider_user_id
+      FROM user_auth_providers
+      WHERE user_id = $1 AND provider = 'firebase'
+      LIMIT 1
+      `,
+      [user.id]
+    );
+
+    let firebaseUid = null;
+
+    if (firebaseProviderResult.rowCount > 0) {
+      firebaseUid = firebaseProviderResult.rows[0].provider_user_id;
+    } else {
+      // 4) Create Firebase user if needed
+
+      // First try to find existing Firebase user by email
+      let firebaseUser;
+
+      try {
+        firebaseUser = await firebase.auth().getUserByEmail(user.email);
+      } catch (err) {
+        if (err.code === "auth/user-not-found") {
+          firebaseUser = await firebase.auth().createUser({
+            email: user.email,
+            password:password, 
+            emailVerified: user.is_verified,
+            displayName: user.name || undefined,
+            photoURL: user.avatar_url || undefined,
+          });
+        } else {
+          throw err;
+        }
+      }
+
+      firebaseUid = firebaseUser.uid;
+
+      // 5) Store Firebase link in DB
+      await client.query(
+        `
+        INSERT INTO user_auth_providers (user_id, provider, provider_user_id)
+        VALUES ($1, 'firebase', $2)
+        ON CONFLICT (provider, provider_user_id) DO NOTHING
+        `,
+        [user.id, firebaseUid]
+      );
+    }
+
+    await client.query("COMMIT");
     const token = jwt.sign({ userId: user.id }, ENV.JWT_SECRET, {
       expiresIn: "7d",
     });
@@ -177,8 +249,124 @@ UsersRoutes.post("/signin", validateSignin, async (req, res) => {
   }
 });
 
-/* ---------------------------- GET PROFILE --------------------------- */
 
+
+UsersRoutes.post("/signin/firebase", async (req, res) => {
+  const client = await pool.connect();
+
+  try {
+    const { token } = req.body;
+
+    if (!token) {
+      return res.status(400).json({
+        ok: false,
+        message: "Firebase token is required",
+      });
+    }
+
+    const decoded = await firebase.auth().verifyIdToken(token);
+
+    const firebaseUid = decoded.uid;
+    const email = decoded.email || null;
+    const name = decoded.name || null;
+    const avatar = decoded.picture || null;
+
+    await client.query("BEGIN");
+
+    let userId;
+
+    const authResult = await client.query(
+      `
+      SELECT user_id
+      FROM user_auth_providers
+      WHERE provider = 'firebase' AND provider_user_id = $1
+      LIMIT 1
+      `,
+      [firebaseUid]
+    );
+
+    if (authResult.rowCount > 0) {
+      userId = authResult.rows[0].user_id;
+    } else {
+      let existingUser = { rowCount: 0, rows: [] };
+
+      if (email) {
+        existingUser = await client.query(
+          `
+          SELECT user_id
+          FROM contacts
+          WHERE contact_type = 'email' AND LOWER(contact_value) = LOWER($1)
+          LIMIT 1
+          `,
+          [email]
+        );
+      }
+
+      if (existingUser.rowCount > 0) {
+        userId = existingUser.rows[0].user_id;
+      } else {
+        const newUser = await client.query(
+          `
+          INSERT INTO users (name, avatar_url)
+          VALUES ($1, $2)
+          RETURNING id
+          `,
+          [name, avatar]
+        );
+
+        userId = newUser.rows[0].id;
+
+        if (email) {
+          await client.query(
+            `
+            INSERT INTO contacts (user_id, contact_type, contact_value, is_verified)
+            VALUES ($1, 'email', $2, true)
+            `,
+            [userId, email]
+          );
+        }
+      }
+
+      await client.query(
+        `
+        INSERT INTO user_auth_providers (user_id, provider, provider_user_id)
+        VALUES ($1, 'firebase', $2)
+        ON CONFLICT (provider, provider_user_id) DO NOTHING
+        `,
+        [userId, firebaseUid]
+      );
+    }
+
+    await client.query("COMMIT");
+
+    const appToken = jwt.sign(
+      { userId },
+      ENV.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    res.cookie("token", appToken, cookieOptions);
+
+    return res.json({
+      ok: true,
+      message: "Firebase sign in successful",
+      userId,
+    });
+  } catch (err) {
+    await client.query("ROLLBACK");
+    console.error("firebase signin error:", err);
+
+    return res.status(401).json({
+      ok: false,
+      message: "Firebase sign in failed",
+    });
+  } finally {
+    client.release();
+  }
+});
+
+
+/* ---------------------------- GET PROFILE --------------------------- */
 UsersRoutes.get("/profile", requireAuth, async (req, res) => {
   try {
     const userId = req.user.userId;
@@ -235,7 +423,6 @@ UsersRoutes.get("/profile", requireAuth, async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 });
-
 /* --------------------------- UPDATE PROFILE ------------------------- */
 
 UsersRoutes.patch("/profile", requireAuth, async (req, res) => {

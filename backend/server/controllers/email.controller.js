@@ -167,15 +167,7 @@ export async function verifyEmail(req, res) {
       return res.status(400).send("Link already used");
     }
 
-    await client.query(
-      `
-        UPDATE users
-        SET email_verified = TRUE,
-            email_verified_at = NOW()
-        WHERE id = $1
-      `,
-      [record.user_id]
-    );
+
 
     await client.query(
       `

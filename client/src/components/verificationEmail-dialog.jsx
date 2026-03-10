@@ -17,7 +17,7 @@ export default function VerificationEmailDialog({ user, isOpen, onClose, onSubmi
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
         {/* Backdrop */}
         <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-        <div className="relative bg-card border border-border rounded-lg shadow-lg max-w-[500px] w-full max-h-[90vh] overflow-y-auto p-6 z-10">
+        <div className="relative bg-card border border-border rounded-2 shadow-lg max-w-[500px] w-full max-h-[90vh] overflow-y-auto p-6 z-10">
           <div className="flex items-center justify-between mb-6 sticky top-0 bg-card pb-2">
             <h2 className="text-xl font-semibold">{t("dialogs.verifyEmail.title")}</h2>
             <button
@@ -62,7 +62,7 @@ export default function VerificationEmailDialog({ user, isOpen, onClose, onSubmi
                   onChange={(e) => {
                     setEmail(e.currentTarget.value);
                   }}
-                  className="w-full px-4 py-2 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
             </div>

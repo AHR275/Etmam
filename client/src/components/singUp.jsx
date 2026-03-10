@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 // import uploadAvatar from "../js/uploadAvatar";
 // import uploadAvatar from "../app/js/uploadAvatar"
-import { SERVER_URL } from "../app/js/config";
+import { SERVER_URL } from "../middleware/config";
 import { useTranslation } from "react-i18next";
 
 export default function SignUp({ setIsLoading, onSubmit, errors }) {

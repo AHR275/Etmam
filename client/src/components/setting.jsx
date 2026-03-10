@@ -7,7 +7,7 @@ import Alert from "./alert";
 import LangSwitch from "./langSwitch.jsx";
 import ThemeSwitch from "./themeSwitch.jsx";
 
-import { SERVER_URL } from "../app/js/config";
+import { SERVER_URL } from "../middleware/config.js";
 
 function normalizePhone(s = "") {
   return s.replace(/\s+/g, "").replace(/^\+?/, "+");
