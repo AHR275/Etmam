@@ -1,5 +1,6 @@
 import { SERVER_URL } from "../middleware/config";
 import { signInWithEmailAndPassword ,GoogleAuthProvider,OAuthProvider , signInWithPopup } from "firebase/auth";
+import { getRedirectResult } from "firebase/auth";
 
 import firebase from "../middleware/firebase";
 import { useState, useEffect } from "react";
@@ -176,6 +177,28 @@ const handleSignin = async (e, username, password) => {
       firebaseTried ? "Local fallback login success:" : "Local login success:",
       data
     );
+
+
+  useEffect(() => {
+  const handleRedirect = async () => {
+    const result = await getRedirectResult(firebase);
+
+    if (!result) return;
+
+    const token = await result.user.getIdToken();
+
+    await fetch(`${SERVER_URL}/users/signin/firebase`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ token }),
+    });
+
+    navigate("/dashboard");
+  };
+
+  handleRedirect();
+}, []);
 
     setAlert(
       t("alerts.signInSuccessTitle"),
