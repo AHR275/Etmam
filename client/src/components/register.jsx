@@ -73,84 +73,84 @@ export default function Register({ isSignin }) {
   1) Handle redirect result FIRST
   -----------------------------------------
   */
-  useEffect(() => {
-    let cancelled = false;
+  // useEffect(() => {
+  //   let cancelled = false;
 
-    const handleRedirectResultFlow = async () => {
-      try {
-        setIsLoading(true);
+  //   const handleRedirectResultFlow = async () => {
+  //     try {
+  //       setIsLoading(true);
 
-        const result = await getRedirectResult(firebase);
+  //       const result = await getRedirectResult(firebase);
 
-        if (!result) return;
+  //       if (!result) return;
 
-        console.log("redirect result user:", result.user?.email);
+  //       console.log("redirect result user:", result.user?.email);
 
-        if (cancelled || !result.user) return;
+  //       if (cancelled || !result.user) return;
 
-        await syncFirebaseUserToBackend(result.user);
-      } catch (err) {
-        console.error("Redirect result error:", err);
-        console.log("Redirect result code:", err?.code);
+  //       await syncFirebaseUserToBackend(result.user);
+  //     } catch (err) {
+  //       console.error("Redirect result error:", err);
+  //       console.log("Redirect result code:", err?.code);
 
-        // this is the error you were missing
-        if (err?.code === "auth/account-exists-with-different-credential") {
-          setAlert(
-            t("alerts.signInFailedTitle"),
-            "This email already exists with a different sign-in method. Sign in with the original method first, then link Google or Apple.",
-            "error"
-          );
-          return;
-        }
+  //       // this is the error you were missing
+  //       if (err?.code === "auth/account-exists-with-different-credential") {
+  //         setAlert(
+  //           t("alerts.signInFailedTitle"),
+  //           "This email already exists with a different sign-in method. Sign in with the original method first, then link Google or Apple.",
+  //           "error"
+  //         );
+  //         return;
+  //       }
 
-        setAlert(
-          t("alerts.signInFailedTitle"),
-          err.message || t("alerts.signInFailedDesc"),
-          "error"
-        );
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  //       setAlert(
+  //         t("alerts.signInFailedTitle"),
+  //         err.message || t("alerts.signInFailedDesc"),
+  //         "error"
+  //       );
+  //     } finally {
+  //       setIsLoading(false);
+  //     }
+  //   };
 
-    handleRedirectResultFlow();
+  //   handleRedirectResultFlow();
 
-    return () => {
-      cancelled = true;
-    };
-  }, [navigate, t]);
+  //   return () => {
+  //     cancelled = true;
+  //   };
+  // }, [navigate, t]);
 
   /*
   -----------------------------------------
   2) Optional fallback: existing Firebase session
   -----------------------------------------
   */
-  useEffect(() => {
-    let cancelled = false;
+  // useEffect(() => {
+  //   let cancelled = false;
 
-    const unsubscribe = onAuthStateChanged(firebase, async (user) => {
-      try {
-        if (!user || cancelled) return;
-        if (backendSyncedRef.current) return;
+  //   const unsubscribe = onAuthStateChanged(firebase, async (user) => {
+  //     try {
+  //       if (!user || cancelled) return;
+  //       if (backendSyncedRef.current) return;
 
-        console.log("firebase auth user detected:", user.email);
+  //       console.log("firebase auth user detected:", user.email);
 
-        await syncFirebaseUserToBackend(user);
-      } catch (err) {
-        console.error("onAuthStateChanged signin error:", err);
-        setAlert(
-          t("alerts.signInFailedTitle"),
-          err.message || t("alerts.signInFailedDesc"),
-          "error"
-        );
-      }
-    });
+  //       await syncFirebaseUserToBackend(user);
+  //     } catch (err) {
+  //       console.error("onAuthStateChanged signin error:", err);
+  //       setAlert(
+  //         t("alerts.signInFailedTitle"),
+  //         err.message || t("alerts.signInFailedDesc"),
+  //         "error"
+  //       );
+  //     }
+  //   });
 
-    return () => {
-      cancelled = true;
-      unsubscribe();
-    };
-  }, [navigate, t]);
+  //   return () => {
+  //     cancelled = true;
+  //     unsubscribe();
+  //   };
+  // }, [navigate, t]);
 
   /*
   -----------------------------------------
