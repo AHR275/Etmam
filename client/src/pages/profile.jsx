@@ -9,6 +9,9 @@ import { User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Settings from "../components/setting";
 
+import { signOut } from "firebase/auth";
+import firebase from "../middleware/firebase";
+
 export default function Profile() {
   const { t } = useTranslation();
 
@@ -48,6 +51,7 @@ export default function Profile() {
     e.preventDefault();
     setIsLoading(true);
     try {
+      await signOut(firebase);
       await fetch(`${SERVER_URL}/users/logout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
