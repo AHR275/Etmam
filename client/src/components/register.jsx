@@ -4,12 +4,12 @@ import {
   GoogleAuthProvider,
   OAuthProvider,
   signInWithRedirect,
-  getRedirectResult, 
+  getRedirectResult,
   onAuthStateChanged
 } from "firebase/auth";
 
 import firebase from "../middleware/firebase";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
 import SignUp from "./singUp";
@@ -22,19 +22,19 @@ import { GoogleSignIn } from "./googleSignIn";
 import { AppleSignIn } from "./appleSignIn";
 
 export default function Register({ isSignin }) {
-
   const { t } = useTranslation();
   const navigate = useNavigate();
 
   const [isLoading, setIsLoading] = useState(false);
-
   const [isAlert, setIsAlert] = useState(false);
   const [alertVariant, setAlertVariant] = useState("info");
   const [alertTitle, setAlertTitle] = useState("");
   const [alertDescription, setAlertDescription] = useState("");
-
   const [errors, setErrors] = useState({});
   const [isSigninCopy, setIsSigninCopy] = useState(isSignin);
+
+  // prevents repeated backend sync calls
+  const backendSyncedRef = useRef(false);
 
   const setAlert = (title, description, variant = "info") => {
     setIsAlert(true);
@@ -47,206 +47,194 @@ export default function Register({ isSignin }) {
     setIsSigninCopy(!isSigninCopy);
   };
 
+  const syncFirebaseUserToBackend = async (user) => {
+    const idToken = await user.getIdToken();
 
+    const res = await fetch(`${SERVER_URL}/users/signin/firebase`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ token: idToken }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    setErrors(data.errors || {});
+
+    if (!res.ok) {
+      throw new Error(data.message || "Firebase backend signin failed");
+    }
+
+    backendSyncedRef.current = true;
+    navigate("/dashboard");
+  };
+
+  /*
+  -----------------------------------------
+  1) Handle redirect result FIRST
+  -----------------------------------------
+  */
   useEffect(() => {
-  let cancelled = false;
+    let cancelled = false;
 
-  const unsubscribe = onAuthStateChanged(firebase, async (user) => {
-    try {
-      if (!user || cancelled) return;
+    const handleRedirectResultFlow = async () => {
+      try {
+        setIsLoading(true);
 
-      console.log("firebase auth user detected:", user.email);
+        const result = await getRedirectResult(firebase);
 
-      const idToken = await user.getIdToken();
+        if (!result) return;
 
-      const res = await fetch(`${SERVER_URL}/users/signin/firebase`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ token: idToken }),
-      });
+        console.log("redirect result user:", result.user?.email);
 
-      const data = await res.json().catch(() => ({}));
-      setErrors(data.errors || {});
+        if (cancelled || !result.user) return;
 
-      if (!res.ok) {
-        console.error("backend firebase signin failed:", data);
+        await syncFirebaseUserToBackend(result.user);
+      } catch (err) {
+        console.error("Redirect result error:", err);
+        console.log("Redirect result code:", err?.code);
+
+        // this is the error you were missing
+        if (err?.code === "auth/account-exists-with-different-credential") {
+          setAlert(
+            t("alerts.signInFailedTitle"),
+            "This email already exists with a different sign-in method. Sign in with the original method first, then link Google or Apple.",
+            "error"
+          );
+          return;
+        }
+
         setAlert(
           t("alerts.signInFailedTitle"),
-          data.message || t("alerts.signInFailedDesc"),
+          err.message || t("alerts.signInFailedDesc"),
           "error"
         );
-        return;
+      } finally {
+        setIsLoading(false);
       }
+    };
 
-      navigate("/dashboard");
+    handleRedirectResultFlow();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate, t]);
+
+  /*
+  -----------------------------------------
+  2) Optional fallback: existing Firebase session
+  -----------------------------------------
+  */
+  useEffect(() => {
+    let cancelled = false;
+
+    const unsubscribe = onAuthStateChanged(firebase, async (user) => {
+      try {
+        if (!user || cancelled) return;
+        if (backendSyncedRef.current) return;
+
+        console.log("firebase auth user detected:", user.email);
+
+        await syncFirebaseUserToBackend(user);
+      } catch (err) {
+        console.error("onAuthStateChanged signin error:", err);
+        setAlert(
+          t("alerts.signInFailedTitle"),
+          err.message || t("alerts.signInFailedDesc"),
+          "error"
+        );
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, [navigate, t]);
+
+  /*
+  -----------------------------------------
+  Google and Apple Login
+  -----------------------------------------
+  */
+  const loginWithGoogle = async () => {
+    try {
+      setIsLoading(true);
+      backendSyncedRef.current = false;
+
+      const provider = new GoogleAuthProvider();
+      await signInWithRedirect(firebase, provider);
     } catch (err) {
-      console.error("onAuthStateChanged signin error:", err);
+      console.error("Google login error:", err);
       setAlert(
         t("alerts.signInFailedTitle"),
         err.message || t("alerts.signInFailedDesc"),
         "error"
       );
+      setIsLoading(false);
     }
-  });
-
-  return () => {
-    cancelled = true;
-    unsubscribe();
   };
-}, [navigate, t]);
-  /*
-  -----------------------------------------
-  Handle Firebase redirect result
-  -----------------------------------------
-  */
 
+  const loginWithApple = async () => {
+    try {
+      setIsLoading(true);
+      backendSyncedRef.current = false;
 
-//   useEffect(() => {
-//   const handleRedirectLogin = async () => {
-//     try {
-//       console.log("checking redirect result...");
+      const provider = new OAuthProvider("apple.com");
+      await signInWithRedirect(firebase, provider);
+    } catch (err) {
+      console.error("Apple login error:", err);
+      setAlert(
+        t("alerts.signInFailedTitle"),
+        err.message || t("alerts.signInFailedDesc"),
+        "error"
+      );
+      setIsLoading(false);
+    }
+  };
 
-//       const result = await getRedirectResult(firebase);
-//       console.log("redirect result:", result);
-
-//       if (!result?.user) {
-//         console.log("no redirect user");
-//         return;
-//       }
-
-//       console.log("redirect user found:", result.user.email);
-
-//       const token = await result.user.getIdToken();
-//       console.log("firebase token exists:", !!token);
-
-//       const res = await fetch(`${SERVER_URL}/users/signin/firebase`, {
-//         method: "POST",
-//         headers: { "Content-Type": "application/json" },
-//         credentials: "include",
-//         body: JSON.stringify({ token })
-//       });
-
-//       console.log("backend firebase signin status:", res.status);
-
-//       const data = await res.json().catch(() => ({}));
-//       console.log("backend firebase signin data:", data);
-
-//       if (!res.ok) {
-//         throw new Error(data.message || "Firebase backend signin failed");
-//       }
-
-//       navigate("/dashboard");
-//     } catch (err) {
-//       console.error("Redirect login error:", err);
-//     }
-//   };
-
-//   handleRedirectLogin();
-// }, [navigate]);
-
-  /*
-  -----------------------------------------
-  Google and Apple  Login
-  -----------------------------------------
-  */
-
-  const loginWithGoogle = async () => {
-  try {
-    setIsLoading(true);
-    const provider = new GoogleAuthProvider();
-    await signInWithRedirect(firebase, provider);
-  } catch (err) {
-    console.error("Google login error:", err);
-    setAlert(
-      t("alerts.signInFailedTitle"),
-      t("alerts.signInFailedDesc"),
-      "error"
-    );
-    setIsLoading(false);
-  }
-};
-
-const loginWithApple = async () => {
-  try {
-    setIsLoading(true);
-    const provider = new OAuthProvider("apple.com");
-    await signInWithRedirect(firebase, provider);
-  } catch (err) {
-    console.error("Apple login error:", err);
-    setAlert(
-      t("alerts.signInFailedTitle"),
-      t("alerts.signInFailedDesc"),
-      "error"
-    );
-    setIsLoading(false);
-  }
-};
   /*
   -----------------------------------------
   Email / Password Signin
   -----------------------------------------
   */
-
   const handleSignin = async (e, username, password) => {
-
     e.preventDefault();
     setIsLoading(true);
 
     try {
-
       const looksLikeEmail = username.includes("@");
 
       if (looksLikeEmail) {
-
         try {
-
           const firebaseRes = await signInWithEmailAndPassword(
             firebase,
             username,
             password
           );
 
-          const idToken = await firebaseRes.user.getIdToken();
-
-          const res = await fetch(`${SERVER_URL}/users/signin/firebase`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-            body: JSON.stringify({ token: idToken })
-          });
-
-          const data = await res.json().catch(() => ({}));
-          setErrors(data.errors || {});
-
-          if (!res.ok) {
-            throw new Error(data.message);
-          }
-
-          navigate("/dashboard");
+          await syncFirebaseUserToBackend(firebaseRes.user);
           return;
-
         } catch (firebaseErr) {
+          console.log("Email/password firebase error:", firebaseErr?.code);
 
           const fallbackAllowedCodes = [
             "auth/user-not-found",
             "auth/invalid-credential",
-            "auth/invalid-email"
+            "auth/invalid-email",
           ];
 
           if (!fallbackAllowedCodes.includes(firebaseErr.code)) {
             throw firebaseErr;
           }
-
         }
-
       }
 
       const res = await fetch(`${SERVER_URL}/users/signin`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ username, password })
+        body: JSON.stringify({ username, password }),
       });
 
       const data = await res.json().catch(() => ({}));
@@ -257,9 +245,7 @@ const loginWithApple = async () => {
       }
 
       navigate("/dashboard");
-
     } catch (err) {
-
       console.error(err);
 
       setAlert(
@@ -267,11 +253,8 @@ const loginWithApple = async () => {
         err.message || t("alerts.signInFailedDesc"),
         "error"
       );
-
     } finally {
-
       setIsLoading(false);
-
     }
   };
 
@@ -280,7 +263,6 @@ const loginWithApple = async () => {
   Signup
   -----------------------------------------
   */
-
   const handleSignup = async (
     e,
     name,
@@ -289,16 +271,13 @@ const loginWithApple = async () => {
     password,
     repeatePassword
   ) => {
-
     e.preventDefault();
-
     setIsLoading(true);
     setErrors({});
 
     if (password !== repeatePassword) {
-
       setErrors({
-        repeatePassword: t("auth.errors.passwordsDontMatch")
+        repeatePassword: t("auth.errors.passwordsDontMatch"),
       });
 
       setAlert(
@@ -312,7 +291,6 @@ const loginWithApple = async () => {
     }
 
     try {
-
       const timezone =
         Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
@@ -324,14 +302,13 @@ const loginWithApple = async () => {
           username,
           email,
           password,
-          timezone
-        })
+          timezone,
+        }),
       });
 
       const data = await res.json();
 
       if (!res.ok) {
-
         setErrors(data.errors || {});
 
         setAlert(
@@ -339,7 +316,6 @@ const loginWithApple = async () => {
           t("alerts.signUpFailedDesc"),
           "error"
         );
-
         return;
       }
 
@@ -350,30 +326,18 @@ const loginWithApple = async () => {
       );
 
       setIsSigninCopy(true);
-
     } catch (err) {
-
       console.error(err);
-
     } finally {
-
       setIsLoading(false);
-
     }
   };
-
-  /*
-  -----------------------------------------
-  UI
-  -----------------------------------------
-  */
 
   return (
     <>
       {isLoading && <LoadingScreen show={isLoading} />}
 
       <div className="min-h-screen bg-background text-foreground flex items-center justify-center px-6">
-
         <Alert
           title={alertTitle}
           description={alertDescription}
@@ -383,15 +347,10 @@ const loginWithApple = async () => {
         />
 
         <div className="relative bg-card border border-border rounded-2 shadow-lg max-w-[500px] w-full max-h-[90vh] overflow-y-auto p-6">
-
           <div className="flex items-center justify-between mb-6 sticky top-0 bg-card pb-2">
-
             <h2 className="text-xl font-semibold">
-              {isSigninCopy
-                ? t("auth.signInTitle")
-                : t("auth.signUpTitle")}
+              {isSigninCopy ? t("auth.signInTitle") : t("auth.signUpTitle")}
             </h2>
-
           </div>
 
           {isSigninCopy ? (
@@ -409,11 +368,8 @@ const loginWithApple = async () => {
           )}
 
           <div className="flex flex-row gap-2 justify-between mt-3">
-
             <p className="text-muted-foreground my-auto">
-              {isSigninCopy
-                ? t("auth.noAccount")
-                : t("auth.haveAccount")}
+              {isSigninCopy ? t("auth.noAccount") : t("auth.haveAccount")}
             </p>
 
             <button
@@ -424,35 +380,23 @@ const loginWithApple = async () => {
                 ? t("auth.createNewAccount")
                 : t("auth.signInToAccount")}
             </button>
-
           </div>
 
           <div className="mt-4">
-
             <div className="flex items-center gap-3">
-
               <div className="h-px flex-1 bg-border" />
-
               <span className="text-sm text-muted-foreground">
                 {t("auth.orContinueWith", "or continue with")}
               </span>
-
               <div className="h-px flex-1 bg-border" />
-
             </div>
 
             <div className="flex gap-3 mt-3">
-
               <GoogleSignIn onClick={loginWithGoogle} />
-
               <AppleSignIn onClick={loginWithApple} />
-
             </div>
-
           </div>
-
         </div>
-
       </div>
     </>
   );
