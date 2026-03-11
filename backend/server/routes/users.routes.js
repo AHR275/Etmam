@@ -727,7 +727,7 @@ UsersRoutes.patch("/settings", requireAuth, async (req, res) => {
 
     await client.query("BEGIN");
 
-    if (email !== undefined) {
+  if (email !== undefined) {
   const normalizedEmail = String(email).trim().toLowerCase();
 
   if (!normalizedEmail) {
@@ -773,6 +773,28 @@ UsersRoutes.patch("/settings", requireAuth, async (req, res) => {
     currentEmail.rowCount === 0 ||
     currentEmail.rows[0].contact_value !== normalizedEmail;
 
+  // get firebase uid if user is linked to firebase auth
+  const firebaseAuthRes = await client.query(
+    `
+    SELECT provider_user_id
+    FROM user_auth_providers
+    WHERE user_id = $1
+      AND provider = 'firebase'
+    LIMIT 1
+    `,
+    [userId]
+  );
+
+  // update firebase first
+  if (emailChanged && firebaseAuthRes.rowCount > 0) {
+    const firebaseUid = firebaseAuthRes.rows[0].provider_user_id;
+
+    await firebase.auth().updateUser(firebaseUid, {
+      email: normalizedEmail,
+      emailVerified: false,
+    });
+  }
+
   await client.query(
     `
     INSERT INTO contacts (
@@ -795,7 +817,8 @@ UsersRoutes.patch("/settings", requireAuth, async (req, res) => {
     [userId, normalizedEmail, emailChanged ? false : true]
   );
 }
-    if (whatsapp_number !== undefined) {
+
+  if (whatsapp_number !== undefined) {
       const normalizedWhatsapp = String(whatsapp_number).trim();
 
       if (!normalizedWhatsapp) {
