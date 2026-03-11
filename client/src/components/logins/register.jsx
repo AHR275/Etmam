@@ -1,7 +1,8 @@
-import { SERVER_URL } from "../middleware/config";
+import { SERVER_URL } from "../../middleware/config";
 import {
   signInWithEmailAndPassword,
   GoogleAuthProvider,
+  GithubAuthProvider, 
   OAuthProvider,
   signInWithRedirect,
   getRedirectResult,
@@ -9,18 +10,19 @@ import {
   signInWithPopup
 } from "firebase/auth";
 
-import firebase from "../middleware/firebase";
+import firebase from "../../middleware/firebase";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
 import SignUp from "./singUp";
 import SignIn from "./signIn";
-import LoadingScreen from "./loadingScreen";
-import Alert from "./alert";
+import LoadingScreen from "../loadingScreen";
+import Alert from "../alert";
 import { useTranslation } from "react-i18next";
 
-import { GoogleSignIn } from "./googleSignIn";
-import { AppleSignIn } from "./appleSignIn";
+import  GoogleSignIn  from "./googleSignIn";
+import  AppleSignIn  from "./appleSignIn";
+import  GithubSignIn  from "./githubSignIn";
 
 export default function Register({ isSignin }) {
   const { t } = useTranslation();
@@ -178,6 +180,11 @@ const loginWithApple = async () => {
     const result = await signInWithPopup(firebase, provider);
     await syncFirebaseUserToBackend(result.user);
   
+};
+
+const loginWithGithub = async () => {
+  const provider = new GithubAuthProvider();
+  await signInWithRedirect(firebase, provider);
 };
 
   /*
@@ -380,7 +387,7 @@ const loginWithApple = async () => {
 
             <div className="flex gap-3 mt-3">
               <GoogleSignIn onClick={loginWithGoogle} />
-              <AppleSignIn onClick={loginWithApple} />
+              <GithubSignIn onClick={loginWithApple} />
             </div>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { FaApple } from "react-icons/fa";
 
-export function AppleSignIn({ onClick }) {
+export default function AppleSignIn({ onClick }) {
   return (
     <button
       onClick={onClick}
@@ -8,7 +8,7 @@ export function AppleSignIn({ onClick }) {
       border rounded-2 bg-black text-white hover:bg-gray-900 transition"
     >
       <FaApple size={18} />
-      <span>Continue with </span>
+      
     </button>
   );
 }

@@ -1,4 +1,4 @@
-import Register from "../components/register";
+import Register from "../components/logins/register";
 import { useSearchParams } from "react-router-dom";
 
 export default function Login(){
