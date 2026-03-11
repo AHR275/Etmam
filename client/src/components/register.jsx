@@ -165,23 +165,19 @@ const loginWithGoogle = async () => {
   console.log("is mobile : ", isMobile);
   const provider = new GoogleAuthProvider();
 
-  if (isMobile) {
-    await signInWithRedirect(firebase, provider);
-  } else {
+
     const result = await signInWithPopup(firebase, provider);
     await syncFirebaseUserToBackend(result.user);
-  }
+  
 };
 
 const loginWithApple = async () => {
   const provider = new OAuthProvider("apple.com");
 
-  if (isMobile) {
-    await signInWithRedirect(firebase, provider);
-  } else {
+
     const result = await signInWithPopup(firebase, provider);
     await syncFirebaseUserToBackend(result.user);
-  }
+  
 };
 
   /*
