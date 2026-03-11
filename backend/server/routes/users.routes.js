@@ -452,10 +452,10 @@ UsersRoutes.patch("/profile", requireAuth, async (req, res) => {
           id,
           name,
           username,
-          email,
+      
           avatar_url,
           timezone,
-          email_verified,
+        
           streak_current,
           streak_best,
           avatar_public_id
