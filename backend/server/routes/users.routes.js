@@ -270,6 +270,9 @@ UsersRoutes.post("/signin/firebase", async (req, res) => {
     const email = decoded.email || null;
     const name = decoded.name || null;
     const avatar = decoded.picture || null;
+   let username = email ? email.split("@")[0] : "user";
+
+    username = username + "_" + firebaseUid.slice(0,6); 
 
     await client.query("BEGIN");
 
@@ -307,11 +310,11 @@ UsersRoutes.post("/signin/firebase", async (req, res) => {
       } else {
         const newUser = await client.query(
           `
-          INSERT INTO users (name, avatar_url)
-          VALUES ($1, $2)
+          INSERT INTO users (name,  avatar_url,username,password)
+          VALUES ($1, $2,$3,'new_password_firebase')
           RETURNING id
           `,
-          [name, avatar]
+          [name, avatar,username]
         );
 
         userId = newUser.rows[0].id;
@@ -354,7 +357,7 @@ UsersRoutes.post("/signin/firebase", async (req, res) => {
     });
   } catch (err) {
     await client.query("ROLLBACK");
-    console.error("firebase signin error:", err);
+    console.error("firebase signin error:", err );
 
     return res.status(401).json({
       ok: false,

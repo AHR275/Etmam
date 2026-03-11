@@ -5,7 +5,8 @@ import {
   OAuthProvider,
   signInWithRedirect,
   getRedirectResult,
-  onAuthStateChanged
+  onAuthStateChanged,
+  signInWithPopup
 } from "firebase/auth";
 
 import firebase from "../middleware/firebase";
@@ -125,73 +126,63 @@ export default function Register({ isSignin }) {
   2) Optional fallback: existing Firebase session
   -----------------------------------------
   */
-  // useEffect(() => {
-  //   let cancelled = false;
+  useEffect(() => {
+    let cancelled = false;
 
-  //   const unsubscribe = onAuthStateChanged(firebase, async (user) => {
-  //     try {
-  //       if (!user || cancelled) return;
-  //       if (backendSyncedRef.current) return;
+    const unsubscribe = onAuthStateChanged(firebase, async (user) => {
+      try {
+        if (!user || cancelled) return;
+        if (backendSyncedRef.current) return;
 
-  //       console.log("firebase auth user detected:", user.email);
+        console.log("firebase auth user detected:", user.email);
 
-  //       await syncFirebaseUserToBackend(user);
-  //     } catch (err) {
-  //       console.error("onAuthStateChanged signin error:", err);
-  //       setAlert(
-  //         t("alerts.signInFailedTitle"),
-  //         err.message || t("alerts.signInFailedDesc"),
-  //         "error"
-  //       );
-  //     }
-  //   });
+        await syncFirebaseUserToBackend(user);
+      } catch (err) {
+        console.error("onAuthStateChanged signin error:", err);
+        setAlert(
+          t("alerts.signInFailedTitle"),
+          err.message || t("alerts.signInFailedDesc"),
+          "error"
+        );
+      }
+    });
 
-  //   return () => {
-  //     cancelled = true;
-  //     unsubscribe();
-  //   };
-  // }, [navigate, t]);
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, [navigate, t]);
 
+
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   /*
   -----------------------------------------
   Google and Apple Login
   -----------------------------------------
   */
-  const loginWithGoogle = async () => {
-    try {
-      setIsLoading(true);
-      backendSyncedRef.current = false;
+  
+const loginWithGoogle = async () => {
+  console.log("is mobile : ", isMobile);
+  const provider = new GoogleAuthProvider();
 
-      const provider = new GoogleAuthProvider();
-      await signInWithRedirect(firebase, provider);
-    } catch (err) {
-      console.error("Google login error:", err);
-      setAlert(
-        t("alerts.signInFailedTitle"),
-        err.message || t("alerts.signInFailedDesc"),
-        "error"
-      );
-      setIsLoading(false);
-    }
-  };
+  if (isMobile) {
+    await signInWithRedirect(firebase, provider);
+  } else {
+    const result = await signInWithPopup(firebase, provider);
+    await syncFirebaseUserToBackend(result.user);
+  }
+};
 
-  const loginWithApple = async () => {
-    try {
-      setIsLoading(true);
-      backendSyncedRef.current = false;
+const loginWithApple = async () => {
+  const provider = new OAuthProvider("apple.com");
 
-      const provider = new OAuthProvider("apple.com");
-      await signInWithRedirect(firebase, provider);
-    } catch (err) {
-      console.error("Apple login error:", err);
-      setAlert(
-        t("alerts.signInFailedTitle"),
-        err.message || t("alerts.signInFailedDesc"),
-        "error"
-      );
-      setIsLoading(false);
-    }
-  };
+  if (isMobile) {
+    await signInWithRedirect(firebase, provider);
+  } else {
+    const result = await signInWithPopup(firebase, provider);
+    await syncFirebaseUserToBackend(result.user);
+  }
+};
 
   /*
   -----------------------------------------
