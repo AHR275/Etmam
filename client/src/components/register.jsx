@@ -47,21 +47,13 @@ export default function Register({ isSignin }) {
     setIsSigninCopy(!isSigninCopy);
   };
 
-const [firebaseSessionSynced, setFirebaseSessionSynced] = useState(false);
 
-useEffect(() => {
+  useEffect(() => {
   let cancelled = false;
 
   const unsubscribe = onAuthStateChanged(firebase, async (user) => {
     try {
-      if (cancelled) return;
-
-      if (!user) {
-        setFirebaseSessionSynced(false);
-        return;
-      }
-
-      if (firebaseSessionSynced) return;
+      if (!user || cancelled) return;
 
       console.log("firebase auth user detected:", user.email);
 
@@ -87,7 +79,6 @@ useEffect(() => {
         return;
       }
 
-      setFirebaseSessionSynced(true);
       navigate("/dashboard");
     } catch (err) {
       console.error("onAuthStateChanged signin error:", err);
@@ -103,7 +94,7 @@ useEffect(() => {
     cancelled = true;
     unsubscribe();
   };
-}, [firebaseSessionSynced, navigate, t]);
+}, [navigate, t]);
   /*
   -----------------------------------------
   Handle Firebase redirect result
