@@ -147,7 +147,8 @@ export default function TodayTasksPage() {
 
   const [selectedDate, setSelectedDate] = useState(toDateOnlyISO(new Date()));
   
-   const selectedDateISO = normalizeISODate(selectedDate) || todayStr;
+   const selectedDateISO =
+  normalizeISODate(selectedDate) || toDateOnlyISO(new Date());
 
 
   const isTaskDueOnDate = (task, dateStr) => {
