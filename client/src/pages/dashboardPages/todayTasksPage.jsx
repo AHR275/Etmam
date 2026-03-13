@@ -93,15 +93,7 @@ function intervalOr1(task) {
   return Number.isFinite(n) && n >= 1 ? n : 1;
 }
 
-/**
- * ✅ FIXED anchor logic:
- * For recurring tasks, anchor must be a DATE string ("YYYY-MM-DD").
- * Priority:
- * 1) recurrence_anchor_date
- * 2) recurrence_start_date
- * 3) fallback to selected date's own start (so daily won't disappear)
- * 4) (optional) due_at as date in user tz (only if you want)
- */
+
 
 function normalizeAnchorToDateOnly(value, tz = userTz) {
   if (!value) return null;

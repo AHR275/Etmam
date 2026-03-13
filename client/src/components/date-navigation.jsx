@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Calendar } from "lucide-react";
+import { Calendar } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -7,7 +7,6 @@ function toDateOnlyISO(d) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-// ✅ safer parse: YYYY-MM-DD -> local Date(y, m-1, d)
 function parseISODateOnly(iso) {
   if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
   const [y, m, d] = iso.split("-").map(Number);
@@ -30,75 +29,64 @@ function normalizeToJSDate(selectedDate) {
   return isNaN(d.getTime()) ? new Date() : d;
 }
 
-const getDateOffset = (baseDate, offset) => {
-  const d = new Date(baseDate);
-  d.setDate(d.getDate() + offset);
-  return {
-    year: d.getFullYear(),
-    month: d.getMonth(),
-    day: d.getDate(),
-    dayofWeek: d.getDay(),
-  };
-};
+function buildDates(centerDate, total = 21) {
+  const center = new Date(centerDate);
+  const half = Math.floor(total / 2);
 
-function computeCount() {
-  let copyW = window.innerWidth;
-  let count = 0;
-  while (copyW > 120 && count < 10) {
-    count++;
-    copyW -= 100;
-  }
-  return Math.max(1, count);
-}
-
-function buildDates(centerDate) {
-  const count = computeCount();
-  const centerIndex = Math.floor(count / 2);
-  return Array.from({ length: count }, (_, i) => getDateOffset(centerDate, i - centerIndex));
+  return Array.from({ length: total }, (_, i) => {
+    const d = new Date(center);
+    d.setDate(center.getDate() + i - half);
+    return {
+      year: d.getFullYear(),
+      month: d.getMonth(),
+      day: d.getDate(),
+    };
+  });
 }
 
 export function DateNavigation({ selectedDate, onSelectDate }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const today = useMemo(() => new Date(), []);
   const [centerDate, setCenterDate] = useState(() => normalizeToJSDate(selectedDate));
-  const [DatesState, setDatesState] = useState([]);
-  const [SelectedIndex, setSelectedIndex] = useState(0);
 
   const dateInputRef = useRef(null);
+  const scrollRef = useRef(null);
+  const itemRefs = useRef([]);
+
+  const isRtl = i18n.language === "ar";
+
+  useEffect(() => {
+    const next = normalizeToJSDate(selectedDate);
+    if (toDateOnlyISO(next) !== toDateOnlyISO(centerDate)) {
+      setCenterDate(next);
+    }
+  }, [selectedDate]);
+
+  const dates = useMemo(() => buildDates(centerDate, 21), [centerDate]);
+
+  const selectedIndex = Math.floor(dates.length / 2);
+
+  useEffect(() => {
+    const selectedEl = itemRefs.current[selectedIndex];
+    if (selectedEl) {
+      selectedEl.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
+    }
+  }, [selectedIndex, dates]);
 
   const openDatePicker = () => {
     const el = dateInputRef.current;
     if (!el) return;
 
     if (typeof el.showPicker === "function") {
-      el.showPicker(); // Chrome / Edge
+      el.showPicker();
     } else {
-      el.click(); // Safari / Firefox fallback
+      el.click();
     }
   };
-
-  // sync with parent
-  useEffect(() => {
-    const next = normalizeToJSDate(selectedDate);
-    if (toDateOnlyISO(next) !== toDateOnlyISO(centerDate)) setCenterDate(next);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedDate]);
-
-  useEffect(() => {
-    const arr = buildDates(centerDate);
-    setDatesState(arr);
-    setSelectedIndex(Math.floor(arr.length / 2));
-  }, [centerDate]);
-
-  useEffect(() => {
-    const handleResize = () => {
-      const arr = buildDates(centerDate);
-      setDatesState(arr);
-      setSelectedIndex(Math.floor(arr.length / 2));
-    };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [centerDate]);
 
   const toJSDate = (d) => new Date(d.year, d.month, d.day);
 
@@ -107,52 +95,37 @@ export function DateNavigation({ selectedDate, onSelectDate }) {
     onSelectDate?.(toDateOnlyISO(nextDate));
   };
 
-  const moveCenter = (deltaDays) => {
-    const next = new Date(centerDate);
-    next.setDate(next.getDate() + deltaDays);
-    setCenterAndNotify(next);
-  };
-
   const formatDate = (date, isSelected, isToday) => {
-    const ddate = new Date(date.year, date.month, date.day);
-    const label = ddate.toLocaleString("en-US", { weekday: "short" });
+    const d = new Date(date.year, date.month, date.day);
+    const label = d.toLocaleString(i18n.language === "ar" ? "ar" : "en-US", {
+      weekday: "short",
+    });
 
     return (
       <>
         {isToday && !isSelected && (
-          <div className="w-1.5 h-1.5 bg-green-500 rounded-full mx-auto mt-1" />
+          <div className="mx-auto mt-1 h-1.5 w-1.5 rounded-full bg-green-500 text-green-500" />
         )}
+
         <div className={`text-xs ${isSelected ? "opacity-90" : "text-muted-foreground"}`}>
-          <p style={{ fontSize: "20px", marginBottom: "0px" }}>{date.day}</p>
+          <p className="mb-0 text-[20px]">{date.day}</p>
         </div>
-        <p style={{ fontSize: "10px", marginBottom: "1px", marginTop: "4px" }}>{label}</p>
+
+        <p className="mt-1 text-[10px]">{label}</p>
       </>
     );
   };
 
   return (
-    <div className="flex flex-row items-center justify-between gap-1 md:gap-3 mb-6 w-full">
-      {/* NAV = 75% */}
-      <div className="flex items-center gap-1 md:gap-3 w-[70%] md:w-[80%]">
-        <button
-          onClick={() => moveCenter(-1)}
-          className="p-2 hover:bg-secondary rounded-circle transition-colors"
-          aria-label={t("dashboard.dateNav.previousDay")}
+    <div className="mb-6  flex w-full items-center gap-3">
+      <div className="min-w-0 flex-1">
+        <div
+          ref={scrollRef}
+          className="flex gap-2 pb-3 overflow-x-auto scroll-smooth snap-x snap-mandatory no-scrollbar"
+          dir={isRtl ? "rtl" : "ltr"}
         >
-          {
-            localStorage.getItem("lang")==="ar"?
-            <ChevronRight className="w-5 h-5" />:
-            <ChevronLeft className="w-5 h-5" />
-
-          }
-        </button>
-
-        <div className="flex gap-2 flex-1 items-center justify-center">
-          {DatesState.map((date, index) => {
-            if (!date) return null;
-
-            const isSelected = SelectedIndex === index;
-
+          {dates.map((date, index) => {
+            const isSelected = selectedIndex === index;
             const isToday =
               today.getFullYear() === date.year &&
               today.getMonth() === date.month &&
@@ -160,20 +133,21 @@ export function DateNavigation({ selectedDate, onSelectDate }) {
 
             return (
               <button
-                key={index}
+                key={`${date.year}-${date.month}-${date.day}`}
+                ref={(el) => (itemRefs.current[index] = el)}
                 onClick={() => setCenterAndNotify(toJSDate(date))}
-                className={`flex-1 px-1 py-3 rounded-circle border transition-all ${
+                className={`snap-center shrink-0 rounded-circle border transition-all duration-200 ${
                   isSelected
                     ? isToday
-                      ? "bg-green-500 text-[var(--primary0-foreground)] border-green-500 shadow-sm"
-                      : "bg-[var(--primary0)] text-[var(--primary0-foreground)] border-primary shadow-sm"
+                      ? "border-green-500 bg-green-500 text-[var(--primary0-foreground)] shadow-sm"
+                      : "border-primary bg-[var(--primary0)] text-[var(--primary0-foreground)] shadow-sm"
                     : "border-border hover:bg-secondary"
-                }`}
+                }
+                  ${isToday && !isSelected?"text-green-500":''}                
+                `}
                 style={{
-                  maxWidth: "70px",
-                  minWidth: "70px",
-                  maxHeight: "70px",
-                  minHeight: "70px",
+                  width: "70px",
+                  height: "70px",
                   paddingTop: "5px",
                 }}
                 aria-label={t("dashboard.dateNav.selectDay")}
@@ -183,22 +157,9 @@ export function DateNavigation({ selectedDate, onSelectDate }) {
             );
           })}
         </div>
-
-        <button
-          onClick={() => moveCenter(1)}
-          className="p-2 hover:bg-secondary rounded-circle transition-colors"
-          aria-label={t("dashboard.dateNav.nextDay")}
-        >
-        {   localStorage.getItem("lang")==="ar"?
-          <ChevronLeft className="w-5 h-5" />
-          :
-          <ChevronRight className="w-5 h-5" />
-          }
-        </button>
       </div>
 
-      {/* PICKER */}
-      <div className="w-fit flex items-center justify-end">
+      <div className="flex w-fit items-center justify-end">
         <input
           ref={dateInputRef}
           type="date"
@@ -213,10 +174,10 @@ export function DateNavigation({ selectedDate, onSelectDate }) {
         <button
           type="button"
           onClick={openDatePicker}
-          className="p-2 border border-border rounded-circle hover:bg-secondary transition-colors"
+          className="rounded-circle border border-border p-2 transition-colors hover:bg-secondary"
           aria-label={t("dashboard.dateNav.openCalendar")}
         >
-          <Calendar className="w-5 h-5" />
+          <Calendar className="h-5 w-5" />
         </button>
       </div>
     </div>

@@ -1,21 +1,37 @@
-import { useState } from "react";
-import {SERVER_URL} from "../middleware/config.js"
+import { useState, useRef } from "react";
+import { SendHorizontal, Sparkles } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { SERVER_URL } from "../middleware/config.js";
 
 export default function MutemInput() {
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState("");
+  const textareaRef = useRef(null);
+
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === "ar";
+
+  function autoResize(el) {
+    if (!el) return;
+
+    el.style.height = "auto";
+
+    const maxHeight = 380;
+    const newHeight = Math.min(el.scrollHeight, maxHeight);
+
+    el.style.height = `${newHeight}px`;
+    el.style.overflowY = el.scrollHeight > maxHeight ? "auto" : "hidden";
+  }
+
+  function handleChange(e) {
+    setText(e.target.value);
+    autoResize(e.target);
+  }
 
   async function handleSubmit(e) {
-    e.preventDefault();
-    setError("");
-    setResult(null);
+    e?.preventDefault?.();
 
-    if (!text.trim()) {
-      setError("Please enter a task request.");
-      return;
-    }
+    if (!text.trim() || loading) return;
 
     try {
       setLoading(true);
@@ -24,113 +40,89 @@ export default function MutemInput() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          // Replace with your real auth flow
-          "x-user-id": "YOUR_USER_UUID",
         },
-         
         credentials: "include",
         body: JSON.stringify({
-          text,
+          text: text.trim(),
           timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok || !data.ok) {
-        throw new Error(data.error || "Failed to create tasks.");
+        throw new Error(data?.error || t("mutemInput.failedToCreateTasks", "Failed to create tasks."));
       }
 
-      setResult(data);
       setText("");
+
+      if (textareaRef.current) {
+        textareaRef.current.style.height = "auto";
+        textareaRef.current.style.overflowY = "hidden";
+      }
     } catch (err) {
-      setError(err.message || "Something went wrong.");
+      console.error("Mutem error:", err);
     } finally {
       setLoading(false);
     }
   }
 
+  function handleKeyDown(e) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSubmit();
+    }
+  }
+
   return (
-    <div className="w-full max-w-2xl rounded-2xl border p-4 shadow-sm bg-white">
-      <h2 className="text-xl font-semibold mb-2">Create tasks with Mutem</h2>
-      <p className="text-sm text-gray-600 mb-4">
-        Example: “Tomorrow at 8pm pay rent and email landlord, and every Monday
-        go to the gym at 7am.”
-      </p>
+    <form
+      onSubmit={handleSubmit}
+      className={`flex items-end gap-3 w-full rounded-[24px] border border-[var(--border)] bg-[var(--card)] p-3 shadow-sm`}
+      dir={isRtl ? "rtl" : "ltr"}
+    >
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--primary0)]/10 text-[var(--primary0)]">
+        <Sparkles size={20} />
+      </div>
 
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          rows={5}
-          placeholder="Type your task request..."
-          className="w-full rounded-xl border p-3 outline-none focus:ring"
-        />
+      <textarea
+        ref={textareaRef}
+        value={text}
+        onChange={handleChange}
+        onKeyDown={handleKeyDown}
+        rows={1}
+        placeholder={t("mutemInput.placeholder", "Ask Mutem to create tasks...")}
+        className={`
+          flex-1
+          resize-none
+          min-h-[44px]
+          max-h-[380px]
+          w-full
+          rounded-2xl
+          border border-[var(--border)]
+          bg-[var(--background)]
+          px-4 py-3
+          text-[var(--foreground)]
+          outline-none
+          transition
+          focus:border-[var(--primary0)]
+          focus:ring-2
+          focus:ring-[var(--primary0)]/20
+          overflow-hidden
+          ${isRtl ? "text-right" : "text-left"}
+        `}
+      />
 
-        <div className="flex items-center gap-3">
-          <button
-            type="submit"
-            disabled={loading}
-            className="rounded-xl px-4 py-2 bg-black text-white disabled:opacity-60"
-          >
-            {loading ? "Creating..." : "Create tasks"}
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              setText(
-                "Tomorrow at 8pm pay rent and email landlord, and every Monday and Wednesday go to the gym at 7am"
-              )
-            }
-            className="rounded-xl px-4 py-2 border"
-          >
-            Fill example
-          </button>
-        </div>
-      </form>
-
-      {error ? (
-        <div className="mt-4 rounded-xl border border-red-300 bg-red-50 p-3 text-red-700">
-          {error}
-        </div>
-      ) : null}
-
-      {result?.tasks?.length ? (
-        <div className="mt-5 space-y-3">
-          <h3 className="font-semibold">
-            Created {result.created_count} task
-            {result.created_count > 1 ? "s" : ""}
-          </h3>
-
-          {result.tasks.map((task) => (
-            <div key={task.id} className="rounded-xl border p-3">
-              <div className="font-medium">{task.title}</div>
-
-              <div className="mt-1 text-sm text-gray-600">
-                Type: {task.type}
-              </div>
-
-              {task.due_at ? (
-                <div className="text-sm text-gray-600">
-                  Due: {new Date(task.due_at).toLocaleString()}
-                </div>
-              ) : null}
-
-              {task.recurrence_frequency ? (
-                <div className="text-sm text-gray-600">
-                  Recurs: every {task.recurrence_interval}{" "}
-                  {task.recurrence_frequency}
-                </div>
-              ) : null}
-
-              {task.description ? (
-                <div className="mt-2 text-sm">{task.description}</div>
-              ) : null}
-            </div>
-          ))}
-        </div>
-      ) : null}
-    </div>
+      <button
+        type="submit"
+        disabled={loading || !text.trim()}
+        aria-label={t("mutemInput.send", "Send")}
+        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2 bg-[var(--primary0)] text-white transition hover:opacity-90 disabled:opacity-50"
+      >
+        <SendHorizontal
+  size={18}
+  style={isRtl ? { transform: "scaleX(-1)" } : undefined}
+/>
+      </button>
+    </form>
   );
 }

@@ -619,7 +619,10 @@ useEffect(() => {
 
   return (
     
-      <div className="min-h-screen bg-background text-foreground overflow-hidden">
+      <div className="min-h-screen bg-background text-foreground overflow-hidden"
+        
+
+      >
         <LoadingScreen show={isLoading} />
         {isEmailVerficationDialogOpen && (
           <VerificationEmailDialog

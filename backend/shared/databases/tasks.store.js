@@ -176,7 +176,7 @@ async function createSubtasks(client, taskId, subtasks = []) {
 
     await client.query(
       `
-      INSERT INTO subtasks (task_id, title, description)
+      INSERT INTO sub_tasks (task_id, title, description)
       VALUES ($1, $2, $3)
       `,
       [taskId, title, description]

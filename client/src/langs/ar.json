@@ -317,6 +317,32 @@
     "signUpSuccessDesc": "تم إنشاء حسابك بنجاح. يمكنك الآن تسجيل الدخول.",
 
     "passwordDoesNotMatchDesc": "كلمتا المرور غير متطابقتين."
-  }
+  }, 
+"dashboardIndex": {
+  "welcomeBack": "مرحباً بعودتك، {{name}}",
+  "there": "هناك",
+  "simpleSubtitle": "نظرة سريعة على ما يهمك الآن.",
+
+  "todayOverview": "مهام اليوم",
+  "todayOverviewSubtitle": "تم إنجاز {{completed}} من أصل {{total}}",
+
+  "streaks": "سلسلة الإنجاز",
+  "streakValue": "{{current}} / {{best}}",
+  "streaksSubtitle": "الحالية {{current}} • الأفضل {{best}}",
+
+  "nearestUpcoming": "أقرب مهمة قادمة",
+  "noUpcomingTask": "لا توجد مهام قادمة",
+  "allCaughtUp": "أحسنت! لا توجد مهام حالياً.",
+
+  "highPriority": "مهام عالية الأولوية",
+  "highPrioritySubtitle": "{{count}} مهمة عالية الأولوية غير مكتملة",
+
+  "anyTime": "في أي وقت"
+}, 
+"mutemInput": {
+  "placeholder": "اطلب من مُتِم إنشاء مهام...",
+  "send": "إرسال",
+  "failedToCreateTasks": "فشل في إنشاء المهام."
+}
 
 }
