@@ -6,6 +6,8 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 // import pool from "./db.js";
+
+// routes
 import TasksRoutes from "./routes/tasks.routes.js";
 import UsersRoutes from "./routes/users.routes.js";
 import CategoriesRoutes from "./routes/categories.routes.js";
@@ -13,6 +15,7 @@ import EvaluationRoutes from "./routes/evaluations.routes.js";
 import CompletionsRoutes from "./routes/completions.routes.js";
 import SubTasksRoutes from "./routes/subTasks.routes.js"; 
 import verificationsRoutes from "./routes/verfications.routes.js";
+import MutemRoutes from "./routes/mutem.routes.js";
 
 import { requireAuth } from "./middleware/checkAuth.js";
 import { fileURLToPath } from "url";
@@ -74,7 +77,7 @@ app.set("trust proxy", 1);
 app.use(cors(corsOptions));
 app.options(/.*/, cors(corsOptions));
 app.use(express.json());
-
+  
 app.use("/tasks", TasksRoutes);
 app.use("/sub_tasks", SubTasksRoutes);
 app.use("/users", UsersRoutes);
@@ -82,6 +85,7 @@ app.use("/categories", CategoriesRoutes);
 app.use("/evaluations", EvaluationRoutes);
 app.use("/completions", CompletionsRoutes);
 app.use("/verifications", verificationsRoutes);
+app.use("/mutem", MutemRoutes);
 
 // console.log( "vite app url  : ", ENV.VITE_API_URL);
 // console.log( "env database url : ", ENV.DATABASE_URL);

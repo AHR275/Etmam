@@ -77,6 +77,7 @@
     "title": "الأقسام",
     "main": "الرئيسية",
     "sections": {
+      "index":"الصفحة الرئيسية",
       "todayTasks": "مهام اليوم",
       "weeklyTasks": "المهام الأسبوعية",
       "monthlyTasks": "المهام الشهرية",

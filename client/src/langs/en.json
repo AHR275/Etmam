@@ -77,6 +77,8 @@
     "title": "Sections",
     "main": "Home",
     "sections": {
+      "index":"Home Page",
+
       "todayTasks": "Today's tasks",
       "weeklyTasks": "Weekly tasks",
       "monthlyTasks": "Monthly tasks",

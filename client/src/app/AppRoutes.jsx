@@ -12,12 +12,14 @@ import Forbidden from "../pages/forbidden";
 import Profile from "../pages/profile";
 
 // dashborad pages 
-import TodayTasks from "../pages/pages/todayTasksPage";
-import EvaluationTracker from "../pages/pages/evaluationTrackerPage";
-import WeeklyTasks from "../pages/pages/weeklyTasksPage";
-import MonthlyTasks from "../pages/pages/monthlyTasksPage";
-import CategoryTasks from "../pages/pages/categoryTasksPage";
-import CategoriesTasks from "../pages/pages/CategoriesTasksPage"; 
+import TodayTasks from "../pages/dashboardPages/todayTasksPage";
+import EvaluationTracker from "../pages/dashboardPages/evaluationTrackerPage";
+import WeeklyTasks from "../pages/dashboardPages/weeklyTasksPage";
+import MonthlyTasks from "../pages/dashboardPages/monthlyTasksPage";
+import CategoryTasks from "../pages/dashboardPages/categoryTasksPage";
+import CategoriesTasks from "../pages/dashboardPages/CategoriesTasksPage"; 
+import Index from "../pages/dashboardPages/indexPage";
+
 export default function AppRoutes() {
   return (
     <Routes>
@@ -29,7 +31,8 @@ export default function AppRoutes() {
       {/* protected: any logged-in user */}
       <Route element={<RequireAuth />}>
         <Route path="/dashboard" element={<Dashboard />} >
-          <Route index element={<TodayTasks />} />
+          <Route index element={<Index />} />
+          <Route path="today" element={<TodayTasks />} />
           <Route path="evaluation" element={<EvaluationTracker />} />
           <Route path="weekly" element={<WeeklyTasks />} />
           <Route path="monthly" element={<MonthlyTasks />} />
