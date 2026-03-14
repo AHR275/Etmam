@@ -1,4 +1,5 @@
 import { useContext, useMemo } from "react";
+// import {}
 import {
   CheckCircle2,
   Flame,
@@ -141,6 +142,7 @@ export default function Index() {
 
           <InfoCard
             icon={Flame}
+            
             title={t("dashboardIndex.streaks", "Streaks")}
             value={t("dashboardIndex.streakValue", {
               current: user?.streak_current || 0,
