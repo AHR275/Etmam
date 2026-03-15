@@ -16,6 +16,7 @@ import CompletionsRoutes from "./routes/completions.routes.js";
 import SubTasksRoutes from "./routes/subTasks.routes.js"; 
 import verificationsRoutes from "./routes/verfications.routes.js";
 import MutemRoutes from "./routes/mutem.routes.js";
+import UplaodsRoutes from "./routes/uploads.routes.js";
 
 import { requireAuth } from "./middleware/checkAuth.js";
 import { fileURLToPath } from "url";
@@ -86,31 +87,13 @@ app.use("/evaluations", EvaluationRoutes);
 app.use("/completions", CompletionsRoutes);
 app.use("/verifications", verificationsRoutes);
 app.use("/mutem", MutemRoutes);
+app.use("/uploads", UplaodsRoutes);
 
-// console.log( "vite app url  : ", ENV.VITE_API_URL);
-// console.log( "env database url : ", ENV.DATABASE_URL);
-
-
-
-// check if user is already signed in 
-// app.post("/profile", requireAuth, async (req, res) => {
-//   console.log("whaaaaat ")
-//   const userId = req.user.userId;
-//   const user = await pool.query(
-//     "SELECT id, username, email FROM users WHERE id = $1",
-//     [userId]
-//   );
-
-//   return res.json(user.rows[0]);
-// });
-// app.get("/health", async (req, res) => {
-//   try {
-//     await pool.query("SELECT 1");
-//     res.json({ ok: true, db: "connected" });
-//   } catch (err) {
-//     res.status(500).json({ ok: false, db: "not connected", error: err.message });
-//   }
-// }); 
+console.log("R2_ENDPOINT:", ENV.R2_ENDPOINT);
+console.log("R2_ACCESS_KEY_ID exists:", !!ENV.R2_ACCESS_KEY);
+console.log("R2_SECRET_ACCESS_KEY exists:", !!ENV.R2_SECRET_KEY);
+console.log("R2_publick key exists:", !!ENV.R2_PUBLIC_URL);
+console.log("R2_BUCKET:", ENV.R2_BUCKET);
 
 
 const PORT =ENV.PORT ||5122; 

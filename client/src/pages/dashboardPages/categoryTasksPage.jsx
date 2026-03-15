@@ -6,7 +6,7 @@ import { useSearchParams ,useParams } from "react-router-dom";
 import { TasksContext } from "../../contexts/dashboardContexts";
 
 
-import { TaskList } from "../../components/task-list";
+import { TaskList } from "../../components/taskComps/task-list";
 import { AddActions } from "../../components/addActions";
 
 

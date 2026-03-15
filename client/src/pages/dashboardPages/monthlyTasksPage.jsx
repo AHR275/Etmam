@@ -6,7 +6,7 @@ import { Plus } from "lucide-react";
 import { TasksContext } from "../../contexts/dashboardContexts";
 
 
-import { TaskList } from "../../components/task-list";
+import { TaskList } from "../../components/taskComps/task-list";
 import { AddActions } from "../../components/addActions";
 
 

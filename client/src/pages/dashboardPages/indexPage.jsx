@@ -1,4 +1,6 @@
 import { useContext, useMemo } from "react";
+
+import { useNavigate } from "react-router-dom";
 // import {}
 import {
   CheckCircle2,
@@ -12,9 +14,12 @@ import { useTranslation } from "react-i18next";
 import MutemInput from "../../components/mutem";
 import { TasksContext } from "../../contexts/dashboardContexts";
 
-function InfoCard({ icon: Icon, title, value, subtitle }) {
+function InfoCard({ icon: Icon, title, value, subtitle, to  }) {
+  const navigate = useNavigate();
   return (
-    <div className="rounded-[28px] border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm">
+    <div className="rounded-[28px] border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm"
+    onClick={()=>{navigate(to)}}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm text-[var(--muted-foreground)]">{title}</p>
@@ -63,6 +68,7 @@ function getUpcomingTimeLabel(task, language) {
 export default function Index() {
   const { t, i18n } = useTranslation();
   const ctx = useContext(TasksContext);
+  const nevigate = useNavigate();
 
   const { user, tasks = [], toYMDInTZ, userTimeZone } = ctx || {};
 
@@ -131,6 +137,7 @@ export default function Index() {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 mb-[120px]">
           <InfoCard
             icon={CheckCircle2}
+            to={"/today"}
             title={t("dashboardIndex.todayOverview", "Today's tasks")}
             value={`${todayCompletedCount}/${todayTasks.length}`}
             subtitle={t("dashboardIndex.todayOverviewSubtitle", {
@@ -142,6 +149,7 @@ export default function Index() {
 
           <InfoCard
             icon={Flame}
+            onClick={()=>{nevigate("/evaluation")}}
             
             title={t("dashboardIndex.streaks", "Streaks")}
             value={t("dashboardIndex.streakValue", {
@@ -158,6 +166,8 @@ export default function Index() {
 
           <InfoCard
             icon={Clock3}
+            onClick={()=>{nevigate("/today")}}
+
             title={t("dashboardIndex.nearestUpcoming", "Nearest upcoming")}
             value={nearestUpcomingTask?.title || t("dashboardIndex.noUpcomingTask", "No upcoming task")}
             subtitle={

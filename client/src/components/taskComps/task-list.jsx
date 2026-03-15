@@ -1,10 +1,10 @@
 import { Plus } from "lucide-react";
 import { TaskCard } from "./task-card";
-import { DateNavigation } from "./date-navigation";
+import { DateNavigation } from "../date-navigation";
 // import ev from "./evaluationTracker";
-import EvaluationTracker from "../pages/dashboardPages/evaluationTrackerPage";
+import EvaluationTracker from "../../pages/dashboardPages/evaluationTrackerPage";
 import { useContext, useMemo } from "react";
-import { TasksContext } from "../contexts/dashboardContexts";
+import { TasksContext } from "../../contexts/dashboardContexts";
 
 
 /**

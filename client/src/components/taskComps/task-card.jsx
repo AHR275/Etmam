@@ -1,7 +1,10 @@
 import { Edit2, Trash2, Clock, Calendar, Bell, CheckCircle2, Circle } from "lucide-react";
 import { useContext, useState } from "react";
-import { TasksContext } from "../contexts/dashboardContexts";
+import { TasksContext } from "../../contexts/dashboardContexts";
 import SubTasks from "./subTasks";
+import TaskAttachments from "./taskAttachments";
+import TaskDetailsPanels from "./taskDetailsPanels";
+
 
 const difficultyColors = {
   easy: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
@@ -14,6 +17,8 @@ const importanceColors = {
   medium: "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300",
   high: "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300",
 };
+
+
 
 function toISODateOnly(d) {
   const pad = (n) => String(n).padStart(2, "0");
@@ -147,7 +152,7 @@ function weekdayLabelFromDbValue(dbDay) {
 }
 
 export function TaskCard({ task, selectedDate }) {
-  const { openEditTaskDialog, deleteTask, toggleComplete, categories } = useContext(TasksContext);
+  const { openEditTaskDialog, deleteTask, toggleComplete, categories,handleAttachFileToTask ,handleDeleteFileFromTask} = useContext(TasksContext);
 
   const category = categories.find((c) => c.id === task.category_id);
 
@@ -220,6 +225,8 @@ export function TaskCard({ task, selectedDate }) {
     return `${task.reminder_before_minutes} min before`;
   };
 
+
+
   const today = toISODateOnly(new Date()); // kept
   void today; // avoid lint unused if you don't use it elsewhere
 
@@ -254,9 +261,28 @@ export function TaskCard({ task, selectedDate }) {
     return `rgba(${rp}, ${gp}, ${bp}, 225)`;
   };
 
+
+  const borderWidth = () =>{
+  if(task.difficulty==='hard')return "4px"
+  else if(task.difficulty==='medium')return "3px"
+  else if(task.difficulty==='easy')return "2px"
+
+}
+const borderColor = () =>{
+  if(task.importance==='high')return category ? hexToRgba(category.color, 0.8) : undefined;
+  else if(task.importance==='medium')return category ? hexToRgba(category.color, 0.5) : undefined;
+  else if(task.importance==='low')return  category ? hexToRgba(category.color, 0.3) : undefined;
+
+}
+
+
+
+
+  
+
   // Get background color based on category
   const backgroundColor = category ? hexToRgba(category.color, 0.2) : undefined;
-  const borderColor = category ? hexToRgba(category.color, 0.5) : undefined;
+  // const borderColor = category ? hexToRgba(category.color, 0.5) : undefined;
 
   const timeText = getTimeText();
   const reminderText = getReminderText();
@@ -266,32 +292,37 @@ export function TaskCard({ task, selectedDate }) {
   return (
     
       <div
-        className={`border rounded-2 py-2 px-3 md:p-5 shadow-sm
+        className={` rounded-2 py-2 px-3 md:p-5 shadow-sm
         transition-all duration-300 ease-in-out overflow-hidden
         ${open ? "h-fit py-5" : "max-h-[50px]"}
-        ${isCompleted ? "opacity-60" : ""}`}
+        ${isCompleted ? "opacity-60" : ""}`
+        
+      
+      
+      }
         style={{
           backgroundColor,
-          borderColor,
-          borderWidth: "3px",
+          borderColor:borderColor(),
+          borderWidth:borderWidth(),
         }}
       >
         <div className="flex items-start gap-2 md:gap-4">
-          {/* Completion checkbox */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleComplete(task.id, task.completedDates, normalizedSelectedDate);
-            }}
-            className="mt-1 text-muted-foreground hover:text-primary transition-colors flex-shrink-0"
-            aria-label={isCompleted ? "Mark as incomplete" : "Mark as complete"}
-          >
-            {isCompleted ? <CheckCircle2 className="w-6 h-6 text-primary" /> : <Circle className="w-6 h-6" />}
-          </button>
+
 
           <div className="flex-1 min-w-0">
            <div className="flex items-start gap-3 mb-2">
+            {/* Completion checkbox */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleComplete(task.id, task.completedDates, normalizedSelectedDate);
+              }}
+              className="mt-1 text-muted-foreground hover:text-primary transition-colors flex-shrink-0"
+              aria-label={isCompleted ? "Mark as incomplete" : "Mark as complete"}
+            >
+              {isCompleted ? <CheckCircle2 className="w-6 h-6 text-primary" /> : <Circle className="w-6 h-6" />}
+            </button>
             <button
               className="flex-1 min-w-0"
               type="button"
@@ -336,8 +367,9 @@ export function TaskCard({ task, selectedDate }) {
 
             {task.description && <p className="text-muted-foreground mb-4">{task.description}</p>}
 
-            {/* sub tasks */}
-            <SubTasks subTasks={task.subTasks} selectedDate={normalizedSelectedDate} task_id={task.id} />
+       
+            <TaskDetailsPanels normalizedSelectedDate={normalizedSelectedDate} task={task}/>
+
 
             {/* Task metadata */}
             <div className="space-y-2 mb-4">

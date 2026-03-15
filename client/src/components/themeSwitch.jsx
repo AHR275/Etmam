@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Sun, Moon } from "lucide-react";
 export default function ThemeSwitch(){
-    const [isDark,setIsDark]= useState(localStorage.getItem("isDark")===true?true:false)
+    const [isDark,setIsDark]= useState(localStorage.getItem("isDark")==='true'?true:false)
     const toggleTheme = () => {
     setIsDark((v) => !v);
     localStorage.setItem("isDark", !isDark);

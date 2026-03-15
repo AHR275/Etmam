@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { TasksContext } from "../../contexts/dashboardContexts";
-import { TaskList } from "../../components/task-list";
+import { TaskList } from "../../components/taskComps/task-list";
 import { AddActions } from "../../components/addActions";
 
 function toDateOnlyISO(d) {

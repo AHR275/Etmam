@@ -6,8 +6,8 @@ import { useLocation } from "react-router-dom";
 import { TasksContext } from "../../contexts/dashboardContexts";
 
 import { DateNavigation } from "../../components/date-navigation";
-import { TaskCard } from "../../components/task-card";
-import { TaskList } from "../../components/task-list";
+// import { TaskCard } from "../../components/task-card";
+import { TaskList } from "../../components/taskComps/task-list";
 import { AddActions } from "../../components/addActions";
 
 const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
