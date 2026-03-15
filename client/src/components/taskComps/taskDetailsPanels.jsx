@@ -78,6 +78,7 @@ export default function TaskDetailsPanels({
             attachments={task.attachments || []}
             handleAttachFileToTask={handleAttachFileToTask}
             onRemoveFile={handleDeleteFileFromTask}
+            taskId={task.id}
           />
        
       </div>

@@ -107,7 +107,7 @@ export function DateNavigation({ selectedDate, onSelectDate }) {
           <div className="mx-auto mt-1 h-1.5 w-1.5 rounded-full bg-green-500 text-green-500" />
         )}
 
-        <div className={`text-xs ${isSelected ? "opacity-90" : "text-muted-foreground"}`}>
+        <div className={`text-xs ${isSelected ? "opacity-90" : ""}`}>
           <p className="mb-0 text-[20px]">{date.day}</p>
         </div>
 
@@ -141,7 +141,7 @@ export function DateNavigation({ selectedDate, onSelectDate }) {
                     ? isToday
                       ? "border-green-500 bg-green-500 text-[var(--primary0-foreground)] shadow-sm"
                       : "border-primary bg-[var(--primary0)] text-[var(--primary0-foreground)] shadow-sm"
-                    : "border-border hover:bg-secondary"
+                    : "border-border bg-muted-foreground text-white hover:bg-secondary"
                 }
                   ${isToday && !isSelected?"text-green-500":''}                
                 `}

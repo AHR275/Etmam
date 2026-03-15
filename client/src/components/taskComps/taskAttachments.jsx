@@ -82,6 +82,7 @@ export default function TaskAttachments({
   disabled = false,
   uploading = false,
   allowMultiple = false,
+  taskId, 
   
   emptyText = "No attached files yet.",
 }) {
@@ -99,10 +100,10 @@ export default function TaskAttachments({
 
       if (allowMultiple) {
         for (const file of files) {
-          await handleAttachFileToTask(file);
+          await handleAttachFileToTask(taskId, file);
         }
       } else {
-        await handleAttachFileToTask(files[0]);
+        await handleAttachFileToTask(taskId,files[0]);
       }
     } catch (error) {
       console.error("Attach file failed:", error);
