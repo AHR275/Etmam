@@ -166,7 +166,7 @@ export default function TaskAttachments({
                 {onRemoveFile ? (
                   <button
                     type="button"
-                    onClick={() => onRemoveFile(file)}
+                    onClick={() => onRemoveFile(fileId)}
                     className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-2 transition-colors"
                     aria-label={`Remove ${fileName}`}
                   >
