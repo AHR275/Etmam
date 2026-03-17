@@ -12,6 +12,8 @@ import {
 import { useTranslation } from "react-i18next";
 
 import MutemInput from "../../components/mutem";
+import MutemPanel from "../../components/mutem/mutem-panel";
+import MutemWelcomeCard from "../../components/mutem/mutem-welcome-card";
 import { TasksContext } from "../../contexts/dashboardContexts";
 
 function InfoCard({ icon: Icon, title, value, subtitle, to  }) {
@@ -68,17 +70,21 @@ function getUpcomingTimeLabel(task, language) {
 export default function Index() {
   const { t, i18n } = useTranslation();
   const ctx = useContext(TasksContext);
-  const nevigate = useNavigate();
 
   const { user, tasks = [], toYMDInTZ, userTimeZone } = ctx || {};
 
-  const todayYmd = useMemo(() => getTodayYmd(toYMDInTZ, userTimeZone), [toYMDInTZ, userTimeZone]);
+  const todayYmd = useMemo(
+    () => getTodayYmd(toYMDInTZ, userTimeZone),
+    [toYMDInTZ, userTimeZone]
+  );
 
   const todayTasks = useMemo(() => {
     return (tasks || []).filter((task) => {
       if (task?.type === "one_time") {
         if (!task?.due_at) return false;
-        const dueYmd = toYMDInTZ ? toYMDInTZ(task.due_at, userTimeZone) : String(task.due_at).slice(0, 10);
+        const dueYmd = toYMDInTZ
+          ? toYMDInTZ(task.due_at, userTimeZone)
+          : String(task.due_at).slice(0, 10);
         return dueYmd === todayYmd;
       }
 
@@ -95,20 +101,24 @@ export default function Index() {
   }, [tasks, todayYmd, toYMDInTZ, userTimeZone]);
 
   const todayCompletedCount = useMemo(() => {
-    return todayTasks.filter((task) => isCompletedOnDate(task, todayYmd, toYMDInTZ, userTimeZone)).length;
+    return todayTasks.filter((task) =>
+      isCompletedOnDate(task, todayYmd, toYMDInTZ, userTimeZone)
+    ).length;
   }, [todayTasks, todayYmd, toYMDInTZ, userTimeZone]);
 
   const nearestUpcomingTask = useMemo(() => {
     const now = Date.now();
 
-    return (tasks || [])
-      .filter((task) => {
-        if (!task?.due_at) return false;
-        const time = new Date(task.due_at).getTime();
-        if (Number.isNaN(time) || time < now) return false;
-        return !isCompletedOnDate(task, todayYmd, toYMDInTZ, userTimeZone);
-      })
-      .sort((a, b) => new Date(a.due_at).getTime() - new Date(b.due_at).getTime())[0] || null;
+    return (
+      (tasks || [])
+        .filter((task) => {
+          if (!task?.due_at) return false;
+          const time = new Date(task.due_at).getTime();
+          if (Number.isNaN(time) || time < now) return false;
+          return !isCompletedOnDate(task, todayYmd, toYMDInTZ, userTimeZone);
+        })
+        .sort((a, b) => new Date(a.due_at).getTime() - new Date(b.due_at).getTime())[0] || null
+    );
   }, [tasks, todayYmd, toYMDInTZ, userTimeZone]);
 
   const highPriorityOpenCount = useMemo(() => {
@@ -120,82 +130,82 @@ export default function Index() {
   }, [tasks, todayYmd, toYMDInTZ, userTimeZone]);
 
   return (
-    <div className="min-h-screen bg-[var(--background)] px-3 py-4 sm:px-5 lg:px-7 pb-36">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-5">
-          <h1 className="text-3xl font-black tracking-tight text-[var(--foreground)] sm:text-4xl">
-            {t("dashboardIndex.welcomeBack", {
-              name: user?.username || user?.name || t("dashboardIndex.there", "there"),
-              defaultValue: `Welcome back, ${user?.username || user?.name || "there"}`,
-            })}
-          </h1>
-          <p className="mt-2 text-sm text-[var(--muted-foreground)] sm:text-base">
-            {t("dashboardIndex.simpleSubtitle", "A quick view of what matters right now.")}
-          </p>
-        </div>
+    <>
+      <div className=" bg-[var(--background)] px-3 py-4 sm:px-5 lg:px-7  mb-10">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-5 md:mb-10 sm:mb-9">
+            <h1 className="text-3xl font-black tracking-tight text-[var(--foreground)] sm:text-4xl">
+              {t("dashboardIndex.welcomeBack", {
+                name: user?.username || user?.name || t("dashboardIndex.there", "there"),
+                defaultValue: `Welcome back, ${user?.username || user?.name || "there"}`,
+              })}
+            </h1>
+            <p className="mt-2 text-sm text-[var(--muted-foreground)] sm:text-base">
+              {t("dashboardIndex.simpleSubtitle", "A quick view of what matters right now.")}
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 mb-[120px]">
-          <InfoCard
-            icon={CheckCircle2}
-            to={"/today"}
-            title={t("dashboardIndex.todayOverview", "Today's tasks")}
-            value={`${todayCompletedCount}/${todayTasks.length}`}
-            subtitle={t("dashboardIndex.todayOverviewSubtitle", {
-              completed: todayCompletedCount,
-              total: todayTasks.length,
-              defaultValue: `${todayCompletedCount} done out of ${todayTasks.length}`,
-            })}
-          />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <InfoCard
+              icon={CheckCircle2}
+              to="/today"
+              title={t("dashboardIndex.todayOverview", "Today's tasks")}
+              value={`${todayCompletedCount}/${todayTasks.length}`}
+              subtitle={t("dashboardIndex.todayOverviewSubtitle", {
+                completed: todayCompletedCount,
+                total: todayTasks.length,
+                defaultValue: `${todayCompletedCount} done out of ${todayTasks.length}`,
+              })}
+            />
 
-          <InfoCard
-            icon={Flame}
-            onClick={()=>{nevigate("/evaluation")}}
-            
-            title={t("dashboardIndex.streaks", "Streaks")}
-            value={t("dashboardIndex.streakValue", {
-              current: user?.streak_current || 0,
-              best: user?.streak_best || 0,
-              defaultValue: `${user?.streak_current || 0} / ${user?.streak_best || 0}`,
-            })}
-            subtitle={t("dashboardIndex.streaksSubtitle", {
-              current: user?.streak_current || 0,
-              best: user?.streak_best || 0,
-              defaultValue: `Current ${user?.streak_current || 0} • Best ${user?.streak_best || 0}`,
-            })}
-          />
+            <InfoCard
+              icon={Flame}
+              to="/evaluation"
+              title={t("dashboardIndex.streaks", "Streaks")}
+              value={t("dashboardIndex.streakValue", {
+                current: user?.streak_current || 0,
+                best: user?.streak_best || 0,
+                defaultValue: `${user?.streak_current || 0} / ${user?.streak_best || 0}`,
+              })}
+              subtitle={t("dashboardIndex.streaksSubtitle", {
+                current: user?.streak_current || 0,
+                best: user?.streak_best || 0,
+                defaultValue: `Current ${user?.streak_current || 0} • Best ${user?.streak_best || 0}`,
+              })}
+            />
 
-          <InfoCard
-            icon={Clock3}
-            onClick={()=>{nevigate("/today")}}
+            <InfoCard
+              icon={Clock3}
+              to="/today"
+              title={t("dashboardIndex.nearestUpcoming", "Nearest upcoming")}
+              value={nearestUpcomingTask?.title || t("dashboardIndex.noUpcomingTask", "No upcoming task")}
+              subtitle={
+                nearestUpcomingTask
+                  ? getUpcomingTimeLabel(nearestUpcomingTask, i18n.language) ||
+                    t("dashboardIndex.anyTime", "Any time")
+                  : t("dashboardIndex.allCaughtUp", "You're all caught up.")
+              }
+            />
 
-            title={t("dashboardIndex.nearestUpcoming", "Nearest upcoming")}
-            value={nearestUpcomingTask?.title || t("dashboardIndex.noUpcomingTask", "No upcoming task")}
-            subtitle={
-              nearestUpcomingTask
-                ? getUpcomingTimeLabel(nearestUpcomingTask, i18n.language) || t("dashboardIndex.anyTime", "Any time")
-                : t("dashboardIndex.allCaughtUp", "You're all caught up.")
-            }
-          />
-
-          <InfoCard
-            icon={Target}
-            title={t("dashboardIndex.highPriority", "High priority")}
-            value={highPriorityOpenCount}
-            subtitle={t("dashboardIndex.highPrioritySubtitle", {
-              count: highPriorityOpenCount,
-              defaultValue: `${highPriorityOpenCount} open high-priority tasks`,
-            })}
-          />
+            <InfoCard
+              icon={Target}
+              to="/today"
+              title={t("dashboardIndex.highPriority", "High priority")}
+              value={highPriorityOpenCount}
+              subtitle={t("dashboardIndex.highPrioritySubtitle", {
+                count: highPriorityOpenCount,
+                defaultValue: `${highPriorityOpenCount} open high-priority tasks`,
+              })}
+            />
+          </div>
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30  border-[var(--border)] bg-[var(--background)]/92 backdrop-blur">
-        <div className="mx-auto max-w-7xl md:max-w-5xl px-3 py-3 sm:px-5 lg:px-7">
-        
-            <MutemInput />
      
+        <div className="mx-auto max-w-7xl md:max-w-5xl px-3 py-3  sm:px-5 lg:px-7">
+          <MutemPanel />
         </div>
-      </div>
-    </div>
+      
+    </>
   );
 }

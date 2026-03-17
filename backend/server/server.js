@@ -94,8 +94,8 @@ console.log("R2_ACCESS_KEY_ID exists:", !!ENV.R2_ACCESS_KEY);
 console.log("R2_SECRET_ACCESS_KEY exists:", !!ENV.R2_SECRET_KEY);
 console.log("R2_publick key exists:", !!ENV.R2_PUBLIC_URL);
 console.log("R2_BUCKET:", ENV.R2_BUCKET);
-
-
+ 
+ 
 const PORT =ENV.PORT ||5122; 
 // console.log(PORT)
 app.listen(PORT,()=>{

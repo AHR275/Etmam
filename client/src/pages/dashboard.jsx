@@ -824,7 +824,9 @@ export default function Dashboard() {
       user,
       isUser,
       tasks,
+      setTasks:()=>setTasks(),
       categories,
+      setCategories:()=>setCategories(),
       dailyEvaluation,
       categoryEvaluation,
       openAddTaskDialog,
@@ -953,7 +955,7 @@ export default function Dashboard() {
           </div>
         </header>
 
-        <main id="main-container" className="flex-1 overflow-y-auto pb-5">
+        <main id="main-container" className="flex-1 overflow-y-auto pb-3">
           <TasksContext.Provider value={tasksCtx}>
             {isInitialLoading ? <DashboardSkeleton /> : <Outlet />}
           </TasksContext.Provider>

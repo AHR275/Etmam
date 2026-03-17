@@ -28,18 +28,18 @@ SubTasksRoutes.post("/",requireAuth, async (req, res) => {
       INSERT INTO sub_tasks (
 
         title,
-        description,
+       
         task_id 
       )
       VALUES (
-        $1,$2,$3
+        $1,$2
       )
       RETURNING *
       `,
       [
       
         title,
-        description,
+       
         task_id
       ]
     );
@@ -72,7 +72,7 @@ SubTasksRoutes.get("/", requireAuth,async (req, res) => {
         id, 
       
         title,
-        description,
+   
         task_id 
 
 
@@ -118,10 +118,10 @@ SubTasksRoutes.patch("/",requireAuth, async (req, res) => {
         
         
         title=$1,
-        description=$2,
+        
         updated_at = Now()
 
-        WHERE id=$3
+        WHERE id=$2
       
 
       RETURNING *
@@ -129,7 +129,7 @@ SubTasksRoutes.patch("/",requireAuth, async (req, res) => {
       [
 
         title,
-        description,
+       
         id
       ]
     );

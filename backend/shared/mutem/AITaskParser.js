@@ -1,11 +1,7 @@
-import OpenAI from "openai";
 import { taskTools } from "./taskTool.js";
 import { buildTaskPrompt } from "./taskPrompt.js";
 
-const groq = new OpenAI({
-  apiKey: process.env.GROQ_API_KEY,
-  baseURL: "https://api.groq.com/openai/v1",
-});
+
 
 function tryParseArgs(rawArgs) {
   if (!rawArgs) return null;
