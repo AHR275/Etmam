@@ -17,7 +17,7 @@ import { useNavigate } from "react-router-dom";
 import SignUp from "./singUp";
 import SignIn from "./signIn";
 import LoadingScreen from "../loadingScreen";
-import Alert from "../alert";
+import Alert from "../baseComps/alert";
 import { useTranslation } from "react-i18next";
 
 import  GoogleSignIn  from "./googleSignIn";

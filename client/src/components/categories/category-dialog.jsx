@@ -29,7 +29,7 @@ export function CategoryDialog({
   onSubmit,
   initialCategory,
   user_id,
-  setIsCategoriesUpdated,
+  
   handleAddCategory,
   handleEditCategory,
 }) {
@@ -65,7 +65,7 @@ export function CategoryDialog({
     } catch (err) {
       console.error("Fetch failed:", err);
     } finally {
-      setIsCategoriesUpdated(false);
+      // setIsCategoriesUpdated(false);
     }
   };
 

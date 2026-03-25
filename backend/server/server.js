@@ -17,6 +17,7 @@ import SubTasksRoutes from "./routes/subTasks.routes.js";
 import verificationsRoutes from "./routes/verfications.routes.js";
 import MutemRoutes from "./routes/mutem.routes.js";
 import UplaodsRoutes from "./routes/uploads.routes.js";
+import PlansRoutes from "./routes/plans.routes.js"
 
 import { requireAuth } from "./middleware/checkAuth.js";
 import { fileURLToPath } from "url";
@@ -88,6 +89,7 @@ app.use("/completions", CompletionsRoutes);
 app.use("/verifications", verificationsRoutes);
 app.use("/mutem", MutemRoutes);
 app.use("/uploads", UplaodsRoutes);
+app.use("/plans", PlansRoutes);
 
 console.log("R2_ENDPOINT:", ENV.R2_ENDPOINT);
 console.log("R2_ACCESS_KEY_ID exists:", !!ENV.R2_ACCESS_KEY);
@@ -95,7 +97,7 @@ console.log("R2_SECRET_ACCESS_KEY exists:", !!ENV.R2_SECRET_KEY);
 console.log("R2_publick key exists:", !!ENV.R2_PUBLIC_URL);
 console.log("R2_BUCKET:", ENV.R2_BUCKET);
  
- 
+  
 const PORT =ENV.PORT ||5122; 
 // console.log(PORT)
 app.listen(PORT,()=>{

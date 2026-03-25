@@ -83,7 +83,8 @@
       "weeklyTasks": "Weekly tasks",
       "monthlyTasks": "Monthly tasks",
       "evaluation": "Evaluation",
-      "categories": "Categories"
+      "categories": "Categories",
+      "plans":"Plans"
     },
     "customCategoriesTitle": "Categories"
   },

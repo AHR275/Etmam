@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { TasksContext } from "../contexts/dashboardContexts";
+import { TasksContext } from "../../contexts/dashboardContexts";
 
 function clamp(n, min = 0, max = 100) {
   return Math.max(min, Math.min(max, n));

@@ -41,6 +41,10 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
   --hover-btns1: #abb1ba;
+  --note-1: #d9dcca; /* soft gray */
+  --note-2: #bee4c9; /* green hint */
+  --note-3: #98b1d2; /* blue hint */
+  --note-4: #d09e9a; /* red hint */
 }
 
 .dark {
@@ -80,6 +84,10 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(0.269 0 0);
   --sidebar-ring: oklch(0.439 0 0);
+  --note-1: #296479;
+  --note-2: #236a59;
+  --note-3: #2d3e65;
+  --note-4: #601e1e;
 }
 
 @theme inline {

@@ -1,11 +1,13 @@
 import { useContext, useMemo, useState } from "react";
-import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { TasksContext } from "../../contexts/dashboardContexts";
 import { TaskList } from "../../components/taskComps/task-list";
-import { AddActions } from "../../components/addActions";
+import { AddActions } from "../../components/baseComps/addActions";
+import GroupBoard from "../../components/boardComps/group-board";
+import GroupBoardCard from "../../components/boardComps/group-board-card";
+import { ConfirmActionDialog } from "../../components/baseComps/confirm-actions-dialog";
 
 function toDateOnlyISO(d) {
   const pad = (n) => String(n).padStart(2, "0");
@@ -16,77 +18,99 @@ export default function CategoriesTasks() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [selectedDate] = useState(toDateOnlyISO(new Date()));
+  const [deleteState, setDeleteState] = useState({
+  open: false,
+  item: null,
+});
   const ctx = useContext(TasksContext);
 
-  const { tasks = [], categories = [], openAddTaskDialog, openEditCategoryDialog, isUser } = ctx || {};
+  const {
+    tasks = [],
+    categories = [],
+    openAddTaskDialog,
+    isUser,
+    handleDeleteCategory, 
+  } = ctx || {};
+
+  const [collapsedMap, setCollapsedMap] = useState({});
+
   if (!isUser) navigate("/dashboard");
 
-  // default selected category = first one (or "" if none)
-  const [selectedCategoryId, setSelectedCategoryId] = useState(categories?.[0]?.id ?? "");
+  const tasksByCategory = useMemo(() => {
+    const map = {};
 
-  // if categories load after first render, set default once
-  useMemo(() => {
-    if (!selectedCategoryId && categories?.length) {
-      setSelectedCategoryId(categories[0].id);
+    for (const category of categories) {
+      map[String(category.id)] = [];
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [categories]);
 
-  const filteredTasks = useMemo(() => {
-    if (!selectedCategoryId) return [];
-    return tasks.filter((t) => String(t.category_id) === String(selectedCategoryId));
-  }, [tasks, selectedCategoryId]);
+    for (const task of tasks) {
+      const key = String(task.category_id ?? "");
+      if (!map[key]) map[key] = [];
+      map[key].push(task);
+    }
 
-  const selectedCategory = useMemo(
-    () => categories.find((c) => String(c.id) === String(selectedCategoryId)),
-    [categories, selectedCategoryId]
-  );
+    return map;
+  }, [tasks, categories]);
+
+  const toggleCollapse = (groupId) => {
+    setCollapsedMap((prev) => ({
+      ...prev,
+      [groupId]: !prev[groupId],
+    }));
+  };
 
   return (
-    <div className="px-6">
-      <div className="max-w-4xl mx-auto">
-        {/* Categories navigation (horizontal) */}
+    <div className="px-2 md:px-6">
+      <div className="max-w-7xl mx-auto">
         <div className="mt-4">
           <AddActions />
-          <div className="flex mt-3 items-center justify-between gap-3">
-            <div className="flex-1 overflow-x-auto px-2">
-              <div className="flex gap-2 min-w-max pb-2">
-                {categories.map((cat) => {
-                  const active = String(cat.id) === String(selectedCategoryId);
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => setSelectedCategoryId(cat.id)}
-                      className={`px-4 py-2 rounded-2 border transition-colors whitespace-nowrap
-                        ${
-                          active
-                            ? ` text-primary-foreground border-primary`
-                            : "bg-card text-foreground border-border hover:bg-secondary"
-                        }`}
-                      style={active ? { backgroundColor: cat.color } : null}
-                      title={cat.name}
-                      aria-label={t("dashboard.categories.selectCategoryAria", { name: cat.name })}
-                    >
-                      {cat.name}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Optional small label */}
-          {selectedCategory ? (
-            <p className="text-sm text-muted-foreground mt-2">
-              {t("dashboard.categories.showingTasksIn")}{" "}
-              <span className="font-semibold text-foreground">{selectedCategory.name}</span>
-            </p>
-          ) : null}
         </div>
 
-        <div className="space-y-4 mt-4">
-          <TaskList tasks={filteredTasks} selectedDate={selectedDate} />
+        <div className="mt-5">
+            <ConfirmActionDialog
+              isOpen={deleteState.open}
+              onClose={() => setDeleteState({ open: false, item: null })}
+              onConfirm={() => {
+                if (!deleteState.item) return;
+                handleDeleteCategory(deleteState.item.id);
+                setDeleteState({ open: false, item: null });
+              }}
+              title="Delete category"
+              description={`Are you sure you want to delete "${deleteState.item?.name}" category? This action cannot be undone.`}
+              confirmLabel="Delete"
+              variant="danger"
+          />
+          <GroupBoard>
+
+            {categories.map((cat) => {
+              const groupTasks = tasksByCategory[String(cat.id)] || [];
+              const collapsed = !!collapsedMap[String(cat.id)];
+
+              return (
+                <GroupBoardCard
+                  key={cat.id}
+                  title={cat.name}
+                  count={groupTasks.length}
+                  color={cat.color || "#3b82f6"}
+                  collapsed={collapsed}
+                  onToggleCollapse={() => toggleCollapse(String(cat.id))}
+                  onAdd={() =>
+                    openAddTaskDialog?.({
+                      category_id: cat.id,
+                    })
+                  }
+                  onDelete={()=>{
+                    setDeleteState({
+                      open: true,
+                      item: cat,
+                    })
+                  }}
+                >
+                  <TaskList tasks={groupTasks} selectedDate={selectedDate} />
+                </GroupBoardCard>
+              );
+            })}
+          </GroupBoard>
         </div>
       </div>
     </div>

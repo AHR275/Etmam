@@ -11,9 +11,9 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import MutemInput from "../../components/mutem";
+
 import MutemPanel from "../../components/mutem/mutem-panel";
-import MutemWelcomeCard from "../../components/mutem/mutem-welcome-card";
+
 import { TasksContext } from "../../contexts/dashboardContexts";
 
 function InfoCard({ icon: Icon, title, value, subtitle, to  }) {
@@ -148,7 +148,7 @@ export default function Index() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
             <InfoCard
               icon={CheckCircle2}
-              to="/today"
+              to="/dashboard/today"
               title={t("dashboardIndex.todayOverview", "Today's tasks")}
               value={`${todayCompletedCount}/${todayTasks.length}`}
               subtitle={t("dashboardIndex.todayOverviewSubtitle", {
@@ -160,7 +160,7 @@ export default function Index() {
 
             <InfoCard
               icon={Flame}
-              to="/evaluation"
+              to="/dashboard/evaluation"
               title={t("dashboardIndex.streaks", "Streaks")}
               value={t("dashboardIndex.streakValue", {
                 current: user?.streak_current || 0,
@@ -176,7 +176,7 @@ export default function Index() {
 
             <InfoCard
               icon={Clock3}
-              to="/today"
+              to="/dashboard/today"
               title={t("dashboardIndex.nearestUpcoming", "Nearest upcoming")}
               value={nearestUpcomingTask?.title || t("dashboardIndex.noUpcomingTask", "No upcoming task")}
               subtitle={
@@ -189,7 +189,7 @@ export default function Index() {
 
             <InfoCard
               icon={Target}
-              to="/today"
+              to="/dashboard/today"
               title={t("dashboardIndex.highPriority", "High priority")}
               value={highPriorityOpenCount}
               subtitle={t("dashboardIndex.highPrioritySubtitle", {

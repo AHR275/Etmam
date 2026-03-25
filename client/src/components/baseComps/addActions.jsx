@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { Plus } from "lucide-react";
 // import { TasksContext } from "../dashboard"; // adjust path if needed
-import { TasksContext } from "../contexts/dashboardContexts";
+import { TasksContext } from "../../contexts/dashboardContexts";
 import { useTranslation } from "react-i18next";
 
 export function AddActions() {

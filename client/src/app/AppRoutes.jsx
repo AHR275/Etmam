@@ -18,7 +18,16 @@ import WeeklyTasks from "../pages/dashboardPages/weeklyTasksPage";
 import MonthlyTasks from "../pages/dashboardPages/monthlyTasksPage";
 import CategoryTasks from "../pages/dashboardPages/categoryTasksPage";
 import CategoriesTasks from "../pages/dashboardPages/CategoriesTasksPage"; 
-import Index from "../pages/dashboardPages/indexPage";
+import Index from "../pages/dashboardPages";
+
+// plans layout 
+import PlansPage from "../pages/dashboardPages/plansPages";
+// import NewPlanPage from "../pages/dashboardPages/plansPages/newPlan";
+import PlansLayout from "../pages/dashboardPages/plansLaoyout";
+import NewPlanPage from "../pages/dashboardPages/plansPages/newPlanPage";
+import PlanDetailsPage from "../pages/dashboardPages/plansPages/planDetailPage";
+import PlanWhiteboardPage from "../pages/dashboardPages/plansPages/plan-whiteboard";
+
 
 export default function AppRoutes() {
   return (
@@ -38,11 +47,21 @@ export default function AppRoutes() {
           <Route path="monthly" element={<MonthlyTasks />} />
           <Route path="category" element={<CategoryTasks />} /> 
           <Route path="categories" element={<CategoriesTasks />} /> 
+
+
+          <Route path="plans" element={<PlansLayout />} >
+            <Route index element={<PlansPage/>}/>
+            <Route path="new" element={<NewPlanPage/>}/>
+            <Route path=":planId" element={<PlanDetailsPage />} />
+          
+          </Route> 
+
           {
           /* 
           <Route path="/undone" element={<UndonePage />} />
           */}
         </Route>
+        <Route path="/plans/:planId/whiteboard" element={<PlanWhiteboardPage/>}/>
         <Route path="/profile" element={<Profile />} />
       </Route>
 

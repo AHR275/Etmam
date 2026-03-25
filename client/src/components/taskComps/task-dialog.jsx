@@ -219,12 +219,24 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+    <div className="fixed inset-0 z-50">
+    {/* Backdrop */}
+    <div
+      className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+      onClick={onClose}
+    />
 
-      {/* Dialog */}
-      <div className="relative bg-card border border-border rounded-2 shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 z-10">
+    {/* Viewport scroll container */}
+    <div className="absolute inset-0 overflow-y-auto">
+      <div className="min-h-full flex items-start justify-center p-4 sm:p-6">
+        <div
+          className="
+            relative z-10 w-full max-w-2xl
+            rounded-2xl border border-border bg-card shadow-lg
+            max-h-[calc(100vh-2rem)] overflow-y-auto
+            p-4
+          "
+        >
         <div className="flex items-center justify-between mb-6 sticky top-0 bg-card pb-2">
           <h2 className="text-xl font-semibold">
             {initialTask ? t("dialogs.task.editTitle") : t("dialogs.task.addTitle")}
@@ -532,6 +544,8 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
             </button>
           </div>
         </form>
+      </div>
+      </div>
       </div>
     </div>
   );

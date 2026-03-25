@@ -1,5 +1,5 @@
-import DailyEvaluation from "../../components/dailyEvaluation"
-import CategoryEvaluation from "../../components/categoryEvaluation"
+import DailyEvaluation from "../../components/evaluations/dailyEvaluation"
+import CategoryEvaluation from "../../components/evaluations/categoryEvaluation"
 export default  function EvaluationTracker() {
 
     return (

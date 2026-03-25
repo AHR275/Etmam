@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LoadingScreen from "../components/loadingScreen";
-import Alert from "../components/alert";
+import Alert from "../components/baseComps/alert";
 import { SERVER_URL } from "../middleware/config";
 import IsAuth from "../middleware/Auth";
-import uploadAvatar from "../middleware/uploadAvatar";
+// import uploadAvatar from "../middleware/uploadAvatar";
 import { User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Settings from "../components/setting";

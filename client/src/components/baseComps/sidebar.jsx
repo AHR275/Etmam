@@ -1,10 +1,10 @@
-import { Calendar, CalendarDays, CalendarRange, X, Tags ,Home,HomeIcon} from "lucide-react";
+import { Calendar, CalendarDays, CalendarRange, X, Tags ,Home,HomeIcon,Map} from "lucide-react";
 import { useContext } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-import Categories from "./categories";
-import { SidebarContext } from "../contexts/dashboardContexts";
+// import Categories from "./categories";
+import { SidebarContext } from "../../contexts/dashboardContexts";
 
 export function Sidebar() {
   const { t, i18n } = useTranslation();
@@ -20,6 +20,7 @@ export function Sidebar() {
     { to: "/dashboard/monthly", name: t("sidebar.sections.monthlyTasks"), icon: CalendarRange },
     { to: "/dashboard/evaluation", name: t("sidebar.sections.evaluation"), icon: CalendarRange },
     { to: "/dashboard/categories", name: t("sidebar.sections.categories"), icon: Tags },
+    { to: "/dashboard/plans", name: t("sidebar.sections.plans"), icon: Map },
   ];
 
   const { isSidebarOpen, setIsSidebarOpen } = useContext(SidebarContext);
@@ -93,7 +94,7 @@ export function Sidebar() {
           </div>
         </div>
 
-        <Categories onNavigate={() => setIsSidebarOpen(false)} />
+        {/* <Categories onNavigate={() => setIsSidebarOpen(false)} /> */}
       </div>
     </aside>
   );

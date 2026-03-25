@@ -3,11 +3,11 @@ import { Menu, User } from "lucide-react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-import { Sidebar } from "../components/sidebar";
-import Alert from "../components/alert";
+import { Sidebar } from "../components/baseComps/sidebar";
+import Alert from "../components/baseComps/alert";
 
 import { TaskDialog } from "../components/taskComps/task-dialog";
-import { CategoryDialog } from "../components/category-dialog";
+import { CategoryDialog } from "../components/categories/category-dialog";
 import VerificationEmailDialog from "../components/verificationEmail-dialog";
 
 import { SERVER_URL } from "../middleware/config";
@@ -20,8 +20,8 @@ import {
   updateUserData,
 } from "../middleware/userData";
 
-import DailyStreak from "../components/dailyStreak";
-import LangSwitch from "../components/langSwitch";
+import DailyStreak from "../components/evaluations/dailyStreak";
+import LangSwitch from "../components/langs/langSwitch";
 import { SidebarContext, TasksContext } from "../contexts/dashboardContexts";
 import ThemeSwitch from "../components/themeSwitch";
 
@@ -824,14 +824,15 @@ export default function Dashboard() {
       user,
       isUser,
       tasks,
-      setTasks:()=>setTasks(),
+      setTasks,
       categories,
-      setCategories:()=>setCategories(),
+      setCategories,
       dailyEvaluation,
       categoryEvaluation,
       openAddTaskDialog,
       openEditTaskDialog,
       openAddCategoryDialog: onAddCategory,
+      handleDeleteCategory, 
       deleteTask: handleDeleteTask,
       toggleComplete,
       toggleSubComplete,

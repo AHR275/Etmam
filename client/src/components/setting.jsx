@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 
 import LoadingScreen from "./loadingScreen";
 import ToggleSwitch from "./toggleSwitch.jsx";
-import Alert from "./alert";
-import LangSwitch from "./langSwitch.jsx";
+import Alert from "./baseComps/alert";
+import LangSwitch from "./langs/langSwitch.jsx";
 import ThemeSwitch from "./themeSwitch.jsx";
 
 import { SERVER_URL } from "../middleware/config.js";

@@ -82,9 +82,10 @@
       "weeklyTasks": "المهام الأسبوعية",
       "monthlyTasks": "المهام الشهرية",
       "evaluation": "التقييم",
-      "categories": "التصنيفات"
+      "categories": "الفئات",
+      "plans":"الخطط"
     },
-    "customCategoriesTitle": "التصنيفات"
+    "customCategoriesTitle": "الفئات"
   },
 
   "dashboard": {
@@ -93,8 +94,8 @@
     },
     "evaluation":{
       "weeksTitle":" التقييم اليومي",
-      "categoryTitle":"التقييم حسب التصنيف ",
-      "categorySubTitle":"اختر تصنيفا لرؤية التفاصيل ",
+      "categoryTitle":"التقييم حسب الفئة ",
+      "categorySubTitle":"اختر فئةا لرؤية التفاصيل ",
       "noCategories":"لا توجد اية تصانيف", 
       "selectADay":"اختر يوما  ", 
       "noTasks":"لا توجد اية مهام"
@@ -103,7 +104,7 @@
   },
 
   "actions": {
-    "addCategory": "إضافة تصنيف",
+    "addCategory": "إضافة فئة",
     "addTask": "إضافة مهمة",
     "register": "التسجيل"
   },
@@ -231,9 +232,9 @@
       "descriptionPlaceholder": "أدخل وصف المهمة",
       "difficultyLabel": "الصعوبة",
       "importanceLabel": "الأهمية",
-      "categoryLabel": "التصنيف",
-      "selectCategory": "اختر تصنيفًا",
-      "addCategoryButton": "إضافة تصنيف",
+      "categoryLabel": "الفئة",
+      "selectCategory": "اختر فئةًا",
+      "addCategoryButton": "إضافة فئة",
       "scheduleTypeLabel": "نوع الجدولة",
       "schedule": {
         "oneTime": "مهمة لمرة واحدة",
@@ -254,12 +255,12 @@
       "saveButton": "حفظ التغييرات"
     },
     "category": {
-      "addTitle": "إضافة تصنيف جديد",
-      "editTitle": "تعديل تصنيف",
-      "nameLabel": "اسم التصنيف",
-      "namePlaceholder": "أدخل اسم التصنيف",
+      "addTitle": "إضافة فئة جديد",
+      "editTitle": "تعديل فئة",
+      "nameLabel": "اسم الفئة",
+      "namePlaceholder": "أدخل اسم الفئة",
       "colorPickerLabel": "اختيار اللون",
-      "addButton": "إضافة تصنيف",
+      "addButton": "إضافة فئة",
       "saveButton": "حفظ التغييرات"
     },
       "verifyEmail": {

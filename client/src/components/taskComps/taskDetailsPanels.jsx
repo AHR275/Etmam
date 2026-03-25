@@ -18,9 +18,9 @@ export default function TaskDetailsPanels({
   
 
   return (
-    <div className="flex flex-col md:flex-row md:gap-3">
+    <div className="flex flex-col  md:gap-3">
       {/* mobile top switcher */}
-      <div className="mb-3 w-fit mx-auto  flex md:hidden rounded-2 bg-secondary p-1">
+      <div className="mb-3 w-fit mx-auto  flex  rounded-2 bg-secondary p-1">
         <button
           type="button"
           onClick={() => setMobileTab("subtasks")}
@@ -56,7 +56,7 @@ export default function TaskDetailsPanels({
       <div
         className={`min-w-0 flex-1 ${
           mobileTab === "subtasks" ? "block" : "hidden"
-        } md:block`}
+        } `}
       >
         
           <SubTasks
@@ -71,7 +71,7 @@ export default function TaskDetailsPanels({
       <div
         className={`min-w-0 flex-1 ${
           mobileTab === "attachments" ? "block" : "hidden"
-        } md:block`}
+        } `}
       >
       
           <TaskAttachments

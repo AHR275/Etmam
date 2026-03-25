@@ -33,7 +33,7 @@ export default function SubTasks({subTasks,selectedDate,task_id}){
     
     return (  <div className="mb-4 border-y-1 border-border py-3">
 
-        { subTasks.length>0 ?
+        { subTasks?.length>0 ?
 
 
 <ul className="list-group list-group-flush mb-2 h-[155px] overflow-y-auto">
