@@ -137,6 +137,7 @@ export default function Register({ isSignin }) {
         if (backendSyncedRef.current) return;
 
         console.log("firebase auth user detected:", user.email);
+        setAlert("Signed in","please wait a moment to redirect you",'success');
 
         await syncFirebaseUserToBackend(user);
       } catch (err) {

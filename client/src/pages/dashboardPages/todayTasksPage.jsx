@@ -48,27 +48,34 @@ function normalizeISODate(value) {
 // ✅ due_at (timestamptz) -> DATE-only string in USER timezone (local-friendly)
 function isoFromTimestamptz(ts, tz = userTz) {
   if (!ts) return null;
-  return new Intl.DateTimeFormat("en-CA", {
+
+  const parts = new Intl.DateTimeFormat("en", {
     timeZone: tz,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(new Date(ts)); // YYYY-MM-DD in user's TZ
+  }).formatToParts(new Date(ts));
+
+  const year = parts.find((p) => p.type === "year")?.value;
+  const month = parts.find((p) => p.type === "month")?.value;
+  const day = parts.find((p) => p.type === "day")?.value;
+
+  if (!year || !month || !day) return null;
+  return `${year}-${month}-${day}`;
 }
 
 // Map JS day (0 Sun..6 Sat) to DB weekday (1 Mon..7 Sun)
 function jsDayToDbWeekday(jsDay) {
   return jsDay === 0 ? 7 : jsDay;
 }
-
 function isOnOrAfter(dateStr, startDateStr) {
   if (!startDateStr) return true;
-  return dateStr >= startDateStr;
+  return dayNumberLocal(dateStr) >= dayNumberLocal(startDateStr);
 }
 
 function isOnOrBefore(dateStr, endDateStr) {
   if (!endDateStr) return true;
-  return dateStr <= endDateStr;
+  return dayNumberLocal(dateStr) <= dayNumberLocal(endDateStr);
 }
 
 // ✅ day diff based on local calendar days (DST-safe)
