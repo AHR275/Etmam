@@ -21,8 +21,8 @@ import {
 } from "../middleware/userData";
 
 import DailyStreak from "../components/evaluations/dailyStreak";
-import LangSwitch from "../components/langs/langSwitch";
 import { SidebarContext, TasksContext } from "../contexts/dashboardContexts";
+import LangSwitch from "../components/langs/langSwitch";
 import ThemeSwitch from "../components/themeSwitch";
 
 function DashboardSkeleton() {

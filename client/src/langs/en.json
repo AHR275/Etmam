@@ -35,43 +35,52 @@
     "switchTitle": "Switch language"
   },
 
-  "home": {
-    "brandSubtitle": "Stay on track, every day",
-    "welcomeTo": "Welcome to",
-    "heroDesc": "Plan your day, track your progress, and keep your streak — all in one place.",
-    "features": {
-      "dailyStreaks": {
-        "title": "Daily streaks that motivate you",
-        "desc": "Build your habits with consistent progress tracking."
-      },
-      "smartReminders": {
-        "title": "Smart reminders",
-        "desc": "Get notified before your task is due — stress-free."
-      },
-      "weeklyMonthly": {
-        "title": "Weekly & monthly overview",
-        "desc": "Quickly see what’s done and what still needs attention."
-      }
-    },
-    "getStarted": {
-      "title": "Get started",
-      "subtitle": "Sign in or create an account to continue."
+    "home": {
+    "header": {
+      "tagline": "Think. Plan. Do."
     },
     "buttons": {
       "signIn": "Sign in",
-      "createAccount": "Create account"
+      "register": "Register"
     },
-    "terms": {
-      "prefix": "By continuing, you agree to the",
-      "terms": "Terms",
-      "and": "and",
-      "privacy": "Privacy Policy"
+    "hero": {
+      "badge": "A calmer way to organize your life and work",
+      "titleLine1": "Turn messy thoughts into",
+      "titleLine2": "clear plans",
+      "description": "Etmam helps users think first, organize clearly, and then turn plans into focused daily action."
     },
-    "trustRow": "Secure sign-in • Quick setup • Mobile friendly",
-    "footer": {
-      "rights": "All rights reserved."
+    "features": {
+      "plan": {
+        "title": "Plan before you act",
+        "subtitle": "Think clearly before execution",
+        "description": "Etmam helps users turn rough thoughts into organized plans before pushing them into their real workflow.",
+        "points": ["Clear thinking", "Better structure", "Less chaos"]
+      },
+      "today": {
+        "title": "Smart Today view",
+        "subtitle": "See what matters now",
+        "description": "Instead of drowning in everything, Etmam shows the tasks that actually matter today, including recurring work.",
+        "points": ["Daily clarity", "Better focus", "No overwhelm"]
+      },
+      "board": {
+        "title": "Visual board experience",
+        "subtitle": "A workspace, not a messy list",
+        "description": "Tasks are grouped in clean visual sections so the system feels calm, structured, and easy to navigate.",
+        "points": ["Clean layout", "Visual grouping", "Faster navigation"]
+      },
+      "ai": {
+        "title": "AI-assisted planning",
+        "subtitle": "Turn ideas into action",
+        "description": "Etmam helps users turn notes into tasks, discover missing steps, and shape messy thinking into a practical plan.",
+        "points": ["Smarter planning", "Fewer missed steps", "Faster execution"]
+      }
+    },
+    "final": {
+      "eyebrow": "Ready to begin?",
+      "title": "Build a better planning system with Etmam",
+      "description": "Create your account and start turning thoughts into structured, actionable plans."
     }
-  },
+  }, 
 
   "sidebar": {
     "title": "Sections",
@@ -363,5 +372,7 @@
     "tasksCount_other": "{{count}} tasks",
     "anyTime": "Any time"
   }
+
+
 
 }

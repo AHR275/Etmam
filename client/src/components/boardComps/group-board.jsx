@@ -1,13 +1,106 @@
-export default function GroupBoard({ children, className = "" }) {
+import { useState } from "react";
+import GroupBoardCard from "./group-board-card";
+import { ConfirmActionDialog } from "../baseComps/confirm-actions-dialog";
+
+export default function GroupBoard({
+  groups = [],
+  className = "",
+  renderItems,
+  onAddGroupItem,
+  onDeleteGroup,
+  addLabel = "New item",
+  deleteLabel = "Delete",
+  deleteTitle = "Delete category",
+  deleteDescription,
+}) {
+  const [collapsedMap, setCollapsedMap] = useState({});
+  const [deleteState, setDeleteState] = useState({
+    open: false,
+    item: null,
+  });
+
+  const toggleCollapse = (groupId) => {
+    setCollapsedMap((prev) => ({
+      ...prev,
+      [groupId]: !prev[groupId],
+    }));
+  };
+
+  const handleAskDelete = (group) => {
+    setDeleteState({
+      open: true,
+      item: group,
+    });
+  };
+
+  const handleCloseDelete = () => {
+    setDeleteState({
+      open: false,
+      item: null,
+    });
+  };
+
+  const handleConfirmDelete = () => {
+    if (!deleteState.item || typeof onDeleteGroup !== "function") return;
+    onDeleteGroup(deleteState.item);
+    handleCloseDelete();
+  };
+
+  const descriptionText =
+    typeof deleteDescription === "function"
+      ? deleteDescription(deleteState.item)
+      : deleteDescription ||
+        `Are you sure you want to delete "${deleteState.item?.title}" category? This action cannot be undone.`;
+
   return (
-    <div
-      className={`
-        grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4
-        items-start
-        ${className}
-      `}
-    >
-      {children}
-    </div>
+    <>
+      <ConfirmActionDialog
+        isOpen={deleteState.open}
+        onClose={handleCloseDelete}
+        onConfirm={handleConfirmDelete}
+        title={deleteTitle}
+        description={descriptionText}
+        confirmLabel={deleteLabel}
+        variant="danger"
+      />
+
+      <div
+        className={`
+          grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4
+          items-start
+          ${className}
+        `}
+      >
+        {groups.map((group) => {
+          const collapsed = !!collapsedMap[String(group.id)];
+
+          return (
+            <GroupBoardCard
+              key={group.id}
+              id={group.id}
+              title={group.title}
+              count={group.tasks?.length || 0}
+              color={group.color}
+              collapsed={collapsed}
+              onToggleCollapse={() => toggleCollapse(String(group.id))}
+              onAdd={
+                typeof onAddGroupItem === "function"
+                  ? () => onAddGroupItem(group)
+                  : undefined
+              }
+              onDelete={
+                typeof onDeleteGroup === "function"
+                  ? () => handleAskDelete(group)
+                  : undefined
+              }
+              addLabel={addLabel}
+              deleteLabel={deleteLabel}
+            >
+              {typeof renderItems === "function" ? renderItems(group) : null}
+            </GroupBoardCard>
+          );
+        })}
+      </div>
+    </>
   );
 }

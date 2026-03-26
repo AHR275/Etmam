@@ -69,6 +69,7 @@ export default function Register({ isSignin }) {
 
     backendSyncedRef.current = true;
     navigate("/dashboard");
+    console.log("should be already navigated ");
   };
 
   /*
@@ -137,8 +138,12 @@ export default function Register({ isSignin }) {
         if (backendSyncedRef.current) return;
 
         console.log("firebase auth user detected:", user.email);
-        setAlert("Signed in","please wait a moment to redirect you",'success');
-
+        
+        setAlert(
+          t("alerts.signInSuccessTitle"),
+          t("alerts.signInSuccessDesc"),
+          "success"
+        );
         await syncFirebaseUserToBackend(user);
       } catch (err) {
         console.error("onAuthStateChanged signin error:", err);

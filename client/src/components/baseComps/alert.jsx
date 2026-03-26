@@ -1,24 +1,24 @@
 import { useEffect } from "react";
+
 export default function Alert({
   title,
   description,
-  variant = "info", // info | success | warning | error
+  variant = "info",
   onClose,
-  isOpen
+  isOpen,
 }) {
+  useEffect(() => {
+    if (!isOpen || !onClose) return;
 
-    if(!isOpen)return null ;
+    const t = setTimeout(() => onClose(false), 2000);
+    return () => clearTimeout(t);
+  }, [isOpen, onClose]);
 
+  if (!isOpen) return null;
 
-      useEffect(() => {
-        if (!isOpen) return;
-        const t = setTimeout(() => onClose(false), 2000);
-        return () => clearTimeout(t);
-      }, [isOpen]);
-    
   const variants = {
     info: {
-      container: " bg-blue-100",
+      container: "bg-blue-100",
       icon: "text-blue-500",
     },
     success: {
@@ -30,7 +30,7 @@ export default function Alert({
       icon: "text-yellow-500",
     },
     error: {
-      container: " bg-red-100",
+      container: "bg-red-100",
       icon: "text-red-500",
     },
   };
@@ -38,14 +38,14 @@ export default function Alert({
   const style = variants[variant] || variants.info;
 
   return (
-   <div
-  className={`fixed top-6 left-1/2 -translate-x-1/2 
-w-[92%] max-w-xl z-[9999] 
-border rounded-2 shadow-sm flex items-start gap-3 
-px-3 py-2
-${style.container}`}
-  role="alert"
->
+    <div
+      className={`fixed top-6 left-1/2 -translate-x-1/2 
+      w-[92%] max-w-xl z-[9999] 
+      border rounded-2 shadow-sm flex items-start gap-3 
+      px-3 py-2
+      ${style.container}`}
+      role="alert"
+    >
       <div className={`text-xl my-auto ${style.icon}`}>
         {variant === "success" && "✅"}
         {variant === "error" && "❌"}
@@ -60,7 +60,7 @@ ${style.container}`}
           </p>
         )}
         {description && (
-          <p className="text-sm text-[#121212] opacity-90 my-auto ">
+          <p className="text-sm text-[#121212] opacity-90 my-auto">
             {description}
           </p>
         )}
@@ -68,8 +68,8 @@ ${style.container}`}
 
       {onClose && (
         <button
-          onClick={onClose}
-          className="text-sm font-medium opacity-70 hover:opacity-100  my-auto transition"
+          onClick={() => onClose(false)}
+          className="text-sm font-medium opacity-70 hover:opacity-100 my-auto transition"
         >
           ✕
         </button>

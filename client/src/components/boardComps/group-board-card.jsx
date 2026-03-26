@@ -1,8 +1,4 @@
 import { ChevronDown, ChevronRight, Plus, Trash2 } from "lucide-react";
-import { ConfirmActionDialog } from "../baseComps/confirm-actions-dialog";
-// import { useS } from "react-router-dom";
-import { useState } from "react";
-
 
 function hexToRgba(hex, alpha = 1) {
   if (!hex) return `rgba(59, 130, 246, ${alpha})`;
@@ -44,17 +40,10 @@ export default function GroupBoardCard({
   const dangerBg = "rgba(239, 68, 68, 0.12)";
   const dangerBorder = "rgba(239, 68, 68, 0.35)";
   const dangerHover = "rgba(239, 68, 68, 0.18)";
-    const [deleteState, setDeleteState] = useState({
-    open: false,
-    item: {id,title},
-  });
 
   return (
-    <>
-
-    
     <div
-      className="rounded-3xl overflow-hidden border shadow-sm"
+      className="rounded-2xl overflow-hidden  shadow-sm"
       style={{
         backgroundColor: bgLight,
         borderColor,
@@ -71,13 +60,13 @@ export default function GroupBoardCard({
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3 min-w-0">
-              <h3
-                className={`text-lg font-medium  ${
-                  collapsed ? "truncate" : "text-clip"
-                }`}
-              >
-                {title}
-              </h3>
+            <h3
+              className={`text-lg font-medium ${
+                collapsed ? "truncate" : "text-clip"
+              }`}
+            >
+              {title}
+            </h3>
 
             {typeof count === "number" && (
               <span
@@ -95,11 +84,7 @@ export default function GroupBoardCard({
         </div>
       </button>
 
-      {!collapsed && (
-        <div className="px-1 py-3 space-y-3">
-          {children}
-        </div>
-      )}
+      {!collapsed && <div className="px-1 py-3 space-y-3">{children}</div>}
 
       {!collapsed && typeof onAdd === "function" && (
         <div
@@ -144,10 +129,6 @@ export default function GroupBoardCard({
           </button>
         </div>
       )}
-
-
     </div>
-
-    </>
   );
 }

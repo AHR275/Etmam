@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, NotebookPen, Sparkles, Loader2, PanelsTopLeft } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import {
+  ArrowLeft,
+  NotebookPen,
+  Sparkles,
+  Loader2,
+  PanelsTopLeft,
+} from "lucide-react";
 
 import { SERVER_URL } from "../../../middleware/config.js";
 import { TaskDialog } from "../../../components/taskComps/task-dialog";
@@ -9,7 +16,6 @@ import { CategoryDialog } from "../../../components/categories/category-dialog";
 import { AddActions } from "../../../components/baseComps/addActions";
 import { TasksContext } from "../../../contexts/dashboardContexts";
 import GroupBoard from "../../../components/boardComps/group-board";
-import GroupBoardCard from "../../../components/boardComps/group-board-card";
 
 /* -------------------------------------------------------------------------- */
 /*                                   helpers                                  */
@@ -113,9 +119,9 @@ function TaskCategorySwitcher({
       {categories.map((category) => (
         <button
           key={category.id}
-          onClick={() => setSelectedCategoryId(category.id)}
+          onClick={() => setSelectedCategoryId(String(category.id))}
           className={`rounded-xl px-3 py-1.5 text-sm font-medium transition ${
-            selectedCategoryId === category.id
+            String(selectedCategoryId) === String(category.id)
               ? "bg-[var(--primary0)] text-white"
               : "border border-border bg-background text-foreground hover:bg-secondary"
           }`}
@@ -209,7 +215,7 @@ function NotesPanel({ notes, noteText, setNoteText, onCreateNote, loading }) {
             No notes yet.
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4">
             {notes.map((note, index) => (
               <NoteCard key={note.id} note={note} index={index} />
             ))}
@@ -255,6 +261,7 @@ function MutemPanel() {
 export default function PlanDetailsPage() {
   const navigate = useNavigate();
   const { planId } = useParams();
+  const { t } = useTranslation();
 
   const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -269,7 +276,6 @@ export default function PlanDetailsPage() {
 
   const [selectedCategoryId, setSelectedCategoryId] = useState("all");
   const [noteText, setNoteText] = useState("");
-  const [collapsedMap, setCollapsedMap] = useState({});
 
   const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
@@ -310,13 +316,6 @@ export default function PlanDetailsPage() {
   useEffect(() => {
     if (planId) fetchPlan();
   }, [planId, fetchPlan]);
-
-  function toggleCollapse(categoryId) {
-    setCollapsedMap((prev) => ({
-      ...prev,
-      [categoryId]: !prev[categoryId],
-    }));
-  }
 
   function handleOpenNewTask(prefill = null) {
     if (!categories.length) {
@@ -587,36 +586,70 @@ export default function PlanDetailsPage() {
     }
   }
 
+  async function handleDeleteCategory(categoryId) {
+    try {
+      const res = await fetch(`${SERVER_URL}/plan-categories/${categoryId}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        console.error("Delete plan category failed:", data);
+        return;
+      }
+
+      await fetchPlan();
+    } catch (error) {
+      console.error("handleDeleteCategory error:", error);
+    }
+  }
+
   const appliedCount = useMemo(
     () => tasks.filter((task) => task.is_applied).length,
     [tasks]
   );
 
-  const tasksByCategory = useMemo(() => {
-    const grouped = {};
+  const visibleCategories = useMemo(() => {
+    if (selectedCategoryId === "all") return categories;
 
-    for (const category of categories) {
-      grouped[String(category.id)] = [];
+    return categories.filter(
+      (category) => String(category.id) === String(selectedCategoryId)
+    );
+  }, [categories, selectedCategoryId]);
+
+  const categoryGroups = useMemo(() => {
+    const map = {};
+
+    for (const category of visibleCategories) {
+      map[String(category.id)] = {
+        id: category.id,
+        title: category.name,
+        color: category.color || "#3b82f6",
+        tasks: [],
+      };
     }
 
     for (const task of tasks) {
-      const key = String(task.category_id || "uncategorized");
-      if (!grouped[key]) grouped[key] = [];
-      grouped[key].push(task);
+      const key = String(task.category_id ?? "uncategorized");
+
+      if (!map[key]) {
+        if (selectedCategoryId !== "all") continue;
+
+        map[key] = {
+          id: key,
+          title: t("uncategorized", "Uncategorized"),
+          color: "#3b82f6",
+          tasks: [],
+        };
+      }
+
+      map[key].tasks.push(task);
     }
 
-    return grouped;
-  }, [tasks, categories]);
-
-  const visibleCategories = useMemo(() => {
-    if (selectedCategoryId === "all") return categories;
-    return categories.filter((category) => category.id === selectedCategoryId);
-  }, [categories, selectedCategoryId]);
-
-  const selectedDate = useMemo(() => {
-    if (plan?.updated_at) return new Date(plan.updated_at);
-    return new Date();
-  }, [plan]);
+    return Object.values(map);
+  }, [visibleCategories, tasks, t, selectedCategoryId]);
 
   const taskDialogInitialTask = useMemo(() => {
     if (editingTask) return editingTask;
@@ -740,40 +773,24 @@ export default function PlanDetailsPage() {
                 />
               </div>
 
-              <GroupBoard>
-                {visibleCategories.map((cat) => {
-                  const groupTasks = tasksByCategory[String(cat.id)] || [];
-                  const collapsed = !!collapsedMap[String(cat.id)];
-
-                  return (
-                    <GroupBoardCard
-                      key={cat.id}
-                      title={cat.name}
-                      count={groupTasks.length}
-                      color={cat.color || "#3b82f6"}
-                      collapsed={collapsed}
-                      onToggleCollapse={() => toggleCollapse(String(cat.id))}
-                      onAdd={() =>
-                        handleOpenNewTask({
-                          category_id: cat.id,
-                        })
-                      }
-                    >
-                      <TaskList
-                        tasks={groupTasks}
-                        selectedDate={selectedDate}
-                        categories={categories}
-                      />
-                    </GroupBoardCard>
-                  );
-                })}
-
-                {visibleCategories.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center text-sm text-muted-foreground">
-                    No categories found.
-                  </div>
-                ) : null}
-              </GroupBoard>
+              <GroupBoard
+                groups={categoryGroups}
+                addLabel={t("newItem", "New item")}
+                deleteLabel={t("delete", "Delete")}
+                onAdd={(group) => {
+                  handleOpenNewTask({
+                    category_id: group.id,
+                  });
+                }}
+                onDelete={async (group) => {
+                  await handleDeleteCategory(group.id);
+                }}
+                renderItems={(group) => <TaskList tasks={group.tasks} />}
+                deleteDialogTitle={t("Delete category", "Delete category")}
+                getDeleteDialogDescription={(group) =>
+                  `Are you sure you want to delete "${group?.title}" category? This action cannot be undone.`
+                }
+              />
             </div>
 
             <div className="min-w-0">
