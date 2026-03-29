@@ -1,14 +1,20 @@
-import { useEffect, useMemo, useState, useCallback } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useEffect, useState, useCallback, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   ZoomIn,
   ZoomOut,
   RotateCcw,
   NotebookPen,
+  Plus,
 } from "lucide-react";
 
-import { SERVER_URL } from "../../../middleware/config.js";
+import GroupBoardCard from "../../../components/boardComps/group-board-card";
+import { TaskList } from "../../../components/taskComps/task-list";
+import { TaskDialog } from "../../../components/taskComps/task-dialog";
+import { CategoryDialog } from "../../../components/categories/category-dialog";
+import { TasksContext } from "../../../contexts/dashboardContexts";
+import { usePlanPage } from "../plansLaoyout";
 
 /* -------------------------------------------------------------------------- */
 /*                                   helpers                                  */
@@ -47,85 +53,8 @@ function writePlanBoardStorage(planId, value) {
 }
 
 /* -------------------------------------------------------------------------- */
-/*                              whiteboard cards                              */
+/*                              draggable wrapper                             */
 /* -------------------------------------------------------------------------- */
-
-function WhiteboardTaskCard({ task, categoryName }) {
-  return (
-    <div className="w-[320px] rounded-2xl border border-border bg-card p-3 shadow-md">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-foreground break-words">
-            {task.title}
-          </h3>
-
-          {task.description ? (
-            <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground line-clamp-5">
-              {task.description}
-            </p>
-          ) : null}
-        </div>
-
-        {categoryName ? (
-          <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[10px] text-secondary-foreground">
-            {categoryName}
-          </span>
-        ) : null}
-      </div>
-
-      <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-muted-foreground">
-        {task.priority ? (
-          <span className="rounded-full border border-border px-2 py-1">
-            {task.priority}
-          </span>
-        ) : null}
-
-        {task.is_applied ? (
-          <span className="rounded-full border border-border px-2 py-1">
-            Applied
-          </span>
-        ) : null}
-
-        {task.due_at ? (
-          <span className="rounded-full border border-border px-2 py-1">
-            {formatDateTime(task.due_at)}
-          </span>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-function WhiteboardNoteCard({ note, index = 0 }) {
-  const variants = [
-    "bg-[var(--note-1)]",
-    "bg-[var(--note-2)]",
-    "bg-[var(--note-3)]",
-    "bg-[var(--note-4)]",
-  ];
-
-  const variant = variants[index % variants.length];
-
-  return (
-    <div
-      className={`${variant} w-[290px] rounded-2xl border border-border/60 p-4 shadow-md`}
-    >
-      {note.title ? (
-        <h3 className="text-sm font-semibold text-foreground break-words">
-          {note.title}
-        </h3>
-      ) : null}
-
-      <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-foreground/90">
-        {note.content}
-      </p>
-
-      <div className="mt-3 text-[11px] text-muted-foreground">
-        {formatDateTime(note.updated_at || note.created_at)}
-      </div>
-    </div>
-  );
-}
 
 function DraggableBoardItem({
   itemKey,
@@ -165,7 +94,7 @@ function DraggableBoardItem({
   return (
     <div
       onPointerDown={handlePointerDown}
-      className="absolute cursor-grab active:cursor-grabbing select-none"
+      className="absolute cursor-grab active:cursor-grabbing"
       style={{
         left: `${x}px`,
         top: `${y}px`,
@@ -176,9 +105,160 @@ function DraggableBoardItem({
   );
 }
 
-function WhiteboardCanvas({ planId, tasks, notes, categories, zoom, setZoom }) {
+/* -------------------------------------------------------------------------- */
+/*                                  notes UI                                  */
+/* -------------------------------------------------------------------------- */
+
+function WhiteboardNoteCard({ note, index = 0, onEdit, onDelete }) {
+  const variants = [
+    "bg-[var(--note-1)]",
+    "bg-[var(--note-2)]",
+    "bg-[var(--note-3)]",
+    "bg-[var(--note-4)]",
+  ];
+
+  const variant = variants[index % variants.length];
+
+  return (
+    <div
+      className={`${variant} rounded-2xl border border-border/60 p-4 shadow-sm min-w-[300px] max-w-[320px]`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          {note.title ? (
+            <h3 className="text-sm font-semibold text-foreground break-words">
+              {note.title}
+            </h3>
+          ) : null}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onEdit(note);
+            }}
+            className="rounded-lg p-2 text-muted-foreground hover:bg-background/70 hover:text-foreground transition"
+            aria-label="Edit note"
+          >
+            <NotebookPen size={14} />
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(note.id);
+            }}
+            className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition"
+            aria-label="Delete note"
+          >
+            <RotateCcw size={14} className="hidden" />
+            <span className="text-xs font-semibold">×</span>
+          </button>
+        </div>
+      </div>
+
+      <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-foreground/90">
+        {note.content}
+      </p>
+
+      <div className="mt-3 text-[11px] text-muted-foreground">
+        {formatDateTime(note.updated_at || note.created_at)}
+      </div>
+    </div>
+  );
+}
+
+function NoteDialog({ isOpen, onClose, onSubmit, initialNote }) {
+  const [title, setTitle] = useState(initialNote?.title || "");
+  const [content, setContent] = useState(initialNote?.content || "");
+
+  useEffect(() => {
+    setTitle(initialNote?.title || "");
+    setContent(initialNote?.content || "");
+  }, [initialNote]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-4 shadow-xl">
+        <h2 className="text-lg font-semibold text-foreground">
+          {initialNote ? "Edit note" : "New note"}
+        </h2>
+
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Title"
+          className="mt-4 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
+        />
+
+        <textarea
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          rows={6}
+          placeholder="Write your note..."
+          className="mt-3 w-full resize-none rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
+        />
+
+        <div className="mt-4 flex justify-end gap-2">
+          <button
+            onClick={onClose}
+            className="rounded-xl border border-border bg-background px-4 py-2 text-sm text-foreground"
+          >
+            Cancel
+          </button>
+
+          <button
+            onClick={() =>
+              onSubmit({
+                ...(initialNote || {}),
+                title,
+                content,
+              })
+            }
+            className="rounded-xl bg-[var(--primary0)] px-4 py-2 text-sm text-white"
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*                              whiteboard canvas                             */
+/* -------------------------------------------------------------------------- */
+
+function WhiteboardCanvas({
+  planId,
+  tasks,
+  notes,
+  categories,
+  zoom,
+  setZoom,
+  tasksContextValue,
+  onOpenEditNote,
+  onDeleteNote,
+}) {
   const [boardOffset, setBoardOffset] = useState({ x: 0, y: 0 });
   const [positions, setPositions] = useState({});
+
+  const setItemPosition = useCallback((key, nextPosition) => {
+    setPositions((prev) => ({
+      ...prev,
+      [key]: nextPosition,
+    }));
+  }, []);
+
+  const getItemPosition = useCallback(
+    (key, fallback) => positions[key] || fallback,
+    [positions]
+  );
 
   useEffect(() => {
     const stored = readPlanBoardStorage(planId);
@@ -198,20 +278,46 @@ function WhiteboardCanvas({ planId, tasks, notes, categories, zoom, setZoom }) {
     });
   }, [planId, boardOffset, positions, zoom]);
 
-  const setItemPosition = useCallback((key, nextPosition) => {
-    setPositions((prev) => ({
-      ...prev,
-      [key]: nextPosition,
-    }));
-  }, []);
+  const groups = useMemo(() => {
+    const safeCategories = Array.isArray(categories) ? categories : [];
+    const safeTasks = Array.isArray(tasks) ? tasks : [];
 
-  const getItemPosition = useCallback(
-    (key, fallback) => positions[key] || fallback,
-    [positions]
-  );
+    const categoryGroups = safeCategories.map((category) => ({
+      id: category.id,
+      title: category.name,
+      color: category.color,
+      tasks: safeTasks.filter(
+        (task) => String(task.category_id) === String(category.id)
+      ),
+    }));
+
+    const uncategorizedTasks = safeTasks.filter(
+      (task) =>
+        !task.category_id ||
+        !safeCategories.some(
+          (category) => String(category.id) === String(task.category_id)
+        )
+    );
+
+    if (uncategorizedTasks.length > 0) {
+      categoryGroups.push({
+        id: "uncategorized",
+        title: "Uncategorized",
+        color: null,
+        tasks: uncategorizedTasks,
+      });
+    }
+
+    return categoryGroups;
+  }, [categories, tasks]);
 
   const handleCanvasPointerDown = (e) => {
-    if (e.target !== e.currentTarget) return;
+    const isMiddleMouse = e.button === 1;
+    const isDirectCanvasClick = e.target === e.currentTarget;
+
+    if (!isMiddleMouse && !isDirectCanvasClick) return;
+
+    e.preventDefault();
 
     const startX = e.clientX;
     const startY = e.clientY;
@@ -234,83 +340,145 @@ function WhiteboardCanvas({ planId, tasks, notes, categories, zoom, setZoom }) {
   };
 
   const handleWheel = (e) => {
-    if (!e.ctrlKey) return;
-    e.preventDefault();
-    setZoom((prev) => clamp(prev + (e.deltaY < 0 ? 0.07 : -0.07), 0.65, 1.8));
-  };
+  e.preventDefault();
+
+  if (e.shiftKey) {
+    setBoardOffset((prev) => ({
+      ...prev,
+      x: prev.x - e.deltaY,
+    }));
+    return;
+  }
+
+  const rect = e.currentTarget.getBoundingClientRect();
+  const mouseX = e.clientX - rect.left;
+  const mouseY = e.clientY - rect.top;
+
+  const zoomStep = 0.08;
+
+  setZoom((prevZoom) => {
+    const nextZoom = clamp(
+      prevZoom + (e.deltaY < 0 ? zoomStep : -zoomStep),
+      0.1,
+      1.8
+    );
+
+    const scaleRatio = nextZoom / prevZoom;
+
+    setBoardOffset((prevOffset) => ({
+      x: mouseX - (mouseX - prevOffset.x) * scaleRatio,
+      y: mouseY - (mouseY - prevOffset.y) * scaleRatio,
+    }));
+
+    return nextZoom;
+  });
+};
 
   return (
-    <div
-      onPointerDown={handleCanvasPointerDown}
-      onWheel={handleWheel}
-      className="relative h-screen w-screen overflow-hidden bg-background"
-      style={{
-        backgroundImage:
-          "radial-gradient(circle at 1px 1px, rgba(120,120,120,0.16) 1px, transparent 0)",
-        backgroundSize: "22px 22px",
-      }}
-    >
+    <TasksContext.Provider value={tasksContextValue}>
       <div
-        className="absolute inset-0"
+        onPointerDown={handleCanvasPointerDown}
+        onWheel={handleWheel}
+        className="relative h-screen w-screen overflow-hidden bg-background"
         style={{
-          transform: `translate(${boardOffset.x}px, ${boardOffset.y}px) scale(${zoom})`,
-          transformOrigin: "top left",
+          backgroundImage:
+            "radial-gradient(circle at 1px 1px, rgba(120,120,120,0.16) 1px, transparent 0)",
+          backgroundSize: "22px 22px",
         }}
       >
-        <div className="relative h-[2200px] w-[2400px]">
-          <div className="pointer-events-none absolute left-10 top-8 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">
-            Tasks
-          </div>
+        <div
+          className="absolute inset-0"
+          style={{
+            transform: `translate(${boardOffset.x}px, ${boardOffset.y}px) scale(${zoom})`,
+            transformOrigin: "top left",
+          }}
+        >
+          <div className="relative h-[2200px] w-[3200px]">
+            {groups.map((group, index) => {
+              const position = getItemPosition(`group:${group.id}`, {
+                x: 40 + (index % 3) * 460,
+                y: 80 + Math.floor(index / 3) * 540,
+              });
 
-          <div className="pointer-events-none absolute left-[1320px] top-8 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">
-            Notes
-          </div>
+              return (
+                <DraggableBoardItem
+                  key={group.id}
+                  itemKey={`group:${group.id}`}
+                  x={position.x}
+                  y={position.y}
+                  zoom={zoom}
+                  onPositionChange={setItemPosition}
+                >
+                  <div className="w-[400px]">
+                    <GroupBoardCard
+                      id={group.id}
+                      title={group.title}
+                      count={group.tasks.length}
+                      color={group.color}
+                      collapsed={false}
+                      onAdd={
+                        group.id === "uncategorized"
+                          ? () => onOpenAddTask()
+                          : () => onOpenAddTask({ category_id: group.id })
+                      }
+                      onDelete={
+                        group.id === "uncategorized"
+                          ? undefined
+                          : () => {}
+                      }
+                      addLabel="New task"
+                    >
+                      <TaskList tasks={group.tasks} />
+                    </GroupBoardCard>
+                  </div>
+                </DraggableBoardItem>
+              );
+            })}
 
-          {tasks.map((task, index) => {
-            const position = getItemPosition(`task:${task.id}`, {
-              x: 40 + (index % 3) * 380,
-              y: 70 + Math.floor(index / 3) * 230,
-            });
+            {notes.map((note, index) => {
+              const position = getItemPosition(`note:${note.id}`, {
+                x: 1600 + (index % 2) * 360,
+                y: 100 + Math.floor(index / 2) * 280,
+              });
 
-            const categoryName =
-              categories.find((category) => category.id === task.category_id)?.name || "";
+              return (
+                <DraggableBoardItem
+                  key={note.id}
+                  itemKey={`note:${note.id}`}
+                  x={position.x}
+                  y={position.y}
+                  zoom={zoom}
+                  onPositionChange={setItemPosition}
+                >
+                  <WhiteboardNoteCard
+                    note={note}
+                    index={index}
+                    onEdit={onOpenEditNote}
+                    onDelete={onDeleteNote}
+                  />
+                </DraggableBoardItem>
+              );
+            })}
 
-            return (
+            {notes.length === 0 ? (
               <DraggableBoardItem
-                key={task.id}
-                itemKey={`task:${task.id}`}
-                x={position.x}
-                y={position.y}
+                itemKey="notes:empty"
+                x={1600}
+                y={100}
                 zoom={zoom}
                 onPositionChange={setItemPosition}
               >
-                <WhiteboardTaskCard task={task} categoryName={categoryName} />
+                <div className="w-[320px] rounded-2xl border border-dashed border-border bg-card/80 p-4 text-sm text-muted-foreground">
+                  No notes yet
+                </div>
               </DraggableBoardItem>
-            );
-          })}
+            ) : null}
 
-          {notes.map((note, index) => {
-            const position = getItemPosition(`note:${note.id}`, {
-              x: 1320 + (index % 2) * 330,
-              y: 70 + Math.floor(index / 2) * 270,
-            });
-
-            return (
-              <DraggableBoardItem
-                key={note.id}
-                itemKey={`note:${note.id}`}
-                x={position.x}
-                y={position.y}
-                zoom={zoom}
-                onPositionChange={setItemPosition}
-              >
-                <WhiteboardNoteCard note={note} index={index} />
-              </DraggableBoardItem>
-            );
-          })}
+            
+          </div>
         </div>
       </div>
-    </div>
+    </TasksContext.Provider>
   );
 }
 
@@ -320,47 +488,46 @@ function WhiteboardCanvas({ planId, tasks, notes, categories, zoom, setZoom }) {
 
 export default function PlanWhiteboardPage() {
   const navigate = useNavigate();
-  const { planId } = useParams();
 
-  const [loading, setLoading] = useState(true);
-  const [plan, setPlan] = useState(null);
-  const [tasks, setTasks] = useState([]);
-  const [notes, setNotes] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const {
+    planId,
+    plan,
+    tasks,
+    notes,
+    categories,
+    loading,
+    tasksContextValue,
+
+    isTaskDialogOpen,
+    editingTask,
+    taskDialogInitialTask,
+    closeTaskDialog,
+    addPlanTask,
+    editPlanTask,
+
+    isCategoryDialogOpen,
+    editingCategory,
+    closeCategoryDialog,
+    addCategory,
+    editCategory,
+
+    isNoteDialogOpen,
+    editingNote,
+    closeNoteDialog,
+    addNote,
+    editNote,
+    deleteNote,
+
+    openAddTaskDialog,
+    openAddCategoryDialog,
+    openAddNoteDialog,
+    openEditNoteDialog,
+  } = usePlanPage();
+
   const [zoom, setZoom] = useState(() => {
     const raw = Number(localStorage.getItem("plan-details:whiteboard-zoom"));
     return Number.isFinite(raw) && raw > 0 ? raw : 1;
   });
-
-  const fetchPlan = useCallback(async () => {
-    try {
-      setLoading(true);
-
-      const res = await fetch(`${SERVER_URL}/plans/${planId}`, {
-        credentials: "include",
-      });
-
-      const data = await res.json();
-
-      if (!data.ok) {
-        setPlan(null);
-        return;
-      }
-
-      setPlan(data.plan || null);
-      setTasks(Array.isArray(data.tasks) ? data.tasks : []);
-      setNotes(Array.isArray(data.notes) ? data.notes : []);
-      setCategories(Array.isArray(data.categories) ? data.categories : []);
-    } catch {
-      setPlan(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [planId]);
-
-  useEffect(() => {
-    if (planId) fetchPlan();
-  }, [planId, fetchPlan]);
 
   useEffect(() => {
     localStorage.setItem("plan-details:whiteboard-zoom", String(zoom));
@@ -395,55 +562,117 @@ export default function PlanWhiteboardPage() {
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-background">
-      <div className="absolute left-4 top-4 z-20 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card/95 px-3 py-3 shadow-lg backdrop-blur">
-        <button
-          onClick={() => navigate(`/dashboard/plans/${planId}`)}
-          className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-secondary transition"
-        >
-          <ArrowLeft size={15} />
-          Back to plan
-        </button>
+      <div className="absolute left-4 top-4 z-20 flex flex-wrap items-center gap-2 rounded-2xl bg-card/90 px-3 py-3 shadow-lg backdrop-blur">
+  <button
+    onClick={() => navigate(`/dashboard/plans/${planId}`)}
+    className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-foreground hover:bg-secondary transition"
+  >
+    <ArrowLeft size={15} />
+    Back
+  </button>
 
-        <div className="mx-1 h-8 w-px bg-border" />
+  <div className="mx-1 h-6 w-px bg-border/60" />
 
-        <div className="text-sm font-semibold text-foreground">
-          {plan.title}
-        </div>
+  <div className="max-w-[220px] truncate text-sm font-semibold text-foreground">
+    {plan.title}
+  </div>
 
-        <button
-          onClick={() => setZoom((prev) => clamp(prev - 0.1, 0.65, 1.8))}
-          className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground hover:bg-secondary transition"
-        >
-          <ZoomOut size={14} />
-        </button>
+  <div className="mx-1 h-6 w-px bg-border/60" />
 
-        <div className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-muted-foreground">
-          {Math.round(zoom * 100)}%
-        </div>
+  <div className="inline-flex items-center gap-1 rounded-xl bg-background/80 p-1">
+    <button
+      onClick={() => setZoom((prev) => clamp(prev - 0.1, 0.1, 1.8))}
+      className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-foreground hover:bg-secondary transition"
+      aria-label="Zoom out"
+    >
+      <ZoomOut size={15} />
+    </button>
 
-        <button
-          onClick={() => setZoom((prev) => clamp(prev + 0.1, 0.65, 1.8))}
-          className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground hover:bg-secondary transition"
-        >
-          <ZoomIn size={14} />
-        </button>
+    <div className="min-w-[58px] text-center text-sm font-medium text-muted-foreground">
+      {Math.round(zoom * 100)}%
+    </div>
 
-        <button
-          onClick={handleResetBoard}
-          className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground hover:bg-secondary transition"
-        >
-          <RotateCcw size={14} />
-          Reset
-        </button>
-      </div>
+    <button
+      onClick={() => setZoom((prev) => clamp(prev + 0.1, 0.1, 1.8))}
+      className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-foreground hover:bg-secondary transition"
+      aria-label="Zoom in"
+    >
+      <ZoomIn size={15} />
+    </button>
 
-      <WhiteboardCanvas
-        planId={planId}
-        tasks={tasks}
-        notes={notes}
+    <button
+      onClick={handleResetBoard}
+      className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-foreground hover:bg-secondary transition"
+      aria-label="Reset board"
+    >
+      <RotateCcw size={15} />
+    </button>
+  </div>
+
+  <div className="mx-1 h-6 w-px bg-border/60" />
+
+  <div className="inline-flex items-center gap-1 rounded-xl bg-background/80 p-1">
+    <button
+      onClick={openAddCategoryDialog}
+      className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-secondary transition"
+    >
+      <Plus size={14} />
+      Category
+    </button>
+
+    <button
+      onClick={() => openAddTaskDialog()}
+      className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-secondary transition"
+    >
+      <Plus size={14} />
+      Task
+    </button>
+
+    <button
+      onClick={openAddNoteDialog}
+      className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-secondary transition"
+    >
+      <NotebookPen size={14} />
+      Note
+    </button>
+  </div>
+</div>
+
+     <WhiteboardCanvas
+  planId={planId}
+  tasks={tasks}
+  notes={notes}
+  categories={categories}
+  zoom={zoom}
+  setZoom={setZoom}
+  tasksContextValue={tasksContextValue}
+  onOpenEditNote={openEditNoteDialog}
+  onDeleteNote={deleteNote}
+/>
+
+      <TaskDialog
+        isOpen={isTaskDialogOpen}
+        onClose={closeTaskDialog}
+        onSubmit={editingTask ? editPlanTask : addPlanTask}
+        initialTask={taskDialogInitialTask}
         categories={categories}
-        zoom={zoom}
-        setZoom={setZoom}
+        openAddCategoryDialog={openAddCategoryDialog}
+      />
+
+      <CategoryDialog
+        isOpen={isCategoryDialogOpen}
+        onClose={closeCategoryDialog}
+        handleAddCategory={addCategory}
+        handleEditCategory={editCategory}
+        initialCategory={editingCategory || undefined}
+        user_id={plan?.user_id}
+      />
+
+      <NoteDialog
+        isOpen={isNoteDialogOpen}
+        onClose={closeNoteDialog}
+        onSubmit={editingNote ? editNote : addNote}
+        initialNote={editingNote || undefined}
       />
     </div>
   );

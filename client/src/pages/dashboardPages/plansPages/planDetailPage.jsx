@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState, useCallback } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
@@ -7,15 +6,17 @@ import {
   Sparkles,
   Loader2,
   PanelsTopLeft,
+  Edit2, Trash2, 
+
 } from "lucide-react";
 
-import { SERVER_URL } from "../../../middleware/config.js";
 import { TaskDialog } from "../../../components/taskComps/task-dialog";
 import { TaskList } from "../../../components/taskComps/task-list";
 import { CategoryDialog } from "../../../components/categories/category-dialog";
 import { AddActions } from "../../../components/baseComps/addActions";
 import { TasksContext } from "../../../contexts/dashboardContexts";
 import GroupBoard from "../../../components/boardComps/group-board";
+import { usePlanPage } from "../plansLaoyout";
 
 /* -------------------------------------------------------------------------- */
 /*                                   helpers                                  */
@@ -26,15 +27,6 @@ function formatDateTime(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleString();
-}
-
-function toYMDInTZ(dateLike, tz) {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: tz,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date(dateLike));
 }
 
 /* -------------------------------------------------------------------------- */
@@ -132,8 +124,7 @@ function TaskCategorySwitcher({
     </div>
   );
 }
-
-function NoteCard({ note, index = 0 }) {
+function NoteCard({ note, index = 0, onEdit, onDelete }) {
   const variants = [
     "bg-[var(--note-1)]",
     "bg-[var(--note-2)]",
@@ -146,6 +137,7 @@ function NoteCard({ note, index = 0 }) {
   return (
     <div
       className={`
+        relative
         ${variant}
         rounded-2xl
         p-4
@@ -157,8 +149,12 @@ function NoteCard({ note, index = 0 }) {
         flex flex-col
       `}
     >
+      {/* 🔥 ACTION BUTTONS */}
+   
+
+      {/* CONTENT */}
       {note.title ? (
-        <h3 className="text-sm font-semibold text-foreground break-words">
+        <h3 className="text-sm font-semibold text-foreground break-words pr-12">
           {note.title}
         </h3>
       ) : null}
@@ -167,14 +163,105 @@ function NoteCard({ note, index = 0 }) {
         {note.content}
       </p>
 
-      <div className="mt-3 text-[11px] text-muted-foreground">
-        {formatDateTime(note.updated_at || note.created_at)}
+
+
+      <div className="flex flex-row justify-between">
+
+        <div className="mt-3 text-[11px] text-muted-foreground">
+          {formatDateTime(note.updated_at || note.created_at)}
+        </div>
+        <div className="flex gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() =>onEdit(note) }
+            className="p-2 text-muted-foreground hover:text-primary hover:bg-secondary rounded-2 transition-colors"
+            aria-label="Edit task"
+          >
+            <Edit2 className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>onDelete(note.id)}
+            className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-2 transition-colors"
+            aria-label="Delete task"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-function NotesPanel({ notes, noteText, setNoteText, onCreateNote, loading }) {
+function NoteDialog({ isOpen, onClose, onSubmit, initialNote }) {
+  const [title, setTitle] = useState(initialNote?.title || "");
+  const [content, setContent] = useState(initialNote?.content || "");
+
+  useEffect(() => {
+    setTitle(initialNote?.title || "");
+    setContent(initialNote?.content || "");
+  }, [initialNote]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-4 shadow-xl">
+        <h2 className="text-lg font-semibold text-foreground">
+          {initialNote ? "Edit note" : "New note"}
+        </h2>
+
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Title"
+          className="mt-4 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+        />
+
+        <textarea
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          rows={6}
+          placeholder="Write your note..."
+          className="mt-3 w-full resize-none rounded-xl border border-border bg-background px-3 py-2 text-sm"
+        />
+
+        <div className="mt-4 flex justify-end gap-2">
+          <button
+            onClick={onClose}
+            className="rounded-xl border border-border bg-background px-4 py-2 text-sm"
+          >
+            Cancel
+          </button>
+
+          <button
+            onClick={() =>
+              onSubmit({
+                ...(initialNote || {}),
+                title,
+                content,
+              })
+            }
+            className="rounded-xl bg-[var(--primary0)] px-4 py-2 text-sm text-white"
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function NotesPanel({
+  notes,
+  noteText,
+  setNoteText,
+  onCreateNote,
+  onEditNote,
+  onDeleteNote,
+  loading,
+}) {
   return (
     <section className="min-w-0 space-y-3">
       <div className="rounded-2xl border border-border bg-card p-3">
@@ -193,7 +280,7 @@ function NotesPanel({ notes, noteText, setNoteText, onCreateNote, loading }) {
 
         <div className="mt-2 flex justify-end">
           <button
-            onClick={onCreateNote}
+            onClick={() => onCreateNote()}
             disabled={loading || !noteText.trim()}
             className="rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-secondary transition disabled:opacity-50"
           >
@@ -215,11 +302,21 @@ function NotesPanel({ notes, noteText, setNoteText, onCreateNote, loading }) {
             No notes yet.
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4">
-            {notes.map((note, index) => (
-              <NoteCard key={note.id} note={note} index={index} />
-            ))}
-          </div>
+<div className="grid grid-cols-1 gap-4">
+  {notes.map((note, index) => (
+    <div key={note.id} className="space-y-2">
+      <NoteCard
+  key={note.id}
+  note={note}
+  index={index}
+  onEdit={onEditNote}
+  onDelete={onDeleteNote}
+/>
+
+      
+    </div>
+  ))}
+</div>
         )}
       </div>
     </section>
@@ -259,365 +356,48 @@ function MutemPanel() {
 /* -------------------------------------------------------------------------- */
 
 export default function PlanDetailsPage() {
-  const navigate = useNavigate();
-  const { planId } = useParams();
   const { t } = useTranslation();
 
-  const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const {
+  navigate,
+  planId,
+  loading,
+  actionLoading,
+  plan,
+  notes,
+  tasks,
+  subTasks,
+  categories,
+  selectedCategoryId,
+  setSelectedCategoryId,
+  noteText,
+  setNoteText,
+  isTaskDialogOpen,
+  editingTask,
+  isCategoryDialogOpen,
+  editingCategory,
 
-  const [loading, setLoading] = useState(true);
-  const [actionLoading, setActionLoading] = useState(false);
+  isNoteDialogOpen,
+  editingNote,
+  closeNoteDialog,
 
-  const [plan, setPlan] = useState(null);
-  const [notes, setNotes] = useState([]);
-  const [tasks, setTasks] = useState([]);
-  const [subTasks, setSubTasks] = useState([]);
-  const [categories, setCategories] = useState([]);
+  addNote,
+  editNote,
+  deleteNote,
+  openEditNoteDialog,
 
-  const [selectedCategoryId, setSelectedCategoryId] = useState("all");
-  const [noteText, setNoteText] = useState("");
-
-  const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false);
-  const [editingTask, setEditingTask] = useState(null);
-  const [taskDialogDraft, setTaskDialogDraft] = useState(null);
-
-  const [isCategoryDialogOpen, setIsCategoryDialogOpen] = useState(false);
-  const [editingCategory, setEditingCategory] = useState(null);
-
-  const fetchPlan = useCallback(async () => {
-    try {
-      setLoading(true);
-
-      const res = await fetch(`${SERVER_URL}/plans/${planId}`, {
-        credentials: "include",
-      });
-
-      const data = await res.json();
-
-      if (!data.ok) {
-        console.error(data.error || "Failed to fetch plan");
-        setPlan(null);
-        return;
-      }
-
-      setPlan(data.plan || null);
-      setNotes(Array.isArray(data.notes) ? data.notes : []);
-      setTasks(Array.isArray(data.tasks) ? data.tasks : []);
-      setSubTasks(Array.isArray(data.sub_tasks) ? data.sub_tasks : []);
-      setCategories(Array.isArray(data.categories) ? data.categories : []);
-    } catch (error) {
-      console.error("fetchPlan error:", error);
-      setPlan(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [planId]);
-
-  useEffect(() => {
-    if (planId) fetchPlan();
-  }, [planId, fetchPlan]);
-
-  function handleOpenNewTask(prefill = null) {
-    if (!categories.length) {
-      setEditingCategory(null);
-      setIsCategoryDialogOpen(true);
-      return;
-    }
-
-    setEditingTask(null);
-    setTaskDialogDraft(prefill);
-    setIsTaskDialogOpen(true);
-  }
-
-  function handleEditTask(task) {
-    setEditingTask(task);
-    setTaskDialogDraft(null);
-    setIsTaskDialogOpen(true);
-  }
-
-  async function handleCreateNote() {
-    const content = noteText.trim();
-    if (!content) return;
-
-    try {
-      setActionLoading(true);
-
-      const res = await fetch(`${SERVER_URL}/plans/${planId}/notes`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content }),
-      });
-
-      const data = await res.json();
-
-      if (!data.ok) {
-        console.error(data.error || "Failed to create note");
-        return;
-      }
-
-      setNotes((prev) => [...prev, data.note]);
-      setNoteText("");
-      setPlan((prev) =>
-        prev
-          ? {
-              ...prev,
-              updated_at:
-                data.note?.updated_at || data.note?.created_at || prev.updated_at,
-            }
-          : prev
-      );
-    } catch (error) {
-      console.error("handleCreateNote error:", error);
-    } finally {
-      setActionLoading(false);
-    }
-  }
-
-  async function handleAddPlanTask(task) {
-    try {
-      const payload = { ...task };
-
-      if (payload.due_at) {
-        payload.due_at = new Date(payload.due_at).toISOString();
-      }
-
-      const res = await fetch(`${SERVER_URL}/plans/${planId}/tasks`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        console.error("Create plan task failed:", data);
-        return;
-      }
-
-      setIsTaskDialogOpen(false);
-      setTaskDialogDraft(null);
-      await fetchPlan();
-    } catch (error) {
-      console.error("handleAddPlanTask error:", error);
-    }
-  }
-
-  async function handleEditPlanTask(task) {
-    try {
-      const payload = { ...task };
-
-      if (payload.due_at) {
-        payload.due_at = new Date(payload.due_at).toISOString();
-      }
-
-      const res = await fetch(`${SERVER_URL}/plans/${planId}/tasks/${task.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        console.error("Update plan task failed:", data);
-        return;
-      }
-
-      setIsTaskDialogOpen(false);
-      setEditingTask(null);
-      setTaskDialogDraft(null);
-      await fetchPlan();
-    } catch (error) {
-      console.error("handleEditPlanTask error:", error);
-    }
-  }
-
-  async function handleDeletePlanTask(task) {
-    try {
-      const res = await fetch(`${SERVER_URL}/plans/${planId}/tasks/${task.id}`, {
-        method: "DELETE",
-        credentials: "include",
-      });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        console.error("Delete plan task failed:", data);
-        return;
-      }
-
-      await fetchPlan();
-    } catch (error) {
-      console.error("handleDeletePlanTask error:", error);
-    }
-  }
-
-  async function handleAddPlanSubTask(subTask) {
-    try {
-      const res = await fetch(
-        `${SERVER_URL}/plans/${planId}/tasks/${subTask.task_id}/sub-tasks`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({
-            title: subTask.title,
-            description: subTask.description || "",
-          }),
-        }
-      );
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        console.error("Create plan sub task failed:", data);
-        return;
-      }
-
-      await fetchPlan();
-    } catch (error) {
-      console.error("handleAddPlanSubTask error:", error);
-    }
-  }
-
-  async function handleEditPlanSubTask(subTask) {
-    try {
-      const res = await fetch(
-        `${SERVER_URL}/plans/${planId}/tasks/${subTask.task_id}/sub-tasks/${subTask.id}`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({
-            title: subTask.title,
-            description: subTask.description || "",
-          }),
-        }
-      );
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        console.error("Update plan sub task failed:", data);
-        return;
-      }
-
-      await fetchPlan();
-    } catch (error) {
-      console.error("handleEditPlanSubTask error:", error);
-    }
-  }
-
-  async function handleDeletePlanSubTask(subTask) {
-    try {
-      const res = await fetch(
-        `${SERVER_URL}/plans/${planId}/tasks/${subTask.task_id}/sub-tasks/${subTask.id}`,
-        {
-          method: "DELETE",
-          credentials: "include",
-        }
-      );
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        console.error("Delete plan sub task failed:", data);
-        return;
-      }
-
-      await fetchPlan();
-    } catch (error) {
-      console.error("handleDeletePlanSubTask error:", error);
-    }
-  }
-
-  async function handleAddCategory(name, color) {
-    try {
-      const res = await fetch(`${SERVER_URL}/plan-categories`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          plan_id: planId,
-          name,
-          color,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        console.error("Create plan category failed:", data);
-        return;
-      }
-
-      setIsCategoryDialogOpen(false);
-      setEditingCategory(null);
-      await fetchPlan();
-    } catch (error) {
-      console.error("handleAddCategory error:", error);
-    }
-  }
-
-  async function handleEditCategory(initialCategory, name, color) {
-    try {
-      const res = await fetch(`${SERVER_URL}/plan-categories/${initialCategory.id}`, {
-        method: "PATCH",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, color }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        console.error("Update plan category failed:", data);
-        return;
-      }
-
-      setIsCategoryDialogOpen(false);
-      setEditingCategory(null);
-      await fetchPlan();
-    } catch (error) {
-      console.error("handleEditCategory error:", error);
-    }
-  }
-
-  async function handleDeleteCategory(categoryId) {
-    try {
-      const res = await fetch(`${SERVER_URL}/plan-categories/${categoryId}`, {
-        method: "DELETE",
-        credentials: "include",
-      });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        console.error("Delete plan category failed:", data);
-        return;
-      }
-
-      await fetchPlan();
-    } catch (error) {
-      console.error("handleDeleteCategory error:", error);
-    }
-  }
-
-  const appliedCount = useMemo(
-    () => tasks.filter((task) => task.is_applied).length,
-    [tasks]
-  );
-
-  const visibleCategories = useMemo(() => {
-    if (selectedCategoryId === "all") return categories;
-
-    return categories.filter(
-      (category) => String(category.id) === String(selectedCategoryId)
-    );
-  }, [categories, selectedCategoryId]);
+  addPlanTask,
+  editPlanTask,
+  deleteCategory,
+  addCategory,
+  editCategory,
+  closeTaskDialog,
+  closeCategoryDialog,
+  taskDialogInitialTask,
+  appliedCount,
+  visibleCategories,
+  tasksContextValue,
+} = usePlanPage();
 
   const categoryGroups = useMemo(() => {
     const map = {};
@@ -651,56 +431,9 @@ export default function PlanDetailsPage() {
     return Object.values(map);
   }, [visibleCategories, tasks, t, selectedCategoryId]);
 
-  const taskDialogInitialTask = useMemo(() => {
-    if (editingTask) return editingTask;
-    if (taskDialogDraft) return taskDialogDraft;
-    return undefined;
-  }, [editingTask, taskDialogDraft]);
-
-  const planTasksContext = useMemo(
-    () => ({
-      user: { id: plan?.user_id },
-      isUser: true,
-
-      tasks,
-      setTasks,
-
-      categories,
-      setCategories,
-
-      dailyEvaluation: [],
-      categoryEvaluation: [],
-
-      openAddTaskDialog: handleOpenNewTask,
-      openEditTaskDialog: handleEditTask,
-      openAddCategoryDialog: () => {
-        setEditingCategory(null);
-        setIsCategoryDialogOpen(true);
-      },
-
-      deleteTask: handleDeletePlanTask,
-      toggleComplete: async () => {},
-      toggleSubComplete: async () => {},
-
-      handleAddSubTask: handleAddPlanSubTask,
-      handleEditSubTask: handleEditPlanSubTask,
-      handleDeleteSubTask: handleDeletePlanSubTask,
-
-      handleAttachFileToTask: async () => {},
-      handleDeleteFileFromTask: async () => {},
-
-      refreshTasks: fetchPlan,
-      refreshCategories: fetchPlan,
-
-      toYMDInTZ: (dateLike) => toYMDInTZ(dateLike, userTimeZone),
-      userTimeZone,
-    }),
-    [plan?.user_id, tasks, categories, userTimeZone, fetchPlan]
-  );
-
   if (loading) {
     return (
-      <div className="space-y-3">
+      <div className="space-y-3 ">
         <div className="h-20 animate-pulse rounded-2xl border border-border bg-card" />
         <div className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_220px]">
           <div className="h-12 animate-pulse rounded-2xl border border-border bg-card" />
@@ -734,9 +467,9 @@ export default function PlanDetailsPage() {
   }
 
   return (
-    <TasksContext.Provider value={planTasksContext}>
+    <TasksContext.Provider value={tasksContextValue}>
       <>
-        <div className="space-y-3">
+        <div className="space-y-3 px-2">
           <PlanHeader
             plan={plan}
             onBack={() => navigate("/dashboard/plans")}
@@ -754,7 +487,7 @@ export default function PlanDetailsPage() {
               <AddActions />
 
               <button
-                onClick={() => navigate(`/plans/${planId}/whiteboard`)}
+                onClick={() => navigate(`/dashboard/plans/${planId}/whiteboard`)}
                 className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition"
               >
                 <PanelsTopLeft size={15} />
@@ -777,30 +510,27 @@ export default function PlanDetailsPage() {
                 groups={categoryGroups}
                 addLabel={t("newItem", "New item")}
                 deleteLabel={t("delete", "Delete")}
-                onAdd={(group) => {
-                  handleOpenNewTask({
-                    category_id: group.id,
-                  });
-                }}
-                onDelete={async (group) => {
-                  await handleDeleteCategory(group.id);
+                onDeleteGroup={async (group) => {
+                  await deleteCategory(group.id);
                 }}
                 renderItems={(group) => <TaskList tasks={group.tasks} />}
-                deleteDialogTitle={t("Delete category", "Delete category")}
-                getDeleteDialogDescription={(group) =>
+                deleteTitle={t("Delete category", "Delete category")}
+                deleteDescription={(group) =>
                   `Are you sure you want to delete "${group?.title}" category? This action cannot be undone.`
                 }
               />
             </div>
 
             <div className="min-w-0">
-              <NotesPanel
-                notes={notes}
-                noteText={noteText}
-                setNoteText={setNoteText}
-                onCreateNote={handleCreateNote}
-                loading={actionLoading}
-              />
+            <NotesPanel
+              notes={notes}
+              noteText={noteText}
+              setNoteText={setNoteText}
+              onCreateNote={() => addNote({ content: noteText })}
+              onEditNote={openEditNoteDialog}
+              onDeleteNote={deleteNote}
+              loading={actionLoading}
+            />
             </div>
           </div>
 
@@ -808,32 +538,29 @@ export default function PlanDetailsPage() {
         </div>
 
         <TaskDialog
-          isOpen={isTaskDialogOpen}
-          onClose={() => {
-            setIsTaskDialogOpen(false);
-            setEditingTask(null);
-            setTaskDialogDraft(null);
-          }}
-          onSubmit={editingTask ? handleEditPlanTask : handleAddPlanTask}
-          initialTask={taskDialogInitialTask}
-          categories={categories}
-          openAddCategoryDialog={() => {
-            setEditingCategory(null);
-            setIsCategoryDialogOpen(true);
-          }}
-        />
+  isOpen={isTaskDialogOpen}
+  onClose={closeTaskDialog}
+  onSubmit={editingTask ? editPlanTask : addPlanTask}
+  initialTask={taskDialogInitialTask}
+  categories={categories}
+  openAddCategoryDialog={() => {}}
+/>
 
-        <CategoryDialog
-          isOpen={isCategoryDialogOpen}
-          onClose={() => {
-            setIsCategoryDialogOpen(false);
-            setEditingCategory(null);
-          }}
-          handleAddCategory={handleAddCategory}
-          handleEditCategory={handleEditCategory}
-          initialCategory={editingCategory || undefined}
-          user_id={plan?.user_id}
-        />
+<CategoryDialog
+  isOpen={isCategoryDialogOpen}
+  onClose={closeCategoryDialog}
+  handleAddCategory={addCategory}
+  handleEditCategory={editCategory}
+  initialCategory={editingCategory || undefined}
+  user_id={plan?.user_id}
+/>
+
+<NoteDialog
+  isOpen={isNoteDialogOpen}
+  onClose={closeNoteDialog}
+  onSubmit={editingNote ? editNote : addNote}
+  initialNote={editingNote || undefined}
+/>
 
         {actionLoading ? (
           <div className="fixed bottom-5 right-5 inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm text-foreground shadow-lg">

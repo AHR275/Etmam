@@ -27,6 +27,7 @@ export default function MonthlyTasks() {
   const {
     tasks = [],
     openAddTaskDialog,
+    deleteTask
 
   } = ctx || {};
 
@@ -54,7 +55,7 @@ export default function MonthlyTasks() {
           <AddActions/>
           </div>
 
-          <TaskList tasks={filteredTasks} selectedDate={selectedDate}/>
+          <TaskList tasks={filteredTasks} selectedDate={selectedDate} deleteTask={deleteTask}/>
         </div>
       </div>
     </div>

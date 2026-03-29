@@ -27,6 +27,7 @@ export default function WeeklyTasks() {
   const {
     tasks = [],
     openAddTaskDialog,
+    deleteTask
 
   } = ctx || {};
 
@@ -52,7 +53,7 @@ export default function WeeklyTasks() {
         <div className="space-y-4 mt-4">
           <AddActions/>
 
-          <TaskList tasks={filteredTasks} selectedDate={selectedDate}/>
+          <TaskList tasks={filteredTasks} selectedDate={selectedDate} deleteTask={deleteTask}/>
         </div>
       </div>
     </div>

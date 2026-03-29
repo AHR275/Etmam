@@ -18,8 +18,8 @@ export async function createPlanSubTask(req, res) {
     }
 
     const title = asText(req.body?.title);
-    const description = asText(req.body?.description);
-    const createdByMutem = Boolean(req.body?.created_by_mutem);
+    
+ 
 
     if (!title) {
       return res.status(400).json({ ok: false, error: "Title is required" });
@@ -29,14 +29,14 @@ export async function createPlanSubTask(req, res) {
       `
       INSERT INTO plan_sub_tasks (
         plan_task_id,
-        title,
-        description,
-        created_by_mutem
+        title
+        
+       
       )
-      VALUES ($1, $2, $3, $4)
+      VALUES ($1, $2)
       RETURNING *
       `,
-      [taskId, title, description, createdByMutem]
+      [taskId, title]
     );
 
     await touchPlan(client, planId);
@@ -84,13 +84,11 @@ export async function updatePlanSubTask(req, res) {
       }
     }
 
-    if (Object.prototype.hasOwnProperty.call(payload, "description")) {
-      payload.description = asText(payload.description);
-    }
+
 
     const allowedFields = [
       "title",
-      "description",
+      
       "is_applied",
       "created_by_mutem",
       "applied_sub_task_id",

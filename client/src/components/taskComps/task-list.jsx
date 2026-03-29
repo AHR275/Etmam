@@ -3,8 +3,8 @@ import { TaskCard } from "./task-card";
 import { TasksContext } from "../../contexts/dashboardContexts";
 import { ConfirmActionDialog } from "../baseComps/confirm-actions-dialog";
 
-export function TaskList({ tasks = [], selectedDate }) {
-  const { openAddTaskDialog, deleteTask } = useContext(TasksContext);
+export function TaskList({ tasks = [], selectedDate,deleteTask }) {
+  const { openAddTaskDialog } = useContext(TasksContext);
 
   const [deleteState, setDeleteState] = useState({
     open: false,

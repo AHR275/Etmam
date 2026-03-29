@@ -25,6 +25,7 @@ export default function CategoriesTasks() {
     openAddTaskDialog,
     isUser,
     handleDeleteCategory,
+    deleteTask
   } = ctx || {};
 
   if (!isUser) navigate("/dashboard");
@@ -80,7 +81,7 @@ export default function CategoriesTasks() {
               handleDeleteCategory?.(group.id);
             }}
             renderItems={(group) => (
-              <TaskList tasks={group.tasks} selectedDate={selectedDate} />
+              <TaskList tasks={group.tasks} selectedDate={selectedDate} deleteTask={deleteTask} />
             )}
           />
         </div>
