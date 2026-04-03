@@ -24,7 +24,39 @@ function localDateTimeToUTCISO(localDateTime) {
   return d.toISOString(); // UTC (Z)
 }
 
-export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories, openAddCategoryDialog }) {
+function buildTaskFormSnapshot(values) {
+  return {
+    title: values.title || "",
+    description: values.description || "",
+    difficulty: values.difficulty || "medium",
+    importance: values.importance || "medium",
+    categoryId: values.categoryId || "",
+    scheduleType: values.scheduleType || "one-time",
+    dueDate: values.dueDate || "",
+    dueTime: values.dueTime || "",
+    interval: Number(values.interval || 1),
+    selectedDaysOfWeek: Array.isArray(values.selectedDaysOfWeek)
+      ? [...values.selectedDaysOfWeek]
+      : [],
+    selectedDaysOfMonth: Array.isArray(values.selectedDaysOfMonth)
+      ? [...values.selectedDaysOfMonth]
+      : [],
+    recurrenceStartDate: values.recurrenceStartDate || "",
+    recurrenceEndDate: values.recurrenceEndDate || "",
+    reminderEnabled: Boolean(values.reminderEnabled),
+    reminderBeforeMinutes: Number(values.reminderBeforeMinutes || 60),
+  };
+}
+
+export function TaskDialog({
+  isOpen,
+  onClose,
+  onSubmit,
+  initialTask,
+  categories,
+  openAddCategoryDialog,
+  loading = false,
+}) {
   const { t } = useTranslation();
 
   // Basic
@@ -53,6 +85,10 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
   // Reminder
   const [reminderEnabled, setReminderEnabled] = useState(false);
   const [reminderBeforeMinutes, setReminderBeforeMinutes] = useState(60);
+  const [formSnapshot, setFormSnapshot] = useState(() =>
+    buildTaskFormSnapshot({})
+  );
+  const [isFormChanged, setIsFormChanged] = useState(false);
 
   const isRecurring = scheduleType !== "one-time";
   const recurrenceFrequency = isRecurring ? scheduleType : null; // daily|weekly|monthly
@@ -65,56 +101,95 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
   }
 
   useEffect(() => {
-    if (initialTask) {
-      setTitle(initialTask.title ?? "");
-      setDescription(initialTask.description ?? "");
-      setDifficulty(initialTask.difficulty ?? "medium");
-      setImportance(initialTask.importance ?? "medium");
+    let nextSnapshot;
 
-      setCategoryId(initialTask.category_id ?? initialTask.category ?? categories?.[0]?.id ?? "");
+    if (initialTask) {
+      const nextTitle = initialTask.title ?? "";
+      const nextDescription = initialTask.description ?? "";
+      const nextDifficulty = initialTask.difficulty ?? "medium";
+      const nextImportance = initialTask.importance ?? "medium";
+      const nextCategoryId =
+        initialTask.category_id ?? initialTask.category ?? categories?.[0]?.id ?? "";
 
       // Determine schedule type
+      let nextScheduleType;
       if (initialTask.type === "one_time" || initialTask.scheduleType === "one-time") {
-        setScheduleType("one-time");
+        nextScheduleType = "one-time";
       } else if (initialTask.recurrence_frequency) {
-        setScheduleType(initialTask.recurrence_frequency); // daily/weekly/monthly
+        nextScheduleType = initialTask.recurrence_frequency; // daily/weekly/monthly
       } else if (initialTask.scheduleType) {
-        setScheduleType(initialTask.scheduleType === "custom" ? "daily" : initialTask.scheduleType);
+        nextScheduleType =
+          initialTask.scheduleType === "custom" ? "daily" : initialTask.scheduleType;
       } else {
-        setScheduleType("one-time");
+        nextScheduleType = "one-time";
       }
 
       // Always set recurrence range (if present)
-      setRecurrenceStartDate(toISODateOnly(initialTask.recurrence_start_date ?? ""));
-      setRecurrenceEndDate(toISODateOnly(initialTask.recurrence_end_date ?? ""));
+      const nextRecurrenceStartDate = toISODateOnly(initialTask.recurrence_start_date ?? "");
+      const nextRecurrenceEndDate = toISODateOnly(initialTask.recurrence_end_date ?? "");
 
       // Fill dueDate/dueTime
+      let nextDueDate = initialTask.dueDate ?? "";
+      let nextDueTime = "";
       if (initialTask.due_at) {
         const d = new Date(initialTask.due_at);
-        setDueDate(toISODate(d));
-        setDueTime(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
+        nextDueDate = toISODate(d);
+        nextDueTime = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
       } else {
-        setDueDate(initialTask.dueDate ?? "");
         // recurring time_of_day is usually "HH:mm" or "HH:mm:ss"
-        if (initialTask.time_of_day) setDueTime(String(initialTask.time_of_day).slice(0, 5));
-        else setDueTime("");
+        if (initialTask.time_of_day) nextDueTime = String(initialTask.time_of_day).slice(0, 5);
       }
 
       // Interval
-      setInterval(Number(initialTask.recurrence_interval ?? initialTask?.recurrence?.interval ?? 1) || 1);
+      const nextInterval =
+        Number(initialTask.recurrence_interval ?? initialTask?.recurrence?.interval ?? 1) || 1;
 
       // weekly days: DB uses 1..7 (Mon..Sun); old might use 0..6 (Sun..Sat)
       const byWeekday =
         initialTask.recurrence_by_weekday ??
         (initialTask?.recurrence?.daysOfWeek ? initialTask.recurrence.daysOfWeek.map((d) => (d === 0 ? 7 : d)) : []);
-      setSelectedDaysOfWeek(Array.isArray(byWeekday) ? byWeekday : []);
+      const nextSelectedDaysOfWeek = Array.isArray(byWeekday) ? byWeekday : [];
 
       const daysOfMonth = initialTask?.recurrence?.daysOfMonth ?? initialTask.recurrence_by_monthday ?? [];
-      setSelectedDaysOfMonth(Array.isArray(daysOfMonth) ? daysOfMonth : []);
+      const nextSelectedDaysOfMonth = Array.isArray(daysOfMonth) ? daysOfMonth : [];
 
       // Reminder
-      setReminderEnabled(initialTask.reminder_enabled);
-      setReminderBeforeMinutes(initialTask.reminder_before_minutes ?? 60);
+      const nextReminderEnabled = Boolean(initialTask.reminder_enabled);
+      const nextReminderBeforeMinutes = initialTask.reminder_before_minutes ?? 60;
+
+      setTitle(nextTitle);
+      setDescription(nextDescription);
+      setDifficulty(nextDifficulty);
+      setImportance(nextImportance);
+      setCategoryId(nextCategoryId);
+      setScheduleType(nextScheduleType);
+      setRecurrenceStartDate(nextRecurrenceStartDate);
+      setRecurrenceEndDate(nextRecurrenceEndDate);
+      setDueDate(nextDueDate);
+      setDueTime(nextDueTime);
+      setInterval(nextInterval);
+      setSelectedDaysOfWeek(nextSelectedDaysOfWeek);
+      setSelectedDaysOfMonth(nextSelectedDaysOfMonth);
+      setReminderEnabled(nextReminderEnabled);
+      setReminderBeforeMinutes(nextReminderBeforeMinutes);
+
+      nextSnapshot = buildTaskFormSnapshot({
+        title: nextTitle,
+        description: nextDescription,
+        difficulty: nextDifficulty,
+        importance: nextImportance,
+        categoryId: nextCategoryId,
+        scheduleType: nextScheduleType,
+        dueDate: nextDueDate,
+        dueTime: nextDueTime,
+        interval: nextInterval,
+        selectedDaysOfWeek: nextSelectedDaysOfWeek,
+        selectedDaysOfMonth: nextSelectedDaysOfMonth,
+        recurrenceStartDate: nextRecurrenceStartDate,
+        recurrenceEndDate: nextRecurrenceEndDate,
+        reminderEnabled: nextReminderEnabled,
+        reminderBeforeMinutes: nextReminderBeforeMinutes,
+      });
     } else {
       // reset
       setTitle("");
@@ -137,8 +212,55 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
 
       setReminderEnabled(false);
       setReminderBeforeMinutes(60);
+
+      nextSnapshot = buildTaskFormSnapshot({
+        categoryId: categories?.[0]?.id || "",
+      });
     }
+
+    setFormSnapshot(nextSnapshot);
   }, [initialTask, isOpen, categories]);
+
+  useEffect(() => {
+    const nextSnapshot = buildTaskFormSnapshot({
+      title,
+      description,
+      difficulty,
+      importance,
+      categoryId,
+      scheduleType,
+      dueDate,
+      dueTime,
+      interval,
+      selectedDaysOfWeek,
+      selectedDaysOfMonth,
+      recurrenceStartDate,
+      recurrenceEndDate,
+      reminderEnabled,
+      reminderBeforeMinutes,
+    });
+
+    setIsFormChanged(
+      JSON.stringify(formSnapshot) !== JSON.stringify(nextSnapshot)
+    );
+  }, [
+    title,
+    description,
+    difficulty,
+    importance,
+    categoryId,
+    scheduleType,
+    dueDate,
+    dueTime,
+    interval,
+    selectedDaysOfWeek,
+    selectedDaysOfMonth,
+    recurrenceStartDate,
+    recurrenceEndDate,
+    reminderEnabled,
+    reminderBeforeMinutes,
+    formSnapshot,
+  ]);
 
   const toggleDayOfWeek = (day) => {
     // day: 1..7 (Mon..Sun)
@@ -155,7 +277,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!title.trim() || !categoryId) return;
+    if (!title.trim() || !categoryId || !isFormChanged || loading) return;
 
     // Validation for recurring
     if (isRecurring && !recurrenceStartDate) return;
@@ -202,6 +324,8 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
 
     if (initialTask?.id) payload.id = initialTask.id;
 
+    setIsFormChanged(true);
+
     onSubmit(payload);
   };
 
@@ -223,7 +347,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
     {/* Backdrop */}
     <div
       className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-      onClick={onClose}
+      onClick={!loading ? onClose : undefined}
     />
 
     {/* Viewport scroll container */}
@@ -243,6 +367,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
           </h2>
           <button
             onClick={onClose}
+            disabled={loading}
             className="p-2 hover:bg-secondary rounded-2 transition-colors"
             aria-label={t("common.close")}
           >
@@ -261,6 +386,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
+              disabled={loading}
               className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
               placeholder={t("dialogs.task.titlePlaceholder")}
               required
@@ -275,6 +401,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
               id="description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
+              disabled={loading}
               className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary resize-none"
               placeholder={t("dialogs.task.descriptionPlaceholder")}
               rows={3}
@@ -290,6 +417,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                 id="difficulty"
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
+                disabled={loading}
                 className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
               >
                 <option value="easy">{t("common.difficulty.easy")}</option>
@@ -306,6 +434,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                 id="importance"
                 value={importance}
                 onChange={(e) => setImportance(e.target.value)}
+                disabled={loading}
                 className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
               >
                 <option value="low">{t("common.importance.low")}</option>
@@ -323,6 +452,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
               id="category"
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
+              disabled={loading}
               className="w-full px-4 py-2 mb-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
               required
             >
@@ -335,6 +465,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
             </select>
             <button
               onClick={openAddCategoryDialog}
+              disabled={loading}
               className="flex items-center gap-2 px-3 py-2 bg-[var(--primary0)] text-[var(--primary0-foreground)] rounded-2 hover:opacity-90 transition-opacity"
             >
               <Plus className="w-5 h-5" />
@@ -351,6 +482,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
               id="scheduleType"
               value={scheduleType}
               onChange={(e) => setScheduleType(e.target.value)}
+              disabled={loading}
               className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
             >
               <option value="one-time">{t("dialogs.task.schedule.oneTime")}</option>
@@ -372,6 +504,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                   type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
+                  disabled={loading}
                   className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
                   required
                 />
@@ -387,6 +520,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                 type="time"
                 value={dueTime}
                 onChange={(e) => setDueTime(e.target.value)}
+                disabled={loading}
                 className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
@@ -404,6 +538,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                   type="date"
                   value={recurrenceStartDate}
                   onChange={(e) => setRecurrenceStartDate(e.target.value)}
+                  disabled={loading}
                   className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
                   required
                 />
@@ -418,6 +553,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                   type="date"
                   value={recurrenceEndDate}
                   onChange={(e) => setRecurrenceEndDate(e.target.value)}
+                  disabled={loading}
                   className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
                   min={recurrenceStartDate || undefined}
                 />
@@ -439,6 +575,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                   max="365"
                   value={interval}
                   onChange={(e) => setInterval(Math.max(1, parseInt(e.target.value)) || " ")}
+                  disabled={loading}
                   className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
                 />
                 <div className="w-full px-4 py-2 bg-input-background border border-border rounded-2 flex items-center">
@@ -460,6 +597,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                     key={day.value}
                     type="button"
                     onClick={() => toggleDayOfWeek(day.value)}
+                    disabled={loading}
                     className={`flex-1 px-3 py-2 rounded-2 border transition-colors ${
                       selectedDaysOfWeek.includes(day.value)
                         ? "bg-[var(--primary0)] text-[var(--primary0-foreground)] border-primary"
@@ -483,6 +621,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                     key={day}
                     type="button"
                     onClick={() => toggleDayOfMonth(day)}
+                    disabled={loading}
                     className={`px-3 py-2 rounded-2 border transition-colors ${
                       selectedDaysOfMonth.includes(day)
                         ? "bg-[var(--primary0)] text-[var(--primary0-foreground)] border-primary"
@@ -504,6 +643,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                 type="checkbox"
                 checked={reminderEnabled}
                 onChange={(e) => setReminderEnabled(e.target.checked)}
+                disabled={loading}
                 className="w-4 h-4"
               />
               <label htmlFor="reminderEnabled">{t("dialogs.task.enableReminder")}</label>
@@ -521,6 +661,7 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
                     min="1"
                     value={reminderBeforeMinutes}
                     onChange={(e) => setReminderBeforeMinutes(parseInt(e.target.value) || " ")}
+                    disabled={loading}
                     className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
@@ -532,15 +673,21 @@ export function TaskDialog({ isOpen, onClose, onSubmit, initialTask, categories,
             <button
               type="button"
               onClick={onClose}
+              disabled={loading}
               className="flex-1 px-4 py-2 border border-border rounded-2 hover:bg-secondary transition-colors"
             >
               {t("common.cancel")}
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 bg-[var(--primary0)] text-[var(--primary0-foreground)] rounded-2  hover:opacity-90 transition-opacity"
+              disabled={!isFormChanged || loading}
+              className="flex-1 rounded-2 bg-[var(--primary0)] px-4 py-2 text-[var(--primary0-foreground)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {initialTask ? t("common.saveChanges") : t("dialogs.task.addButton")}
+              {loading
+                ? t("common.loading", "Loading...")
+                : initialTask
+                  ? t("common.saveChanges")
+                  : t("dialogs.task.addButton")}
             </button>
           </div>
         </form>

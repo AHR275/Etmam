@@ -1,5 +1,6 @@
 import express from "express";
 import { requireAuth } from "../middleware/checkAuth.js";
+import { validateCategory } from "../middleware/validateCategory.js";
 import {   
   createPlan,
   getPlans,
@@ -13,6 +14,14 @@ import {
   updatePlanNote,
   deletePlanNote 
 } from "../controllers/plans/planNotes.controller.js";
+
+import { 
+  createPlanCategory,
+  updatePlanCategory,
+  deletePlanCategory,
+  getPlanCategories
+
+} from "../controllers/plans/planCategories.controller.js";
 import { 
   createPlanTask,
   getPlanTasks,
@@ -28,11 +37,13 @@ import {
 
 } from "../controllers/plans/planSubTasks.controller.js";
 
+
 import { applyPlanTasks } from "../controllers/plans/planApplies.controller.js";
 
 const PlansRoutes = express.Router();
 
 PlansRoutes.use(requireAuth);
+
 
 // plans
 PlansRoutes.post("/", createPlan);
@@ -45,6 +56,12 @@ PlansRoutes.delete("/:planId", deletePlan);
 PlansRoutes.post("/:planId/notes", createPlanNote);
 PlansRoutes.patch("/:planId/notes/:noteId", updatePlanNote);
 PlansRoutes.delete("/:planId/notes/:noteId", deletePlanNote);
+
+// categories
+PlansRoutes.get("/:planId/categories", getPlanCategories);
+PlansRoutes.post("/:planId/categories", validateCategory, createPlanCategory);
+PlansRoutes.patch("/:planId/categories/:categoryId", validateCategory, updatePlanCategory);
+PlansRoutes.delete("/:planId/categories/:categoryId", deletePlanCategory);
 
 // tasks
 PlansRoutes.post("/:planId/tasks", createPlanTask);

@@ -24,6 +24,7 @@ export default function CategoriesTasks() {
     categories = [],
     openAddTaskDialog,
     isUser,
+    onEditCategory,
     handleDeleteCategory,
     deleteTask
   } = ctx || {};
@@ -76,6 +77,9 @@ export default function CategoriesTasks() {
               openAddTaskDialog?.({
                 category_id: group.id,
               });
+            }}
+            onEditGroup={(group) => {
+              onEditCategory?.(group);
             }}
             onDeleteGroup={(group) => {
               handleDeleteCategory?.(group.id);

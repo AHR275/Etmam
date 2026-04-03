@@ -10,6 +10,7 @@ export function TaskList({ tasks = [], selectedDate,deleteTask }) {
     open: false,
     item: null,
   });
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   return (
     <>
@@ -17,15 +18,21 @@ export function TaskList({ tasks = [], selectedDate,deleteTask }) {
       <ConfirmActionDialog
         isOpen={deleteState.open}
         onClose={() => setDeleteState({ open: false, item: null })}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (!deleteState.item) return;
-          deleteTask(deleteState.item);
-          setDeleteState({ open: false, item: null });
+          try {
+            setDeleteLoading(true);
+            await deleteTask(deleteState.item);
+            setDeleteState({ open: false, item: null });
+          } finally {
+            setDeleteLoading(false);
+          }
         }}
         title="Delete task"
         description={`Are you sure you want to delete "${deleteState.item?.title}" task? This action cannot be undone.`}
         confirmLabel="Delete"
         variant="danger"
+        loading={deleteLoading}
       />
 
       {/* Content */}

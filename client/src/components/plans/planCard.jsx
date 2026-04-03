@@ -1,4 +1,4 @@
-import { Clock3, CheckSquare, NotebookPen } from "lucide-react";
+import { Clock3, CheckSquare, NotebookPen, Pencil, Trash2 } from "lucide-react";
 
 function formatRelative(dateString) {
   if (!dateString) return "Recently";
@@ -17,7 +17,7 @@ function formatRelative(dateString) {
   return `${days}d ago`;
 }
 
-export default function PlanCard({ plan, onClick }) {
+export default function PlanCard({ plan, onClick, onEdit, onDelete }) {
   return (
     <button
       onClick={onClick}
@@ -54,6 +54,32 @@ export default function PlanCard({ plan, onClick }) {
       <div className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
         <Clock3 size={14} />
         <span>Updated {formatRelative(plan.updated_at)}</span>
+      </div>
+
+      <div className="mt-4 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onEdit?.();
+          }}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-sm text-foreground transition hover:bg-secondary"
+        >
+          <Pencil size={14} />
+          <span>Edit</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete?.();
+          }}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 px-3 py-2 text-sm text-red-600 transition hover:bg-red-50 dark:border-red-900/60 dark:hover:bg-red-950/40"
+        >
+          <Trash2 size={14} />
+          <span>Delete</span>
+        </button>
       </div>
     </button>
   );

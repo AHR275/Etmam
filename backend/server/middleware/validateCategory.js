@@ -9,9 +9,9 @@ export function validateCategory(req, res, next) {
   const CategoryErrors = {};
 
   // normalize
-  const name = (req.body.name ?? "").trim();
+  const name = (req.body?.name ?? "").trim();
 //   const user_id = (req.body.user_id ?? "").trim();
-  const color = (req.body.color ?? "").trim();
+  const color = (req.body?.color ?? "").trim();
 //   const password = req.body.password ?? "";
 
   // name

@@ -295,7 +295,7 @@ export async function getTasks(req, res) {
 export async function updateTask(req, res) {
   try {
     const userId = req.user?.userId;
-    const { id } = req.query;
+    const { id } = req.params;
 
     const {
       title,
@@ -335,8 +335,8 @@ export async function updateTask(req, res) {
         reminder_enabled = $14,
         reminder_before_minutes = $15::int,
         category_id = $16,
-        recurrence_end_date = $18
-      WHERE id = $17 AND user_id = $19
+        recurrence_end_date = $17
+      WHERE id = $18 AND user_id = $19
       RETURNING *
       `,
       [
@@ -356,8 +356,8 @@ export async function updateTask(req, res) {
         reminder?.enabled ?? false,
         reminder?.enabled ? Number(reminder.before_minutes) : null,
         category_id,
-        id,
         recurrence_end_date ?? null,
+        id,
         userId,
       ]
     );
@@ -375,7 +375,7 @@ export async function updateTask(req, res) {
 
 export async function deleteTask(req, res) {
   try {
-    const { id } = req.query;
+    const { id } = req.params;
     const user_id = req.user?.userId;
 
     const result = await pool.query(

@@ -18,7 +18,6 @@ import Index from "../pages/dashboardPages";
 
 import PlansPage from "../pages/dashboardPages/plansPages";
 import PlanLayout from "../pages/dashboardPages/plansLaoyout";
-import NewPlanPage from "../pages/dashboardPages/plansPages/newPlanPage";
 import PlanDetailsPage from "../pages/dashboardPages/plansPages/planDetailPage";
 import PlanWhiteboardPage from "../pages/dashboardPages/plansPages/plan-whiteboard";
 
@@ -41,7 +40,6 @@ export default function AppRoutes() {
 
           <Route path="plans" element={<PlanLayout />}>
             <Route index element={<PlansPage />} />
-            <Route path="new" element={<NewPlanPage />} />
 
             <Route path=":planId" >
               <Route index element={<PlanDetailsPage />} />

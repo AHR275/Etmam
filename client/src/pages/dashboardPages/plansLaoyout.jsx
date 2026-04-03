@@ -8,6 +8,8 @@ import {
 } from "react";
 import { Outlet, useNavigate, useParams } from "react-router-dom";
 
+import { ConfirmActionDialog } from "../../components/baseComps/confirm-actions-dialog.jsx";
+import PlanDialog from "../../components/plans/plan-dialog.jsx";
 import { SERVER_URL } from "../../middleware/config.js";
 
 const PlanPageContext = createContext(null);
@@ -38,8 +40,10 @@ export default function PlanLayout() {
   const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   const [loading, setLoading] = useState(true);
+  const [plansLoading, setPlansLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
 
+  const [plans, setPlans] = useState([]);
   const [plan, setPlan] = useState(null);
   const [notes, setNotes] = useState([]);
   const [tasks, setTasks] = useState([]);
@@ -58,7 +62,48 @@ export default function PlanLayout() {
   const [isCategoryDialogOpen, setIsCategoryDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
 
+  const [isPlanDialogOpen, setIsPlanDialogOpen] = useState(false);
+  const [editingPlan, setEditingPlan] = useState(null);
+  const [isDeletePlanDialogOpen, setIsDeletePlanDialogOpen] = useState(false);
+  const [planPendingDelete, setPlanPendingDelete] = useState(null);
+
+  const fetchPlans = useCallback(async () => {
+    try {
+      setPlansLoading(true);
+
+      const res = await fetch(`${SERVER_URL}/plans`, {
+        credentials: "include",
+        method: "GET",
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || !data.ok) {
+        console.error("fetchPlans error:", data);
+        setPlans([]);
+        return;
+      }
+
+      setPlans(Array.isArray(data.plans) ? data.plans : []);
+    } catch (error) {
+      console.error("fetchPlans error:", error);
+      setPlans([]);
+    } finally {
+      setPlansLoading(false);
+    }
+  }, []);
+
   const fetchPlan = useCallback(async () => {
+    if (!planId) {
+      setPlan(null);
+      setNotes([]);
+      setTasks([]);
+      setSubTasks([]);
+      setCategories([]);
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
 
@@ -109,8 +154,12 @@ export default function PlanLayout() {
   }, [planId]);
 
   useEffect(() => {
-    if (planId) fetchPlan();
-  }, [planId, fetchPlan]);
+    fetchPlans();
+  }, [fetchPlans]);
+
+  useEffect(() => {
+    fetchPlan();
+  }, [fetchPlan]);
 
   const closeTaskDialog = useCallback(() => {
     setIsTaskDialogOpen(false);
@@ -127,6 +176,31 @@ export default function PlanLayout() {
   setIsNoteDialogOpen(false);
   setEditingNote(null);
 }, []);
+
+  const closePlanDialog = useCallback(() => {
+    setIsPlanDialogOpen(false);
+    setEditingPlan(null);
+  }, []);
+
+  const closeDeletePlanDialog = useCallback(() => {
+    setIsDeletePlanDialogOpen(false);
+    setPlanPendingDelete(null);
+  }, []);
+
+  const openAddPlanDialog = useCallback(() => {
+    setEditingPlan(null);
+    setIsPlanDialogOpen(true);
+  }, []);
+
+  const openEditPlanDialog = useCallback((nextPlan) => {
+    setEditingPlan(nextPlan);
+    setIsPlanDialogOpen(true);
+  }, []);
+
+  const openDeletePlanDialog = useCallback((nextPlan) => {
+    setPlanPendingDelete(nextPlan);
+    setIsDeletePlanDialogOpen(true);
+  }, []);
 
   const openAddNoteDialog = useCallback(() => {
     setEditingNote(null);
@@ -168,6 +242,123 @@ export default function PlanLayout() {
     setEditingCategory(category);
     setIsCategoryDialogOpen(true);
   }, []);
+
+  const createPlan = useCallback(
+    async (payload) => {
+      try {
+        setActionLoading(true);
+
+        const res = await fetch(`${SERVER_URL}/plans`, {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            title: payload?.title?.trim(),
+            description: payload?.description?.trim(),
+          }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || !data.ok || !data.plan?.id) {
+          console.error("createPlan error:", data);
+          return false;
+        }
+
+        setPlans((prev) => [data.plan, ...prev]);
+        closePlanDialog();
+        navigate(`/dashboard/plans/${data.plan.id}`);
+        return true;
+      } catch (error) {
+        console.error("createPlan error:", error);
+        return false;
+      } finally {
+        setActionLoading(false);
+      }
+    },
+    [closePlanDialog, navigate]
+  );
+
+  const editPlan = useCallback(
+    async (payload) => {
+      if (!payload?.id) return false;
+
+      try {
+        setActionLoading(true);
+
+        const res = await fetch(`${SERVER_URL}/plans/${payload.id}`, {
+          method: "PATCH",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            title: payload?.title?.trim(),
+            description: payload?.description?.trim(),
+          }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || !data.ok || !data.plan) {
+          console.error("editPlan error:", data);
+          return false;
+        }
+
+        setPlans((prev) =>
+          prev.map((item) => (item.id === data.plan.id ? data.plan : item))
+        );
+        setPlan((prev) => (prev?.id === data.plan.id ? data.plan : prev));
+        closePlanDialog();
+        return true;
+      } catch (error) {
+        console.error("editPlan error:", error);
+        return false;
+      } finally {
+        setActionLoading(false);
+      }
+    },
+    [closePlanDialog]
+  );
+
+  const deletePlan = useCallback(async () => {
+    if (!planPendingDelete?.id) return false;
+
+    try {
+      setActionLoading(true);
+
+      const res = await fetch(`${SERVER_URL}/plans/${planPendingDelete.id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || !data.ok) {
+        console.error("deletePlan error:", data);
+        return false;
+      }
+
+      setPlans((prev) =>
+        prev.filter((item) => item.id !== planPendingDelete.id)
+      );
+
+      if (String(planId) === String(planPendingDelete.id)) {
+        navigate("/dashboard/plans");
+      }
+
+      closeDeletePlanDialog();
+      await fetchPlans();
+      return true;
+    } catch (error) {
+      console.error("deletePlan error:", error);
+      return false;
+    } finally {
+      setActionLoading(false);
+    }
+  }, [closeDeletePlanDialog, navigate, planId, planPendingDelete]);
 
   const addNote = useCallback(
   async (payload) => {
@@ -212,6 +403,7 @@ export default function PlanLayout() {
           : prev
       );
 
+      await fetchPlans();
       return true;
     } catch (error) {
       console.error("addNote error:", error);
@@ -220,7 +412,7 @@ export default function PlanLayout() {
       setActionLoading(false);
     }
   },
-  [planId, closeNoteDialog]
+  [planId, closeNoteDialog, fetchPlans]
 );
 
 const editNote = useCallback(
@@ -250,8 +442,9 @@ const editNote = useCallback(
         return false;
       }
 
-      await fetchPlan();
       closeNoteDialog();
+      await fetchPlan();
+      await fetchPlans();
       return true;
     } catch (error) {
       console.error("editNote error:", error);
@@ -260,7 +453,7 @@ const editNote = useCallback(
       setActionLoading(false);
     }
   },
-  [planId, fetchPlan, closeNoteDialog]
+  [planId, fetchPlan, closeNoteDialog, fetchPlans]
 );
 
 const deleteNote = useCallback(
@@ -283,6 +476,7 @@ const deleteNote = useCallback(
       }
 
       await fetchPlan();
+      await fetchPlans();
       return true;
     } catch (error) {
       console.error("deleteNote error:", error);
@@ -291,7 +485,7 @@ const deleteNote = useCallback(
       setActionLoading(false);
     }
   },
-  [planId, fetchPlan]
+  [planId, fetchPlan, fetchPlans]
 );
   const addPlanTask = useCallback(
     async (task) => {
@@ -318,13 +512,14 @@ const deleteNote = useCallback(
 
         closeTaskDialog();
         await fetchPlan();
+        await fetchPlans();
         return true;
       } catch (error) {
         console.error("addPlanTask error:", error);
         return false;
       }
     },
-    [planId, fetchPlan, closeTaskDialog]
+    [planId, fetchPlan, closeTaskDialog, fetchPlans]
   );
 
   const editPlanTask = useCallback(
@@ -352,13 +547,14 @@ const deleteNote = useCallback(
 
         closeTaskDialog();
         await fetchPlan();
+        await fetchPlans();
         return true;
       } catch (error) {
         console.error("editPlanTask error:", error);
         return false;
       }
     },
-    [planId, fetchPlan, closeTaskDialog]
+    [planId, fetchPlan, closeTaskDialog, fetchPlans]
   );
 
   const deletePlanTask = useCallback(
@@ -377,13 +573,14 @@ const deleteNote = useCallback(
         }
 
         await fetchPlan();
+        await fetchPlans();
         return true;
       } catch (error) {
         console.error("deletePlanTask error:", error);
         return false;
       }
     },
-    [planId, fetchPlan]
+    [planId, fetchPlan, fetchPlans]
   );
 
   const addPlanSubTask = useCallback(
@@ -410,13 +607,14 @@ const deleteNote = useCallback(
         }
 
         await fetchPlan();
+        await fetchPlans();
         return true;
       } catch (error) {
         console.error("addPlanSubTask error:", error);
         return false;
       }
     },
-    [planId, fetchPlan]
+    [planId, fetchPlan, fetchPlans]
   );
 
   const editPlanSubTask = useCallback(
@@ -443,13 +641,14 @@ const deleteNote = useCallback(
         }
 
         await fetchPlan();
+        await fetchPlans();
         return true;
       } catch (error) {
         console.error("editPlanSubTask error:", error);
         return false;
       }
     },
-    [planId, fetchPlan]
+    [planId, fetchPlan, fetchPlans]
   );
 
   const deletePlanSubTask = useCallback(
@@ -471,24 +670,25 @@ const deleteNote = useCallback(
         }
 
         await fetchPlan();
+        await fetchPlans();
         return true;
       } catch (error) {
         console.error("deletePlanSubTask error:", error);
         return false;
       }
     },
-    [planId, fetchPlan]
+    [planId, fetchPlan, fetchPlans]
   );
 
   const addCategory = useCallback(
     async (name, color) => {
       try {
-        const res = await fetch(`${SERVER_URL}/plan-categories`, {
+        const res = await fetch(`${SERVER_URL}/plans/${planId}/categories`, {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            plan_id: planId,
+            planId,
             name,
             color,
           }),
@@ -503,23 +703,24 @@ const deleteNote = useCallback(
 
         closeCategoryDialog();
         await fetchPlan();
+        await fetchPlans();
         return true;
       } catch (error) {
         console.error("addCategory error:", error);
         return false;
       }
     },
-    [planId, fetchPlan, closeCategoryDialog]
+    [planId, fetchPlan, closeCategoryDialog, fetchPlans]
   );
 
   const editCategory = useCallback(
     async (initialCategory, name, color) => {
       try {
-        const res = await fetch(`${SERVER_URL}/plan-categories/${initialCategory.id}`, {
+        const res = await fetch(`${SERVER_URL}/plans/${planId}/categories/${initialCategory.id}`, {
           method: "PATCH",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, color }),
+          body: JSON.stringify({ name, color ,planId}),
         });
 
         const data = await res.json();
@@ -531,19 +732,20 @@ const deleteNote = useCallback(
 
         closeCategoryDialog();
         await fetchPlan();
+        await fetchPlans();
         return true;
       } catch (error) {
         console.error("editCategory error:", error);
         return false;
       }
     },
-    [fetchPlan, closeCategoryDialog]
+    [fetchPlan, closeCategoryDialog, fetchPlans, planId]
   );
 
   const deleteCategory = useCallback(
     async (categoryId) => {
       try {
-        const res = await fetch(`${SERVER_URL}/plan-categories/${categoryId}`, {
+        const res = await fetch(`${SERVER_URL}/plans/${planId}/categories/${categoryId}`, {
           method: "DELETE",
           credentials: "include",
         });
@@ -556,13 +758,14 @@ const deleteNote = useCallback(
         }
 
         await fetchPlan();
+        await fetchPlans();
         return true;
       } catch (error) {
         console.error("deleteCategory error:", error);
         return false;
       }
     },
-    [fetchPlan]
+    [fetchPlan, fetchPlans, planId]
   );
 
   const appliedCount = useMemo(
@@ -640,8 +843,10 @@ const deleteNote = useCallback(
       navigate,
       planId,
       loading,
+      plansLoading,
       actionLoading,
 
+      plans,
       plan,
       notes,
       tasks,
@@ -649,6 +854,7 @@ const deleteNote = useCallback(
       categories,
 
       setPlan,
+      setPlans,
       setNotes,
       setTasks,
       setSubTasks,
@@ -672,16 +878,34 @@ const deleteNote = useCallback(
       editingCategory,
       setEditingCategory,
 
+      isPlanDialogOpen,
+      setIsPlanDialogOpen,
+      editingPlan,
+      setEditingPlan,
+      isDeletePlanDialogOpen,
+      setIsDeletePlanDialogOpen,
+      planPendingDelete,
+      setPlanPendingDelete,
+
+      fetchPlans,
       fetchPlan,
 
+      closePlanDialog,
       closeTaskDialog,
       closeCategoryDialog,
+      closeDeletePlanDialog,
 
+      openAddPlanDialog,
+      openEditPlanDialog,
+      openDeletePlanDialog,
       openAddTaskDialog,
       openEditTaskDialog,
       openAddCategoryDialog,
       openEditCategoryDialog,
 
+      createPlan,
+      editPlan,
+      deletePlan,
       
       addPlanTask,
       editPlanTask,
@@ -720,7 +944,9 @@ const deleteNote = useCallback(
   navigate,
   planId,
   loading,
+  plansLoading,
   actionLoading,
+  plans,
   plan,
   notes,
   tasks,
@@ -733,16 +959,26 @@ const deleteNote = useCallback(
   taskDialogDraft,
   isCategoryDialogOpen,
   editingCategory,
+  isPlanDialogOpen,
+  editingPlan,
+  isDeletePlanDialogOpen,
+  planPendingDelete,
 
   editingNote,
   isNoteDialogOpen,
 
+  fetchPlans,
   fetchPlan,
 
+  closePlanDialog,
   closeTaskDialog,
   closeCategoryDialog,
+  closeDeletePlanDialog,
   closeNoteDialog,
 
+  openAddPlanDialog,
+  openEditPlanDialog,
+  openDeletePlanDialog,
   openAddTaskDialog,
   openEditTaskDialog,
   openAddCategoryDialog,
@@ -750,6 +986,9 @@ const deleteNote = useCallback(
   openAddNoteDialog,
   openEditNoteDialog,
 
+  createPlan,
+  editPlan,
+  deletePlan,
   addNote,
   editNote,
   deleteNote,
@@ -774,6 +1013,29 @@ const deleteNote = useCallback(
   return (
     <PlanPageContext.Provider value={value}>
       <Outlet context={value} />
+
+      <PlanDialog
+        isOpen={isPlanDialogOpen}
+        onClose={closePlanDialog}
+        onSubmit={editingPlan ? editPlan : createPlan}
+        initialPlan={editingPlan || undefined}
+        loading={actionLoading}
+      />
+
+      <ConfirmActionDialog
+        isOpen={isDeletePlanDialogOpen}
+        onClose={closeDeletePlanDialog}
+        onConfirm={deletePlan}
+        title="Delete plan"
+        description={
+          planPendingDelete
+            ? `Are you sure you want to delete "${planPendingDelete.title}"? This action cannot be undone.`
+            : ""
+        }
+        confirmLabel="Delete"
+        variant="danger"
+        loading={actionLoading}
+      />
     </PlanPageContext.Provider>
   );
 }

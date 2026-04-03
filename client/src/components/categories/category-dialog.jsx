@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -26,46 +27,57 @@ const presetColors = [
 export function CategoryDialog({
   isOpen,
   onClose,
-  onSubmit,
   initialCategory,
   user_id,
-  
   handleAddCategory,
   handleEditCategory,
+  loading = false,
 }) {
   const { t } = useTranslation();
 
   const [name, setName] = useState("");
   const [color, setColor] = useState("#8b5cf6");
-  const [errors, setErrors] = useState({});
+  const [formSnapshot, setFormSnapshot] = useState({
+    name: "",
+    color: "#8b5cf6",
+  });
+  const [isFormChanged, setIsFormChanged] = useState(false);
 
   useEffect(() => {
-    if (initialCategory) {
-      setName(initialCategory.name);
-      setColor(initialCategory.color);
-    } else {
-      setName("");
-      setColor("#8b5cf6");
-    }
+    const nextSnapshot = initialCategory
+      ? {
+          name: initialCategory.title || initialCategory.name || "",
+          color: initialCategory.color || "#8b5cf6",
+        }
+      : {
+          name: "",
+          color: "#8b5cf6",
+        };
+
+    setName(nextSnapshot.name);
+    setColor(nextSnapshot.color);
+    setFormSnapshot(nextSnapshot);
   }, [initialCategory, isOpen]);
+
+  useEffect(() => {
+    const hasChanges =
+      formSnapshot.name !== name || formSnapshot.color !== color;
+    setIsFormChanged(hasChanges);
+  }, [name, color, formSnapshot]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name.trim()) return;
 
-    onClose();
+    if (!name.trim() || !isFormChanged || loading) return;
+
     try {
       if (!initialCategory) {
-        return await handleAddCategory(name, color, user_id);
+        await handleAddCategory(name.trim(), color, user_id);
       } else {
-        return await handleEditCategory(initialCategory, name, color);
+        await handleEditCategory(initialCategory, name.trim(), color);
       }
-      // onClose();
-      // window.location.reload();
     } catch (err) {
       console.error("Fetch failed:", err);
-    } finally {
-      // setIsCategoriesUpdated(false);
     }
   };
 
@@ -73,27 +85,29 @@ export function CategoryDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+      <div
+        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+        onClick={!loading ? onClose : undefined}
+      />
 
-      {/* Dialog */}
-      <div className="relative bg-card border border-border rounded-2 shadow-lg max-w-md w-full p-6 z-10">
-        <div className="flex items-center justify-between mb-6">
+      <div className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-lg">
+        <div className="mb-6 flex items-center justify-between">
           <h2 className="text-xl font-semibold">
             {initialCategory ? t("dialogs.category.editTitle") : t("dialogs.category.addTitle")}
           </h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-secondary rounded-2 transition-colors"
+            disabled={loading}
+            className="rounded-2 p-2 transition-colors hover:bg-secondary"
             aria-label={t("common.close")}
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="category-name" className="block mb-2">
+            <label htmlFor="category-name" className="mb-2 block">
               {t("dialogs.category.nameLabel")}
             </label>
             <input
@@ -101,7 +115,8 @@ export function CategoryDialog({
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-2 bg-input-background border border-border rounded-2 focus:outline-none focus:ring-2 focus:ring-primary"
+              disabled={loading}
+              className="w-full rounded-2 border border-border bg-input-background px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
               placeholder={t("dialogs.category.namePlaceholder")}
               required
             />
@@ -117,25 +132,32 @@ export function CategoryDialog({
               id="category-color-input"
               value={color}
               title={t("dialogs.category.colorPickerTitle")}
+              disabled={loading}
               onChange={(e) => {
                 setColor(e.target.value);
               }}
-            ></input>
+            />
           </div>
 
           <div className="flex gap-3 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-border rounded-2 hover:bg-secondary transition-colors"
+              disabled={loading}
+              className="flex-1 rounded-2 border border-border px-4 py-2 transition-colors hover:bg-secondary"
             >
               {t("common.cancel")}
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 bg-[var(--primary0)] text-[var(--primary0-foreground)] rounded-2 hover:opacity-90 transition-opacity"
+              className="flex-1 rounded-2 bg-[var(--primary0)] px-4 py-2 text-[var(--primary0-foreground)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+              disabled={!isFormChanged || loading}
             >
-              {initialCategory ? t("common.saveChanges") : t("dialogs.category.addButton")}
+              {loading
+                ? t("common.loading", "Loading...")
+                : initialCategory
+                  ? t("common.saveChanges")
+                  : t("dialogs.category.addButton")}
             </button>
           </div>
         </form>

@@ -76,6 +76,7 @@ export default function Dashboard() {
   const [editingCategory, setEditingCategory] = useState(null);
 
   const [isEmailVerficationDialogOpen, setIsEmailVerficationDialogOpen] = useState(false);
+  const [dialogLoading, setDialogLoading] = useState(false);
 
   // ---------------- Data states ----------------
   const [user, setUser] = useState(null);
@@ -269,6 +270,7 @@ export default function Dashboard() {
     };
 
     try {
+      setDialogLoading(true);
       const res = await fetch(`${SERVER_URL}/verifications/email/send-verification`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -288,12 +290,15 @@ export default function Dashboard() {
     } catch (err) {
       console.error(err);
       setAlert(t("alerts.error"), t("alerts.failedToSendVerificationEmail"), "error");
+    } finally {
+      setDialogLoading(false);
     }
   };
 
   // ---------------- Task CRUD ----------------
   const handleAddTask = async (task) => {
     try {
+      setDialogLoading(true);
       const payload = { ...task };
       if (payload.due_at) payload.due_at = new Date(payload.due_at).toISOString();
       
@@ -325,6 +330,8 @@ export default function Dashboard() {
     } catch (err) {
       console.error(err);
       setAlert(t("alerts.error"), t("alerts.failedToCreateTask"), "error");
+    } finally {
+      setDialogLoading(false);
     }
   };
 
@@ -340,6 +347,7 @@ export default function Dashboard() {
     );
 
     try {
+      setDialogLoading(true);
       const res = await fetch(`${SERVER_URL}/tasks?id=${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -367,6 +375,8 @@ export default function Dashboard() {
       setTasks(previousTasks);
       console.error(err);
       setAlert(t("alerts.error"), t("alerts.failedToUpdateTask"), "error");
+    } finally {
+      setDialogLoading(false);
     }
   };
 
@@ -742,6 +752,7 @@ export default function Dashboard() {
 
   const handleAddCategory = async (name, color, user_id) => {
     try {
+      setDialogLoading(true);
       const res = await fetch(`${SERVER_URL}/categories`, {
         method: "POST",
         credentials: "include",
@@ -766,6 +777,8 @@ export default function Dashboard() {
     } catch (err) {
       console.error(err);
       setAlert(t("alerts.error"), t("alerts.failedToCreateCategory"), "error");
+    } finally {
+      setDialogLoading(false);
     }
   };
 
@@ -778,6 +791,7 @@ export default function Dashboard() {
     );
 
     try {
+      setDialogLoading(true);
       const res = await fetch(`${SERVER_URL}/categories?id=${id}`, {
         method: "PATCH",
         credentials: "include",
@@ -803,6 +817,8 @@ export default function Dashboard() {
       setCategories(previousCategories);
       console.error(err);
       setAlert(t("alerts.error"), t("alerts.failedToUpdateCategory"), "error");
+    } finally {
+      setDialogLoading(false);
     }
   };
 
@@ -831,6 +847,7 @@ export default function Dashboard() {
       categoryEvaluation,
       openAddTaskDialog,
       openEditTaskDialog,
+      onEditCategory: openEditCategoryDialog,
       openAddCategoryDialog: onAddCategory,
       handleDeleteCategory, 
       deleteTask: handleDeleteTask,
@@ -868,6 +885,7 @@ export default function Dashboard() {
           onSubmit={handleVerifyEmail}
           onClose={closeEmailVerficationDialog}
           isOpen={isEmailVerficationDialogOpen}
+          loading={dialogLoading}
         />
       )}
 
@@ -970,6 +988,7 @@ export default function Dashboard() {
         initialTask={editingTask || undefined}
         categories={categories}
         openAddCategoryDialog={onAddCategory}
+        loading={dialogLoading}
       />
 
       <CategoryDialog
@@ -979,6 +998,7 @@ export default function Dashboard() {
         handleEditCategory={handleEditCategory}
         initialCategory={editingCategory || undefined}
         user_id={user?.id}
+        loading={dialogLoading}
       />
 
       {isAlert && (

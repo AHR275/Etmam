@@ -7,6 +7,7 @@ export default function GroupBoard({
   className = "",
   renderItems,
   onAddGroupItem,
+  onEditGroup,
   onDeleteGroup,
   addLabel = "New item",
   deleteLabel = "Delete",
@@ -18,6 +19,7 @@ export default function GroupBoard({
     open: false,
     item: null,
   });
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const toggleCollapse = (groupId) => {
     setCollapsedMap((prev) => ({
@@ -40,10 +42,15 @@ export default function GroupBoard({
     });
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!deleteState.item || typeof onDeleteGroup !== "function") return;
-    onDeleteGroup(deleteState.item);
-    handleCloseDelete();
+    try {
+      setDeleteLoading(true);
+      await onDeleteGroup(deleteState.item);
+      handleCloseDelete();
+    } finally {
+      setDeleteLoading(false);
+    }
   };
 
   const descriptionText =
@@ -62,6 +69,7 @@ export default function GroupBoard({
         description={descriptionText}
         confirmLabel={deleteLabel}
         variant="danger"
+        loading={deleteLoading}
       />
 
       <div
@@ -86,6 +94,11 @@ export default function GroupBoard({
               onAdd={
                 typeof onAddGroupItem === "function"
                   ? () => onAddGroupItem(group)
+                  : undefined
+              }
+              onEdit={
+                typeof onEditGroup === "function"
+                  ? () => onEditGroup(group)
                   : undefined
               }
               onDelete={

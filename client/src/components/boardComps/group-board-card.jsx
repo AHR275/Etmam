@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Edit2, Plus, Trash2 } from "lucide-react";
 
 function hexToRgba(hex, alpha = 1) {
   if (!hex) return `rgba(59, 130, 246, ${alpha})`;
@@ -30,6 +30,7 @@ export default function GroupBoardCard({
   collapsed = false,
   onToggleCollapse,
   onAdd,
+  onEdit,
   onDelete,
   addLabel = "New item",
   deleteLabel = "Delete",
@@ -37,9 +38,6 @@ export default function GroupBoardCard({
   const bgLight = hexToRgba(color, 0.12);
   const borderColor = hexToRgba(color, 0.25);
   const headerBg = hexToRgba(color, 0.22);
-  const dangerBg = "rgba(239, 68, 68, 0.12)";
-  const dangerBorder = "rgba(239, 68, 68, 0.35)";
-  const dangerHover = "rgba(239, 68, 68, 0.18)";
 
   return (
     <div
@@ -49,10 +47,8 @@ export default function GroupBoardCard({
         borderColor,
       }}
     >
-      <button
-        type="button"
-        onClick={onToggleCollapse}
-        className="w-full text-left px-4 py-4"
+      <div
+        className="w-full px-4 py-4"
         style={{
           backgroundColor: headerBg,
           borderBottom: `1px solid ${borderColor}`,
@@ -60,13 +56,19 @@ export default function GroupBoardCard({
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3 min-w-0">
-            <h3
-              className={`text-lg font-medium ${
-                collapsed ? "truncate" : "text-clip"
-              }`}
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              className="min-w-0 text-left"
             >
-              {title}
-            </h3>
+              <h3
+                className={`text-lg font-medium ${
+                  collapsed ? "truncate" : "text-clip"
+                }`}
+              >
+                {title}
+              </h3>
+            </button>
 
             {typeof count === "number" && (
               <span
@@ -78,11 +80,40 @@ export default function GroupBoardCard({
             )}
           </div>
 
-          <div className="text-white">
-            {collapsed ? <ChevronRight size={20} /> : <ChevronDown size={20} />}
+          <div className="flex items-center gap-1 shrink-0">
+            {typeof onEdit === "function" && (
+              <button
+                type="button"
+                onClick={onEdit}
+                className="p-2 text-muted-foreground hover:text-primary hover:bg-secondary rounded-2 transition-colors"
+                aria-label={`Edit ${title}`}
+              >
+                <Edit2 className="w-4 h-4" />
+              </button>
+            )}
+
+            {typeof onDelete === "function" && (
+              <button
+                type="button"
+                onClick={onDelete}
+                className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-2 transition-colors"
+                aria-label={`Delete ${title}`}
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              className="p-2 text-white hover:bg-white/10 rounded-2 transition-colors"
+              aria-label={collapsed ? `Expand ${title}` : `Collapse ${title}`}
+            >
+              {collapsed ? <ChevronRight size={20} /> : <ChevronDown size={20} />}
+            </button>
           </div>
         </div>
-      </button>
+      </div>
 
       {!collapsed && <div className="px-1 py-3 space-y-3">{children}</div>}
 
@@ -100,33 +131,6 @@ export default function GroupBoardCard({
           </button>
 
           <Plus size={16} className="opacity-80" />
-        </div>
-      )}
-
-      {!collapsed && typeof onDelete === "function" && (
-        <div
-          className="px-4 py-3"
-          style={{ borderTop: `1px solid ${dangerBorder}` }}
-        >
-          <button
-            type="button"
-            onClick={onDelete}
-            className="w-full rounded-2xl px-3 py-2.5 flex items-center justify-center gap-2 text-sm font-medium transition"
-            style={{
-              backgroundColor: dangerBg,
-              border: `1px solid ${dangerBorder}`,
-              color: "#f87171",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = dangerHover;
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = dangerBg;
-            }}
-          >
-            <Trash2 size={16} />
-            {deleteLabel}
-          </button>
         </div>
       )}
     </div>
