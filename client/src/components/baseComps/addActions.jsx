@@ -8,7 +8,8 @@ export function AddActions() {
   const { t } = useTranslation();
   const ctx = useContext(TasksContext);
 
-  const { openAddCategoryDialog, openAddTaskDialog } = ctx || {};
+  const openAddCategoryDialog = ctx?.categories?.handles?.openAddDialog;
+  const openAddTaskDialog = ctx?.categories?.tasks?.handles?.openAddDialog;
 
   return (
     <div className="flex gap-2 justify-end">

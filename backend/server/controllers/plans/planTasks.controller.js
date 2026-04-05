@@ -166,13 +166,14 @@ export async function updatePlanTask(req, res) {
 
   try {
     const userId = req.user?.userId;
-    const { planId, taskId } = req.params;
+    const { planId } = req.params;
+    const {id}= req.query;
 
     if (!userId) {
       return res.status(401).json({ ok: false, error: "Unauthorized" });
     }
 
-    const task = await getOwnedPlanTask(client, { planId, taskId, userId });
+    const task = await getOwnedPlanTask(client, { planId, id, userId });
     if (!task) {
       return res.status(404).json({ ok: false, error: "Plan task not found" });
     }
@@ -224,7 +225,7 @@ export async function updatePlanTask(req, res) {
       WHERE id = $${values.length + 1}
       RETURNING *
       `,
-      [...values, taskId]
+      [...values, id]
     );
 
     await touchPlan(client, planId);
@@ -246,13 +247,14 @@ export async function deletePlanTask(req, res) {
 
   try {
     const userId = req.user?.userId;
-    const { planId, taskId } = req.params;
+    const { planId } = req.params;
+    const { id } = req.query;
 
     if (!userId) {
       return res.status(401).json({ ok: false, error: "Unauthorized" });
     }
 
-    const task = await getOwnedPlanTask(client, { planId, taskId, userId });
+    const task = await getOwnedPlanTask(client, { planId, id, userId });
     if (!task) {
       return res.status(404).json({ ok: false, error: "Plan task not found" });
     }
@@ -262,7 +264,7 @@ export async function deletePlanTask(req, res) {
       DELETE FROM plan_tasks
       WHERE id = $1
       `,
-      [taskId]
+      [id]
     );
 
     await touchPlan(client, planId);
@@ -270,7 +272,7 @@ export async function deletePlanTask(req, res) {
     return res.json({
       ok: true,
       deleted: true,
-      task_id: taskId,
+      task_id: id,
     });
   } catch (error) {
     console.error("deletePlanTask error:", error);

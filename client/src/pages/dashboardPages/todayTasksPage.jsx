@@ -2,7 +2,11 @@ import { useContext, useState } from "react";
 import { useLocation } from "react-router-dom";
 
 // import { TasksContext } from "../dashboard";
-import { TasksContext } from "../../contexts/dashboardContexts";
+import {
+  TasksContext,
+  TaskListContext,
+  createTaskListContextValue,
+} from "../../contexts/dashboardContexts";
 
 import { DateNavigation } from "../../components/date-navigation";
 import { TaskList } from "../../components/taskComps/task-list";
@@ -141,14 +145,8 @@ export default function TodayTasksPage() {
   const location = useLocation();
   const ctx = useContext(TasksContext);
 
-  const {
-    tasks = [],
-    openAddTaskDialog,
-    openEditTaskDialog,
-    deleteTask,
-    toggleComplete,
-    openAddCategoryDialog,
-  } = ctx || {};
+  const tasks = ctx?.categories?.tasks?.values?.items || [];
+  const taskListCtx = createTaskListContextValue(ctx);
 
   const [selectedDate, setSelectedDate] = useState(toDateOnlyISO(new Date()));
 
@@ -239,7 +237,10 @@ export default function TodayTasksPage() {
 
         <div className="space-y-4 mt-4">
           <AddActions />
-          <TaskList tasks={filteredTasks} selectedDate={selectedDate} deleteTask={deleteTask}/>
+          <TaskListContext.Provider value={taskListCtx}>
+
+            <TaskList  tasks={filteredTasks} selectedDate={selectedDate} />
+          </TaskListContext.Provider>
         </div>
       </div>
     </div>

@@ -57,13 +57,14 @@ export async function updatePlanNote(req, res) {
 
   try {
     const userId = req.user?.userId;
-    const { planId, noteId } = req.params;
+    const { planId } = req.params;
+    const {id}=req.query
 
     if (!userId) {
       return res.status(401).json({ ok: false, error: "Unauthorized" });
     }
 
-    const note = await getOwnedPlanNote(client, { planId, noteId, userId });
+    const note = await getOwnedPlanNote(client, { planId, id, userId });
     if (!note) {
       return res.status(404).json({ ok: false, error: "Note not found" });
     }
@@ -88,7 +89,7 @@ export async function updatePlanNote(req, res) {
       WHERE id = $${values.length + 1}
       RETURNING *
       `,
-      [...values, noteId]
+      [...values, id]
     );
 
     await touchPlan(client, planId);
@@ -110,13 +111,14 @@ export async function deletePlanNote(req, res) {
 
   try {
     const userId = req.user?.userId;
-    const { planId, noteId } = req.params;
+    const { planId } = req.params;
+    const {id}=req.query; 
 
     if (!userId) {
       return res.status(401).json({ ok: false, error: "Unauthorized" });
     }
 
-    const note = await getOwnedPlanNote(client, { planId, noteId, userId });
+    const note = await getOwnedPlanNote(client, { planId, id, userId });
     if (!note) {
       return res.status(404).json({ ok: false, error: "Note not found" });
     }
@@ -126,7 +128,7 @@ export async function deletePlanNote(req, res) {
       DELETE FROM plan_notes
       WHERE id = $1
       `,
-      [noteId]
+      [id]
     );
 
     await touchPlan(client, planId);
@@ -134,7 +136,7 @@ export async function deletePlanNote(req, res) {
     return res.json({
       ok: true,
       deleted: true,
-      note_id: noteId,
+      note_id: id,
     });
   } catch (error) {
     console.error("deletePlanNote error:", error);

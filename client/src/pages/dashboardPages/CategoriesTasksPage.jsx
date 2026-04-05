@@ -2,7 +2,11 @@ import { useContext, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-import { TasksContext } from "../../contexts/dashboardContexts";
+import {
+  TasksContext,
+  TaskListContext,
+  createTaskListContextValue,
+} from "../../contexts/dashboardContexts";
 import { TaskList } from "../../components/taskComps/task-list";
 import { AddActions } from "../../components/baseComps/addActions";
 import GroupBoard from "../../components/boardComps/group-board";
@@ -19,15 +23,13 @@ export default function CategoriesTasks() {
 
   const ctx = useContext(TasksContext);
 
-  const {
-    tasks = [],
-    categories = [],
-    openAddTaskDialog,
-    isUser,
-    onEditCategory,
-    handleDeleteCategory,
-    deleteTask
-  } = ctx || {};
+  const tasks = ctx?.categories?.tasks?.values?.items || [];
+  const categories = ctx?.categories?.values?.items || [];
+  const openAddTaskDialog = ctx?.categories?.tasks?.handles?.openAddDialog;
+  const isUser = ctx?.app?.isUser;
+  const onEditCategory = ctx?.categories?.handles?.openEditDialog;
+  const handleDeleteCategory = ctx?.categories?.handles?.delete;
+  const taskListCtx = useMemo(() => createTaskListContextValue(ctx), [ctx]);
 
   if (!isUser) navigate("/dashboard");
 
@@ -69,6 +71,8 @@ export default function CategoriesTasks() {
         </div>
 
         <div className="mt-5">
+          <TaskListContext.Provider value={taskListCtx}>
+          
           <GroupBoard
             groups={categoryGroups}
             addLabel={t("newItem", "New item")}
@@ -85,9 +89,10 @@ export default function CategoriesTasks() {
               handleDeleteCategory?.(group.id);
             }}
             renderItems={(group) => (
-              <TaskList tasks={group.tasks} selectedDate={selectedDate} deleteTask={deleteTask} />
+              <TaskList tasks={group.tasks} selectedDate={selectedDate} />
             )}
           />
+          </TaskListContext.Provider>
         </div>
       </div>
     </div>

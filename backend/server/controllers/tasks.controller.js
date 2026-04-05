@@ -295,7 +295,7 @@ export async function getTasks(req, res) {
 export async function updateTask(req, res) {
   try {
     const userId = req.user?.userId;
-    const { id } = req.params;
+    const { id } = req.query;
 
     const {
       title,
@@ -375,7 +375,7 @@ export async function updateTask(req, res) {
 
 export async function deleteTask(req, res) {
   try {
-    const { id } = req.params;
+    const { id } = req.query;
     const user_id = req.user?.userId;
 
     const result = await pool.query(

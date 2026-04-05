@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -11,18 +9,19 @@ import { Outlet, useNavigate, useParams } from "react-router-dom";
 import { ConfirmActionDialog } from "../../components/baseComps/confirm-actions-dialog.jsx";
 import PlanDialog from "../../components/plans/plan-dialog.jsx";
 import { SERVER_URL } from "../../middleware/config.js";
+import { PlanPageContext } from "../../contexts/dashboardContexts.jsx";
 
-const PlanPageContext = createContext(null);
+// const PlanPageContext = createContext(null);
 
-export function usePlanPage() {
-  const context = useContext(PlanPageContext);
+// export function usePlanPage() {
+//   const context = useContext(PlanPageContext);
 
-  if (!context) {
-    throw new Error("usePlanPage must be used inside PlanLayout");
-  }
+//   if (!context) {
+//     throw new Error("usePlanPage must be used inside PlanLayout");
+//   }
 
-  return context;
-}
+//   return context;
+// }
 
 function toYMDInTZ(dateLike, tz) {
   return new Intl.DateTimeFormat("en-CA", {
@@ -31,6 +30,60 @@ function toYMDInTZ(dateLike, tz) {
     month: "2-digit",
     day: "2-digit",
   }).format(new Date(dateLike));
+}
+
+function updateTaskCompletionState(items, taskId, dateStr, isCompleted, toDate) {
+  return items.map((task) => {
+    if (task.id !== taskId) return task;
+
+    const currentCompleted = Array.isArray(task.completedDates)
+      ? task.completedDates
+      : [];
+
+    return {
+      ...task,
+      completedDates: isCompleted
+        ? currentCompleted.filter((item) => toDate(item.completed_on) !== dateStr)
+        : [...currentCompleted, { completed_on: dateStr }],
+    };
+  });
+}
+
+function updateSubTaskCompletionState(items, subTaskId, dateStr, isCompleted, toDate) {
+  return items.map((task) => ({
+    ...task,
+    subTasks: (task.subTasks || []).map((subTask) => {
+      if (subTask.id !== subTaskId) return subTask;
+
+      const currentCompleted = Array.isArray(subTask.completedDates)
+        ? subTask.completedDates
+        : [];
+
+      return {
+        ...subTask,
+        completedDates: isCompleted
+          ? currentCompleted.filter((item) => toDate(item.completed_on) !== dateStr)
+          : [...currentCompleted, { completed_on: dateStr }],
+      };
+    }),
+  }));
+}
+
+function updateSubTaskItemsCompletionState(items, subTaskId, dateStr, isCompleted, toDate) {
+  return items.map((subTask) => {
+    if (subTask.id !== subTaskId) return subTask;
+
+    const currentCompleted = Array.isArray(subTask.completedDates)
+      ? subTask.completedDates
+      : [];
+
+    return {
+      ...subTask,
+      completedDates: isCompleted
+        ? currentCompleted.filter((item) => toDate(item.completed_on) !== dateStr)
+        : [...currentCompleted, { completed_on: dateStr }],
+    };
+  });
 }
 
 export default function PlanLayout() {
@@ -123,11 +176,15 @@ export default function PlanLayout() {
       setCategories(Array.isArray(data.categories) ? data.categories : []);
       const safeTasks = Array.isArray(data.tasks) ? data.tasks : [];
       const safeSubTasks = Array.isArray(data.sub_tasks) ? data.sub_tasks : [];
+      const normalizedSubTasks = safeSubTasks.map((subTask) => ({
+        ...subTask,
+        task_id: subTask.task_id ?? subTask.plan_task_id,
+      }));
 
       // group subtasks by task_id
       const subTasksMap = {};
 
-      for (const sub of safeSubTasks) {
+      for (const sub of normalizedSubTasks) {
         const key = String(sub.task_id);
 
         if (!subTasksMap[key]) {
@@ -144,7 +201,7 @@ export default function PlanLayout() {
       }));
 
       setTasks(tasksWithSubTasks);
-      setSubTasks(safeSubTasks); // optional (you can remove later)
+      setSubTasks(normalizedSubTasks);
     } catch (error) {
       console.error("fetchPlan error:", error);
       setPlan(null);
@@ -425,7 +482,7 @@ const editNote = useCallback(
     try {
       setActionLoading(true);
 
-      const res = await fetch(`${SERVER_URL}/plans/${planId}/notes/${note.id}`, {
+      const res = await fetch(`${SERVER_URL}/plans/${planId}/notes?id=${note.id}`, {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -463,7 +520,7 @@ const deleteNote = useCallback(
     try {
       setActionLoading(true);
 
-      const res = await fetch(`${SERVER_URL}/plans/${planId}/notes/${noteId}`, {
+      const res = await fetch(`${SERVER_URL}/plans/${planId}/notes?id=${noteId}`, {
         method: "DELETE",
         credentials: "include",
       });
@@ -531,7 +588,7 @@ const deleteNote = useCallback(
           payload.due_at = new Date(payload.due_at).toISOString();
         }
 
-        const res = await fetch(`${SERVER_URL}/plans/${planId}/tasks/${task.id}`, {
+        const res = await fetch(`${SERVER_URL}/plans/${planId}/tasks?id=${task.id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
@@ -560,7 +617,7 @@ const deleteNote = useCallback(
   const deletePlanTask = useCallback(
     async (task) => {
       try {
-        const res = await fetch(`${SERVER_URL}/plans/${planId}/tasks/${task.id}`, {
+        const res = await fetch(`${SERVER_URL}/plans/${planId}/tasks?id=${task.id}`, {
           method: "DELETE",
           credentials: "include",
         });
@@ -680,6 +737,173 @@ const deleteNote = useCallback(
     [planId, fetchPlan, fetchPlans]
   );
 
+  const togglePlanTaskComplete = useCallback(
+    async (taskId, completedDates, dateStr) => {
+      const isCompleted = completedDates?.some(
+        (item) => toYMDInTZ(item.completed_on, userTimeZone) === dateStr
+      );
+
+      const previousTasks = tasks;
+
+      setTasks((prev) =>
+        updateTaskCompletionState(
+          prev,
+          taskId,
+          dateStr,
+          isCompleted,
+          (value) => toYMDInTZ(value, userTimeZone)
+        )
+      );
+
+      try {
+        const method = isCompleted ? "DELETE" : "POST";
+
+        const res = await fetch(
+          `${SERVER_URL}/plans/${planId}/tasks/${taskId}/completions`,
+          {
+            method,
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ date: dateStr }),
+          }
+        );
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          console.error("toggle plan task completion failed:", data);
+          setTasks(previousTasks);
+          return;
+        }
+      } catch (error) {
+        console.error("togglePlanTaskComplete error:", error);
+        setTasks(previousTasks);
+      }
+    },
+    [planId, tasks, userTimeZone]
+  );
+
+  const togglePlanSubTaskComplete = useCallback(
+    async (subTaskId, completedDates, dateStr) => {
+      const targetSubTask = subTasks.find(
+        (subTask) => String(subTask.id) === String(subTaskId)
+      );
+
+      if (!targetSubTask?.task_id) return;
+
+      const isCompleted = completedDates?.some(
+        (item) => toYMDInTZ(item.completed_on, userTimeZone) === dateStr
+      );
+      const previousTasks = tasks;
+      const previousSubTasks = subTasks;
+
+      setTasks((prev) =>
+        updateSubTaskCompletionState(
+          prev,
+          subTaskId,
+          dateStr,
+          isCompleted,
+          (value) => toYMDInTZ(value, userTimeZone)
+        )
+      );
+
+      setSubTasks((prev) =>
+        updateSubTaskItemsCompletionState(
+          prev,
+          subTaskId,
+          dateStr,
+          isCompleted,
+          (value) => toYMDInTZ(value, userTimeZone)
+        )
+      );
+
+      try {
+        const method = isCompleted ? "DELETE" : "POST";
+
+        const res = await fetch(
+          `${SERVER_URL}/plans/${planId}/tasks/${targetSubTask.task_id}/sub-tasks/${subTaskId}/completions`,
+          {
+            method,
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ date: dateStr }),
+          }
+        );
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          console.error("toggle plan sub task completion failed:", data);
+          setTasks(previousTasks);
+          setSubTasks(previousSubTasks);
+          return;
+        }
+      } catch (error) {
+        console.error("togglePlanSubTaskComplete error:", error);
+        setTasks(previousTasks);
+        setSubTasks(previousSubTasks);
+      }
+    },
+    [planId, subTasks, tasks, userTimeZone]
+  );
+
+  const attachFileToPlanTask = useCallback(
+    async (taskId, file) => {
+      if (!planId) throw new Error("Missing planId");
+      if (!taskId) throw new Error("Missing taskId");
+      if (!file) throw new Error("Missing file");
+
+      const form = new FormData();
+      form.append("file", file);
+
+      const res = await fetch(
+        `${SERVER_URL}/uploads/plan-task-attachment?planId=${encodeURIComponent(planId)}&taskId=${encodeURIComponent(taskId)}`,
+        {
+          method: "POST",
+          body: form,
+          credentials: "include",
+        }
+      );
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(data.error || "Upload failed");
+      }
+
+      await fetchPlan();
+      await fetchPlans();
+      return data;
+    },
+    [planId, fetchPlan, fetchPlans]
+  );
+
+  const deleteFileFromPlanTask = useCallback(
+    async (fileId) => {
+      if (!planId) throw new Error("Missing planId");
+      if (!fileId) throw new Error("Missing fileId");
+
+      const res = await fetch(
+        `${SERVER_URL}/uploads/plan-task-attachment?planId=${encodeURIComponent(planId)}&id=${encodeURIComponent(fileId)}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        }
+      );
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to delete file");
+      }
+
+      await fetchPlan();
+      await fetchPlans();
+      return data;
+    },
+    [planId, fetchPlan, fetchPlans]
+  );
+
   const addCategory = useCallback(
     async (name, color) => {
       try {
@@ -716,7 +940,7 @@ const deleteNote = useCallback(
   const editCategory = useCallback(
     async (initialCategory, name, color) => {
       try {
-        const res = await fetch(`${SERVER_URL}/plans/${planId}/categories/${initialCategory.id}`, {
+        const res = await fetch(`${SERVER_URL}/plans/${planId}/categories?id=${initialCategory.id}`, {
           method: "PATCH",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -745,7 +969,7 @@ const deleteNote = useCallback(
   const deleteCategory = useCallback(
     async (categoryId) => {
       try {
-        const res = await fetch(`${SERVER_URL}/plans/${planId}/categories/${categoryId}`, {
+        const res = await fetch(`${SERVER_URL}/plans/${planId}/categories?id=${categoryId}`, {
           method: "DELETE",
           credentials: "include",
         });
@@ -789,225 +1013,276 @@ const deleteNote = useCallback(
 
   const tasksContextValue = useMemo(
     () => ({
-      user: { id: plan?.user_id },
-      isUser: true,
-
-      tasks,
-      setTasks,
-
-      categories,
-      setCategories,
-
-      dailyEvaluation: [],
-      categoryEvaluation: [],
-
-      openAddTaskDialog,
-      openEditTaskDialog,
-      openAddCategoryDialog,
-
-      deleteTask: deletePlanTask,
-      toggleComplete: async () => {},
-      toggleSubComplete: async () => {},
-
-      handleAddSubTask: addPlanSubTask,
-      handleEditSubTask: editPlanSubTask,
-      handleDeleteSubTask: deletePlanSubTask,
-
-      handleAttachFileToTask: async () => {},
-      handleDeleteFileFromTask: async () => {},
-
-      refreshTasks: fetchPlan,
-      refreshCategories: fetchPlan,
-
-      toYMDInTZ: (dateLike) => toYMDInTZ(dateLike, userTimeZone),
-      userTimeZone,
+      app: {
+        user: { id: plan?.user_id },
+        isUser: true,
+        toYMDInTZ: (dateLike) => toYMDInTZ(dateLike, userTimeZone),
+        userTimeZone,
+      },
+      categories: {
+        values: {
+          items: categories,
+          setItems: setCategories,
+        },
+        handles: {
+          openAddDialog: openAddCategoryDialog,
+          openEditDialog: openEditCategoryDialog,
+          add: addCategory,
+          edit: editCategory,
+          delete: deleteCategory,
+          refresh: fetchPlan,
+        },
+        tasks: {
+          values: {
+            items: tasks,
+            setItems: setTasks,
+          },
+          handles: {
+            openAddDialog: openAddTaskDialog,
+            openEditDialog: openEditTaskDialog,
+            add: addPlanTask,
+            edit: editPlanTask,
+            delete: deletePlanTask,
+            toggleComplete: togglePlanTaskComplete,
+            refresh: fetchPlan,
+            attachments: {
+              attachFile: attachFileToPlanTask,
+              deleteFile: deleteFileFromPlanTask,
+            },
+          },
+          subTasks: {
+            handles: {
+              add: addPlanSubTask,
+              edit: editPlanSubTask,
+              delete: deletePlanSubTask,
+              toggleComplete: togglePlanSubTaskComplete,
+            },
+          },
+        },
+      },
+      evaluations: {
+        values: {
+          daily: [],
+          category: [],
+        },
+        handles: {},
+      },
     }),
     [
       plan?.user_id,
-      tasks,
+      userTimeZone,
       categories,
+      openAddCategoryDialog,
+      openEditCategoryDialog,
+      addCategory,
+      editCategory,
+      deleteCategory,
+      fetchPlan,
+      tasks,
       openAddTaskDialog,
       openEditTaskDialog,
-      openAddCategoryDialog,
+      addPlanTask,
+      editPlanTask,
       deletePlanTask,
+      togglePlanTaskComplete,
+      attachFileToPlanTask,
+      deleteFileFromPlanTask,
       addPlanSubTask,
       editPlanSubTask,
       deletePlanSubTask,
-      fetchPlan,
-      userTimeZone,
+      togglePlanSubTaskComplete,
     ]
   );
 
   const value = useMemo(
     () => ({
+      route: {
+        navigate,
+        planId,
+      },
+      status: {
+        loading,
+        plansLoading,
+        actionLoading,
+      },
+      plans: {
+        values: {
+          items: plans,
+          current: plan,
+          setItems: setPlans,
+          setCurrent: setPlan,
+          editing: editingPlan,
+          pendingDelete: planPendingDelete,
+        },
+        dialogs: {
+          isEditOpen: isPlanDialogOpen,
+          setIsEditOpen: setIsPlanDialogOpen,
+          isDeleteOpen: isDeletePlanDialogOpen,
+          setIsDeleteOpen: setIsDeletePlanDialogOpen,
+        },
+        handles: {
+          fetch: fetchPlans,
+          openAddDialog: openAddPlanDialog,
+          openEditDialog: openEditPlanDialog,
+          openDeleteDialog: openDeletePlanDialog,
+          closeDialog: closePlanDialog,
+          closeDeleteDialog: closeDeletePlanDialog,
+          create: createPlan,
+          edit: editPlan,
+          delete: deletePlan,
+        },
+      },
+      notes: {
+        values: {
+          items: notes,
+          setItems: setNotes,
+          text: noteText,
+          setText: setNoteText,
+          editing: editingNote,
+        },
+        dialogs: {
+          isOpen: isNoteDialogOpen,
+          setIsOpen: setIsNoteDialogOpen,
+        },
+        handles: {
+          openAddDialog: openAddNoteDialog,
+          openEditDialog: openEditNoteDialog,
+          closeDialog: closeNoteDialog,
+          add: addNote,
+          edit: editNote,
+          delete: deleteNote,
+        },
+      },
+      categories: {
+        values: {
+          items: categories,
+          setItems: setCategories,
+          selectedId: selectedCategoryId,
+          setSelectedId: setSelectedCategoryId,
+          visibleItems: visibleCategories,
+          editing: editingCategory,
+        },
+        dialogs: {
+          isOpen: isCategoryDialogOpen,
+          setIsOpen: setIsCategoryDialogOpen,
+        },
+        handles: {
+          openAddDialog: openAddCategoryDialog,
+          openEditDialog: openEditCategoryDialog,
+          closeDialog: closeCategoryDialog,
+          add: addCategory,
+          edit: editCategory,
+          delete: deleteCategory,
+          refresh: fetchPlan,
+        },
+        tasks: {
+          values: {
+            items: tasks,
+            setItems: setTasks,
+            subItems: subTasks,
+            setSubItems: setSubTasks,
+            editing: editingTask,
+            draft: taskDialogDraft,
+            initialTask: taskDialogInitialTask,
+            appliedCount,
+          },
+          dialogs: {
+            isOpen: isTaskDialogOpen,
+            setIsOpen: setIsTaskDialogOpen,
+          },
+          handles: {
+            openAddDialog: openAddTaskDialog,
+            openEditDialog: openEditTaskDialog,
+            closeDialog: closeTaskDialog,
+            add: addPlanTask,
+            edit: editPlanTask,
+            delete: deletePlanTask,
+            refresh: fetchPlan,
+            attachments: {
+              attachFile: attachFileToPlanTask,
+              deleteFile: deleteFileFromPlanTask,
+            },
+          },
+          subTasks: {
+            handles: {
+              add: addPlanSubTask,
+              edit: editPlanSubTask,
+              delete: deletePlanSubTask,
+            },
+          },
+        },
+      },
+      evaluations: {
+        values: {
+          daily: [],
+          category: [],
+        },
+      },
+      tasksContextValue,
+    }),
+    [
       navigate,
       planId,
       loading,
       plansLoading,
       actionLoading,
-
       plans,
       plan,
-      notes,
-      tasks,
-      subTasks,
-      categories,
-
-      setPlan,
-      setPlans,
-      setNotes,
-      setTasks,
-      setSubTasks,
-      setCategories,
-
-      selectedCategoryId,
-      setSelectedCategoryId,
-
-      noteText,
-      setNoteText,
-
-      isTaskDialogOpen,
-      setIsTaskDialogOpen,
-      editingTask,
-      setEditingTask,
-      taskDialogDraft,
-      setTaskDialogDraft,
-
-      isCategoryDialogOpen,
-      setIsCategoryDialogOpen,
-      editingCategory,
-      setEditingCategory,
-
-      isPlanDialogOpen,
-      setIsPlanDialogOpen,
       editingPlan,
-      setEditingPlan,
-      isDeletePlanDialogOpen,
-      setIsDeletePlanDialogOpen,
       planPendingDelete,
-      setPlanPendingDelete,
-
+      isPlanDialogOpen,
+      isDeletePlanDialogOpen,
       fetchPlans,
-      fetchPlan,
-
-      closePlanDialog,
-      closeTaskDialog,
-      closeCategoryDialog,
-      closeDeletePlanDialog,
-
       openAddPlanDialog,
       openEditPlanDialog,
       openDeletePlanDialog,
-      openAddTaskDialog,
-      openEditTaskDialog,
-      openAddCategoryDialog,
-      openEditCategoryDialog,
-
+      closePlanDialog,
+      closeDeletePlanDialog,
       createPlan,
       editPlan,
       deletePlan,
-      
-      addPlanTask,
-      editPlanTask,
-      deletePlanTask,
-
-      addPlanSubTask,
-      editPlanSubTask,
-      deletePlanSubTask,
-
-      addCategory,
-      editCategory,
-      deleteCategory,
-
-
+      notes,
+      noteText,
       editingNote,
-      setEditingNote,
       isNoteDialogOpen,
-      setIsNoteDialogOpen,
-
-      closeNoteDialog,
-      openAddNoteDialog,
-      openEditNoteDialog,
-
       addNote,
       editNote,
       deleteNote,
-
-      appliedCount,
+      openAddNoteDialog,
+      openEditNoteDialog,
+      closeNoteDialog,
+      categories,
+      selectedCategoryId,
       visibleCategories,
+      editingCategory,
+      isCategoryDialogOpen,
+      openAddCategoryDialog,
+      openEditCategoryDialog,
+      closeCategoryDialog,
+      addCategory,
+      editCategory,
+      deleteCategory,
+      fetchPlan,
+      tasks,
+      subTasks,
+      editingTask,
+      taskDialogDraft,
       taskDialogInitialTask,
-
-      userTimeZone,
+      appliedCount,
+      isTaskDialogOpen,
+      openAddTaskDialog,
+      openEditTaskDialog,
+      closeTaskDialog,
+      addPlanTask,
+      editPlanTask,
+      deletePlanTask,
+      attachFileToPlanTask,
+      deleteFileFromPlanTask,
+      addPlanSubTask,
+      editPlanSubTask,
+      deletePlanSubTask,
       tasksContextValue,
-    }),
-    [
-  navigate,
-  planId,
-  loading,
-  plansLoading,
-  actionLoading,
-  plans,
-  plan,
-  notes,
-  tasks,
-  subTasks,
-  categories,
-  selectedCategoryId,
-  noteText,
-  isTaskDialogOpen,
-  editingTask,
-  taskDialogDraft,
-  isCategoryDialogOpen,
-  editingCategory,
-  isPlanDialogOpen,
-  editingPlan,
-  isDeletePlanDialogOpen,
-  planPendingDelete,
-
-  editingNote,
-  isNoteDialogOpen,
-
-  fetchPlans,
-  fetchPlan,
-
-  closePlanDialog,
-  closeTaskDialog,
-  closeCategoryDialog,
-  closeDeletePlanDialog,
-  closeNoteDialog,
-
-  openAddPlanDialog,
-  openEditPlanDialog,
-  openDeletePlanDialog,
-  openAddTaskDialog,
-  openEditTaskDialog,
-  openAddCategoryDialog,
-  openEditCategoryDialog,
-  openAddNoteDialog,
-  openEditNoteDialog,
-
-  createPlan,
-  editPlan,
-  deletePlan,
-  addNote,
-  editNote,
-  deleteNote,
-
-  addPlanTask,
-  editPlanTask,
-  deletePlanTask,
-  addPlanSubTask,
-  editPlanSubTask,
-  deletePlanSubTask,
-  addCategory,
-  editCategory,
-  deleteCategory,
-  appliedCount,
-  visibleCategories,
-  taskDialogInitialTask,
-  userTimeZone,
-  tasksContextValue,
-]
+    ]
   );
 
   return (

@@ -18,7 +18,7 @@ function localYMD(ts, tz = userTz) {
 
 export default function DailyEvaluation() {
   const { t } = useTranslation();
-  const evaluations = useContext(TasksContext).dailyEvaluation;
+  const evaluations = useContext(TasksContext)?.evaluations?.values?.daily || [];
   const [selected, setSelected] = useState(null);
 
   // Map DB data by local date

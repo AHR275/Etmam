@@ -8,7 +8,7 @@ import {
   Circle,
 } from "lucide-react";
 import { useContext, useState } from "react";
-import { TasksContext } from "../../contexts/dashboardContexts";
+import {  TaskListContext } from "../../contexts/dashboardContexts";
 import TaskDetailsPanels from "./taskDetailsPanels";
 
 const difficultyColors = {
@@ -132,14 +132,15 @@ export function TaskCard({ task, selectedDate, onDelete }) {
     openEditTaskDialog,
     toggleComplete,
     categories,
-  } = useContext(TasksContext);
+  } = useContext(TaskListContext);
 
   const [open, setOpen] = useState(false);
 
   const category = categories.find((c) => c.id === task.category_id);
   const isRtl = localStorage.getItem("lang") === "ar";
 
-  const normalizedSelectedDate = toISODateOnlySafe(selectedDate) || selectedDate;
+  const normalizedSelectedDate =
+    toISODateOnlySafe(selectedDate) || selectedDate || toISODateOnly(new Date());
 
   const isCompleted =
     Array.isArray(task.completedDates) &&

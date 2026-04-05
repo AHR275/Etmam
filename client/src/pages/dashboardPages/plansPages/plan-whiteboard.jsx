@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -13,10 +13,16 @@ import GroupBoardCard from "../../../components/boardComps/group-board-card";
 import { TaskList } from "../../../components/taskComps/task-list";
 import { TaskDialog } from "../../../components/taskComps/task-dialog";
 import { CategoryDialog } from "../../../components/categories/category-dialog";
-import { TasksContext } from "../../../contexts/dashboardContexts";
+import {
+  PlanPageContext,
+  TaskListContext,
+  TasksContext,
+  createTaskListContextValue,
+} from "../../../contexts/dashboardContexts";
 import PlanNoteCard from "../../../components/plans/plan-note-card";
 import PlanNoteDialog from "../../../components/plans/plan-note-dialog";
-import { usePlanPage } from "../plansLaoyout";
+// import { PlanPageContext } from "../plansLaoyout";
+// import { PlanPageContext } from "../../../contexts/dashboardContexts";
 
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
@@ -106,6 +112,10 @@ function WhiteboardCanvas({
 }) {
   const [boardOffset, setBoardOffset] = useState({ x: 0, y: 0 });
   const [positions, setPositions] = useState({});
+  const taskListCtx = useMemo(
+    () => createTaskListContextValue(tasksContextValue),
+    [tasksContextValue]
+  );
 
   const setItemPosition = useCallback((key, nextPosition) => {
     setPositions((prev) => ({
@@ -282,7 +292,9 @@ function WhiteboardCanvas({
                       onDelete={group.id === "uncategorized" ? undefined : () => {}}
                       addLabel="New task"
                     >
-                      <TaskList tasks={group.tasks} />
+                      <TaskListContext.Provider value={taskListCtx}>
+                        <TaskList tasks={group.tasks} />
+                      </TaskListContext.Provider>
                     </GroupBoardCard>
                   </div>
                 </DraggableBoardItem>
@@ -339,35 +351,42 @@ export default function PlanWhiteboardPage() {
   const navigate = useNavigate();
 
   const {
-    planId,
-    plan,
-    tasks,
-    notes,
-    categories,
-    loading,
+    route,
+    status,
+    plans,
+    notes: notesBranch,
+    categories: categoriesBranch,
     tasksContextValue,
-    isTaskDialogOpen,
-    editingTask,
-    taskDialogInitialTask,
-    closeTaskDialog,
-    addPlanTask,
-    editPlanTask,
-    isCategoryDialogOpen,
-    editingCategory,
-    closeCategoryDialog,
-    addCategory,
-    editCategory,
-    isNoteDialogOpen,
-    editingNote,
-    closeNoteDialog,
-    addNote,
-    editNote,
-    deleteNote,
-    openAddTaskDialog,
-    openAddCategoryDialog,
-    openAddNoteDialog,
-    openEditNoteDialog,
-  } = usePlanPage();
+  } = useContext(PlanPageContext);
+
+  const planId = route?.planId;
+  const plan = plans?.values?.current;
+  const tasks = categoriesBranch?.tasks?.values?.items || [];
+  const notes = notesBranch?.values?.items || [];
+  const categories = categoriesBranch?.values?.items || [];
+  const loading = status?.loading;
+  const actionLoading = status?.actionLoading;
+  const isTaskDialogOpen = categoriesBranch?.tasks?.dialogs?.isOpen;
+  const editingTask = categoriesBranch?.tasks?.values?.editing;
+  const taskDialogInitialTask = categoriesBranch?.tasks?.values?.initialTask;
+  const closeTaskDialog = categoriesBranch?.tasks?.handles?.closeDialog;
+  const addPlanTask = categoriesBranch?.tasks?.handles?.add;
+  const editPlanTask = categoriesBranch?.tasks?.handles?.edit;
+  const isCategoryDialogOpen = categoriesBranch?.dialogs?.isOpen;
+  const editingCategory = categoriesBranch?.values?.editing;
+  const closeCategoryDialog = categoriesBranch?.handles?.closeDialog;
+  const addCategory = categoriesBranch?.handles?.add;
+  const editCategory = categoriesBranch?.handles?.edit;
+  const isNoteDialogOpen = notesBranch?.dialogs?.isOpen;
+  const editingNote = notesBranch?.values?.editing;
+  const closeNoteDialog = notesBranch?.handles?.closeDialog;
+  const addNote = notesBranch?.handles?.add;
+  const editNote = notesBranch?.handles?.edit;
+  const deleteNote = notesBranch?.handles?.delete;
+  const openAddTaskDialog = categoriesBranch?.tasks?.handles?.openAddDialog;
+  const openAddCategoryDialog = categoriesBranch?.handles?.openAddDialog;
+  const openAddNoteDialog = notesBranch?.handles?.openAddDialog;
+  const openEditNoteDialog = notesBranch?.handles?.openEditDialog;
 
   const [zoom, setZoom] = useState(() => {
     const raw = Number(localStorage.getItem("plan-details:whiteboard-zoom"));

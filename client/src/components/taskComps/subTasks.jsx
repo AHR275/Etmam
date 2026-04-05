@@ -1,5 +1,5 @@
 import { useContext, useState } from "react";
-import { TasksContext } from "../../contexts/dashboardContexts";
+import {  TaskListContext } from "../../contexts/dashboardContexts";
 import { Circle, CheckCircle2, Edit,Plus ,Trash2, Edit2 ,XCircle  } from "lucide-react";
 
 
@@ -7,7 +7,7 @@ import { Circle, CheckCircle2, Edit,Plus ,Trash2, Edit2 ,XCircle  } from "lucide
 
 export default function SubTasks({subTasks,selectedDate,task_id}){
     const {toggleSubComplete ,handleAddSubTask,
-      handleDeleteSubTask ,handleEditSubTask }=useContext(TasksContext)
+      handleDeleteSubTask ,handleEditSubTask }=useContext(TaskListContext)
 
     const [title,setTitle]=useState('');
     // const [description,setDescription]=useState('');
@@ -98,7 +98,7 @@ export default function SubTasks({subTasks,selectedDate,task_id}){
     e.preventDefault();
     editingSubTask===false
       ? handleAddSubTask({title,task_id})
-      : handleEditSubTask({id,title});
+      : handleEditSubTask({id,title,task_id});
     cancelEditSubTask();
   }}
 >

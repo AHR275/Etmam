@@ -18,7 +18,7 @@ function percent(done, total) {
  */
 export default function categoryEvaluation() {
   const { t } = useTranslation();
-  const categories = useContext(TasksContext).categoryEvaluation;
+  const categories = useContext(TasksContext)?.evaluations?.values?.category || [];
 
   const normalized = useMemo(() => {
     return categories.map((c) => {

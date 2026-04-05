@@ -37,6 +37,15 @@ import {
 
 } from "../controllers/plans/planSubTasks.controller.js";
 
+import {
+  createPlanTaskCompletion,
+  deletePlanTaskCompletion,
+  getPlanTaskCompletions,
+  createPlanSubTaskCompletion,
+  deletePlanSubTaskCompletion,
+  getPlanSubTaskCompletions,
+} from "../controllers/plans/planCompletions.controller.js";
+
 
 import { applyPlanTasks } from "../controllers/plans/planApplies.controller.js";
 
@@ -54,25 +63,33 @@ PlansRoutes.delete("/:planId", deletePlan);
 
 // notes
 PlansRoutes.post("/:planId/notes", createPlanNote);
-PlansRoutes.patch("/:planId/notes/:noteId", updatePlanNote);
-PlansRoutes.delete("/:planId/notes/:noteId", deletePlanNote);
+PlansRoutes.patch("/:planId/notes", updatePlanNote);
+PlansRoutes.delete("/:planId/notes", deletePlanNote);
 
 // categories
 PlansRoutes.get("/:planId/categories", getPlanCategories);
 PlansRoutes.post("/:planId/categories", validateCategory, createPlanCategory);
-PlansRoutes.patch("/:planId/categories/:categoryId", validateCategory, updatePlanCategory);
-PlansRoutes.delete("/:planId/categories/:categoryId", deletePlanCategory);
+PlansRoutes.patch("/:planId/categories", validateCategory, updatePlanCategory);
+PlansRoutes.delete("/:planId/categories", deletePlanCategory);
 
 // tasks
 PlansRoutes.post("/:planId/tasks", createPlanTask);
 PlansRoutes.get("/:planId/tasks", getPlanTasks);
-PlansRoutes.patch("/:planId/tasks/:taskId", updatePlanTask);
-PlansRoutes.delete("/:planId/tasks/:taskId", deletePlanTask);
+PlansRoutes.patch("/:planId/tasks", updatePlanTask);
+PlansRoutes.delete("/:planId/tasks", deletePlanTask);
 
 // sub tasks
 PlansRoutes.post("/:planId/tasks/:taskId/sub-tasks", createPlanSubTask);
 PlansRoutes.patch("/:planId/tasks/:taskId/sub-tasks/:subTaskId", updatePlanSubTask);
 PlansRoutes.delete("/:planId/tasks/:taskId/sub-tasks/:subTaskId", deletePlanSubTask);
+
+// completions
+PlansRoutes.post("/:planId/tasks/:taskId/completions", createPlanTaskCompletion);
+PlansRoutes.delete("/:planId/tasks/:taskId/completions", deletePlanTaskCompletion);
+PlansRoutes.get("/:planId/tasks/:taskId/completions", getPlanTaskCompletions);
+PlansRoutes.post("/:planId/tasks/:taskId/sub-tasks/:subTaskId/completions", createPlanSubTaskCompletion);
+PlansRoutes.delete("/:planId/tasks/:taskId/sub-tasks/:subTaskId/completions", deletePlanSubTaskCompletion);
+PlansRoutes.get("/:planId/tasks/:taskId/sub-tasks/:subTaskId/completions", getPlanSubTaskCompletions);
 
 // apply
 PlansRoutes.post("/:planId/apply", applyPlanTasks);

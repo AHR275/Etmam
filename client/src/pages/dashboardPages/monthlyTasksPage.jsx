@@ -3,7 +3,7 @@ import { Plus } from "lucide-react";
 // import { useLocation } from "react-router-dom";
 
 // import { TasksContext } from "../dashboard";
-import { TasksContext } from "../../contexts/dashboardContexts";
+import { TaskListContext, TasksContext, createTaskListContextValue } from "../../contexts/dashboardContexts";
 
 
 import { TaskList } from "../../components/taskComps/task-list";
@@ -24,12 +24,8 @@ export default function MonthlyTasks() {
 
   const ctx = useContext(TasksContext);
 
-  const {
-    tasks = [],
-    openAddTaskDialog,
-    deleteTask
-
-  } = ctx || {};
+  const tasks = ctx?.categories?.tasks?.values?.items || [];
+  const taskListCtx = useMemo(() => createTaskListContextValue(ctx), [ctx]);
 
 
 
@@ -55,7 +51,9 @@ export default function MonthlyTasks() {
           <AddActions/>
           </div>
 
-          <TaskList tasks={filteredTasks} selectedDate={selectedDate} deleteTask={deleteTask}/>
+          <TaskListContext.Provider value={taskListCtx}>
+            <TaskList tasks={filteredTasks} selectedDate={selectedDate} />
+          </TaskListContext.Provider>
         </div>
       </div>
     </div>

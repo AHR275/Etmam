@@ -1,4 +1,4 @@
-import { useContext, useMemo } from "react";
+import { useContext, useMemo, useCallback } from "react";
 
 import { useNavigate } from "react-router-dom";
 // import {}
@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 
 
 import MutemPanel from "../../components/mutem/mutem-panel";
+import { MutemProvider } from "../../contexts/mutemContext";
 
 import { TasksContext } from "../../contexts/dashboardContexts";
 
@@ -71,7 +72,10 @@ export default function Index() {
   const { t, i18n } = useTranslation();
   const ctx = useContext(TasksContext);
 
-  const { user, tasks = [], toYMDInTZ, userTimeZone } = ctx || {};
+  const user = ctx?.app?.user;
+  const tasks = ctx?.categories?.tasks?.values?.items || [];
+  const toYMDInTZ = ctx?.app?.toYMDInTZ;
+  const userTimeZone = ctx?.app?.userTimeZone;
 
   const todayYmd = useMemo(
     () => getTodayYmd(toYMDInTZ, userTimeZone),
@@ -128,6 +132,19 @@ export default function Index() {
       return isHigh && !completed;
     }).length;
   }, [tasks, todayYmd, toYMDInTZ, userTimeZone]);
+
+  const applyDashboardMutemItems = useCallback(
+    ({ categories: createdCategories = [], tasks: createdTasks = [] }) => {
+      if (createdCategories.length) {
+        ctx?.categories?.values?.setItems?.((prev) => [...createdCategories, ...prev]);
+      }
+
+      if (createdTasks.length) {
+        ctx?.categories?.tasks?.values?.setItems?.((prev) => [...createdTasks, ...prev]);
+      }
+    },
+    [ctx]
+  );
 
   return (
     <>
@@ -203,7 +220,26 @@ export default function Index() {
 
      
         <div className="mx-auto max-w-7xl md:max-w-5xl px-3 py-3  sm:px-5 lg:px-7">
-          <MutemPanel />
+          <MutemProvider
+            scope="dashboard"
+            applyCreatedItems={applyDashboardMutemItems}
+            initialInsight={{
+              title: t("mutem.insightTitle", "Mutem advice for today"),
+              text:
+                todayTasks.length === 0
+                  ? t("mutem.insightEmpty", "Your schedule is open. We can sketch a calm plan for today.")
+                  : t(
+                      "mutem.insightLoaded",
+                      "You already have momentum on the board. Ask Mutem to sort priorities or turn ideas into tasks."
+                    ),
+            }}
+            placeholder={t(
+              "mutem.placeholder",
+              "Ask Mutem to organize your day, answer a question, or create tasks..."
+            )}
+          >
+            <MutemPanel />
+          </MutemProvider>
         </div>
       
     </>

@@ -6,6 +6,9 @@ import {
   getTaskFiles,
   uploadTaskAttachment,
   deleteTaskAttachment,
+  getPlanTaskFiles,
+  uploadPlanTaskAttachment,
+  deletePlanTaskAttachment,
 } from "../controllers/uploads.controller.js";
 
 const UplaodsRoutes = express.Router();
@@ -32,6 +35,25 @@ UplaodsRoutes.delete(
   "/task-attachment",
   requireAuth,
   deleteTaskAttachment
+);
+
+UplaodsRoutes.get(
+  "/plan-task-attachment",
+  requireAuth,
+  getPlanTaskFiles
+);
+
+UplaodsRoutes.post(
+  "/plan-task-attachment",
+  requireAuth,
+  upload.single("file"),
+  uploadPlanTaskAttachment
+);
+
+UplaodsRoutes.delete(
+  "/plan-task-attachment",
+  requireAuth,
+  deletePlanTaskAttachment
 );
 
 export default UplaodsRoutes;

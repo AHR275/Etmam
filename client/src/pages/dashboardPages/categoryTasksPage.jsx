@@ -3,7 +3,7 @@ import { Plus } from "lucide-react";
 import { useLocation ,useNavigate } from "react-router-dom";
 import { useSearchParams ,useParams } from "react-router-dom";
 // import { TasksContext } from "../dashboard";
-import { TasksContext } from "../../contexts/dashboardContexts";
+import { TaskListContext, TasksContext, createTaskListContextValue } from "../../contexts/dashboardContexts";
 
 
 import { TaskList } from "../../components/taskComps/task-list";
@@ -24,13 +24,10 @@ export default function CategoryTasks() {
   
   const ctx = useContext(TasksContext);
  
-  const {
-    tasks ,
-    openAddTaskDialog,
-    categories ,
-    isUser
-
-  } = ctx || {};
+  const tasks = ctx?.categories?.tasks?.values?.items || [];
+  const categories = ctx?.categories?.values?.items || [];
+  const isUser = ctx?.app?.isUser;
+  const taskListCtx = useMemo(() => createTaskListContextValue(ctx), [ctx]);
 
 
 
@@ -71,7 +68,9 @@ export default function CategoryTasks() {
             <AddActions/>
           </div>
 
-          <TaskList tasks={filteredTasks} selectedDate={selectedDate}/>
+          <TaskListContext.Provider value={taskListCtx}>
+            <TaskList tasks={filteredTasks} selectedDate={selectedDate} />
+          </TaskListContext.Provider>
         </div>
       </div>
     </div>

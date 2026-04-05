@@ -32,7 +32,8 @@ export function asText(v, fallback = "") {
   return result.rows[0] || null;
 }
 
- export  async function getOwnedPlanTask(client, { planId, taskId, userId }) {
+ export  async function getOwnedPlanTask(client, { planId, taskId, id, userId }) {
+  const resolvedTaskId = taskId ?? id;
   const result = await client.query(
     `
     SELECT pt.*
@@ -43,7 +44,7 @@ export function asText(v, fallback = "") {
       AND p.user_id = $3
     LIMIT 1
     `,
-    [taskId, planId, userId]
+    [resolvedTaskId, planId, userId]
   );
   return result.rows[0] || null;
 }

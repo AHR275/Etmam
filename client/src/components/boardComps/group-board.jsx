@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import GroupBoardCard from "./group-board-card";
 import { ConfirmActionDialog } from "../baseComps/confirm-actions-dialog";
+import { GroupBoardContext } from "../../contexts/dashboardContexts";
+import { Outlet } from "react-router-dom";
 
 export default function GroupBoard({
   groups = [],
@@ -13,6 +15,7 @@ export default function GroupBoard({
   deleteLabel = "Delete",
   deleteTitle = "Delete category",
   deleteDescription,
+ 
 }) {
   const [collapsedMap, setCollapsedMap] = useState({});
   const [deleteState, setDeleteState] = useState({
@@ -20,6 +23,12 @@ export default function GroupBoard({
     item: null,
   });
   const [deleteLoading, setDeleteLoading] = useState(false);
+
+  
+
+  
+
+  
 
   const toggleCollapse = (groupId) => {
     setCollapsedMap((prev) => ({
@@ -61,6 +70,9 @@ export default function GroupBoard({
 
   return (
     <>
+    
+      <Outlet/>
+    
       <ConfirmActionDialog
         isOpen={deleteState.open}
         onClose={handleCloseDelete}
@@ -83,6 +95,7 @@ export default function GroupBoard({
           const collapsed = !!collapsedMap[String(group.id)];
 
           return (
+
             <GroupBoardCard
               key={group.id}
               id={group.id}
@@ -114,6 +127,7 @@ export default function GroupBoard({
           );
         })}
       </div>
+      
     </>
   );
 }

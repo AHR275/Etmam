@@ -1,19 +1,18 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState ,useContext } from "react";
 import { Plus, Search, FileText } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import PlanCard from "../../../components/plans/planCard";
-import { usePlanPage } from "../plansLaoyout";
+import { PlanPageContext } from "../../../contexts/dashboardContexts";
 
 export default function PlansPage() {
   const navigate = useNavigate();
-  const {
-    plans,
-    plansLoading,
-    openAddPlanDialog,
-    openEditPlanDialog,
-    openDeletePlanDialog,
-  } = usePlanPage();
+  const ctx = useContext(PlanPageContext);
+  const plans = ctx?.plans?.values?.items || [];
+  const plansLoading = ctx?.status?.plansLoading;
+  const openAddPlanDialog = ctx?.plans?.handles?.openAddDialog;
+  const openEditPlanDialog = ctx?.plans?.handles?.openEditDialog;
+  const openDeletePlanDialog = ctx?.plans?.handles?.openDeleteDialog;
 
   const [query, setQuery] = useState("");
 

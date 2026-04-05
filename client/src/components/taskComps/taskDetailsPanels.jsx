@@ -1,7 +1,7 @@
 import { useState ,useContext} from "react";
 // import {  } from "react";
 import { ListTodo, Paperclip } from "lucide-react";
-import { TasksContext } from "../../contexts/dashboardContexts";
+import {  TaskListContext } from "../../contexts/dashboardContexts";
 import TaskAttachments from "./taskAttachments";
 import SubTasks from "./subTasks";
 
@@ -14,7 +14,7 @@ export default function TaskDetailsPanels({
   const {
     handleAttachFileToTask,
     handleDeleteFileFromTask
-  }= useContext(TasksContext)
+  }= useContext(TaskListContext)
   
 
   return (

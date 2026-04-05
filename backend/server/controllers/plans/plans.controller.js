@@ -98,7 +98,15 @@ export async function getPlanById(req, res) {
       return res.status(404).json({ ok: false, error: "Plan not found" });
     }
 
-    const [notesResult, tasksResult, subTasksResult, categoriesResult] =
+    const [
+      notesResult,
+      tasksResult,
+      subTasksResult,
+      categoriesResult,
+      attachmentsResult,
+      taskCompletionsResult,
+      subTaskCompletionsResult,
+    ] =
       await Promise.all([
         client.query(
           `
@@ -137,14 +145,114 @@ export async function getPlanById(req, res) {
           `,
           [planId]
         ),
+        client.query(
+          `
+          SELECT
+            ptf.id,
+            ptf.plan_task_id,
+            ptf.object_key,
+            ptf.file_name,
+            ptf.mime_type,
+            ptf.file_size,
+            ptf.public_url,
+            ptf.created_at
+          FROM plan_tasks_files ptf
+          JOIN plan_tasks pt ON pt.id = ptf.plan_task_id
+          WHERE pt.plan_id = $1
+          ORDER BY ptf.created_at ASC
+          `,
+          [planId]
+        ),
+        client.query(
+          `
+          SELECT
+            ptc.task_id,
+            ptc.completed_on::text AS completed_on,
+            ptc.completed_at
+          FROM plan_task_completions ptc
+          JOIN plan_tasks pt ON pt.id = ptc.task_id
+          WHERE pt.plan_id = $1
+          ORDER BY ptc.completed_on ASC
+          `,
+          [planId]
+        ),
+        client.query(
+          `
+          SELECT
+            pstc.sub_task_id,
+            pstc.completed_on::text AS completed_on,
+            pstc.completed_at
+          FROM plan_sub_task_completions pstc
+          JOIN plan_sub_tasks pst ON pst.id = pstc.sub_task_id
+          JOIN plan_tasks pt ON pt.id = pst.plan_task_id
+          WHERE pt.plan_id = $1
+          ORDER BY pstc.completed_on ASC
+          `,
+          [planId]
+        ),
       ]);
+
+    const taskCompletionsByTaskId = new Map();
+    for (const row of taskCompletionsResult.rows) {
+      if (!taskCompletionsByTaskId.has(row.task_id)) {
+        taskCompletionsByTaskId.set(row.task_id, []);
+      }
+
+      taskCompletionsByTaskId.get(row.task_id).push({
+        completed_on: row.completed_on,
+        completed_at: row.completed_at,
+      });
+    }
+
+    const subTaskCompletionsBySubTaskId = new Map();
+    for (const row of subTaskCompletionsResult.rows) {
+      if (!subTaskCompletionsBySubTaskId.has(row.sub_task_id)) {
+        subTaskCompletionsBySubTaskId.set(row.sub_task_id, []);
+      }
+
+      subTaskCompletionsBySubTaskId.get(row.sub_task_id).push({
+        completed_on: row.completed_on,
+        completed_at: row.completed_at,
+      });
+    }
+
+    const attachmentsByTaskId = new Map();
+    for (const row of attachmentsResult.rows) {
+      const file = {
+        id: row.id,
+        plan_task_id: row.plan_task_id,
+        object_key: row.object_key,
+        file_name: row.file_name,
+        mime_type: row.mime_type,
+        file_size: row.file_size,
+        public_url: row.public_url,
+        created_at: row.created_at,
+      };
+
+      if (!attachmentsByTaskId.has(row.plan_task_id)) {
+        attachmentsByTaskId.set(row.plan_task_id, []);
+      }
+
+      attachmentsByTaskId.get(row.plan_task_id).push(file);
+    }
+
+    const subTasksWithCompletions = subTasksResult.rows.map((subTask) => ({
+      ...subTask,
+      completedDates: subTaskCompletionsBySubTaskId.get(subTask.id) ?? [],
+    }));
+
+    const tasksWithAttachments = tasksResult.rows.map((task) => ({
+      ...task,
+      completedDates: taskCompletionsByTaskId.get(task.id) ?? [],
+      attachments: attachmentsByTaskId.get(task.id) ?? [],
+    }));
 
     return res.json({
       ok: true,
       plan,
       notes: notesResult.rows,
-      tasks: tasksResult.rows,
-      sub_tasks: subTasksResult.rows,
+      tasks: tasksWithAttachments,
+      sub_tasks: subTasksWithCompletions,
       categories: categoriesResult.rows,
     });
   } catch (error) {

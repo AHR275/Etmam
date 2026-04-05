@@ -11,7 +11,7 @@ const TasksRoutes = express.Router();
 
 TasksRoutes.post("/", requireAuth, createTask);
 TasksRoutes.get("/", requireAuth, getTasks);
-TasksRoutes.patch("/:id", requireAuth, updateTask);
-TasksRoutes.delete("/:id", requireAuth, deleteTask);
+TasksRoutes.patch("/", requireAuth, updateTask);
+TasksRoutes.delete("/", requireAuth, deleteTask);
 
 export default TasksRoutes;

@@ -3,6 +3,7 @@ import {
   ListTodo,
   CheckCircle2,
   Loader2,
+  NotebookPen,
 } from "lucide-react";
 
 export default function MutemActivityList({ items, title = "Latest activity" }) {
@@ -31,11 +32,15 @@ export default function MutemActivityList({ items, title = "Latest activity" }) 
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
                   item.type === "category"
                     ? "bg-blue-500/10 text-blue-600"
+                    : item.type === "note"
+                    ? "bg-amber-500/10 text-amber-600"
                     : "bg-[var(--primary0)]/10 text-[var(--primary0)]"
                 }`}
               >
                 {item.type === "category" ? (
                   <FolderPlus className="h-5 w-5" />
+                ) : item.type === "note" ? (
+                  <NotebookPen className="h-5 w-5" />
                 ) : (
                   <ListTodo className="h-5 w-5" />
                 )}

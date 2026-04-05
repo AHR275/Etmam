@@ -5,6 +5,7 @@ import { PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { r2 } from "../../shared/databases/r2.js";
 import pool from "../../shared/databases/db.js";
 import ENV from "../../shared/config.js";
+import { getOwnedPlan, getOwnedPlanTask, touchPlan } from "../helpers/plans.helper.js";
 
 const ALLOWED = new Set([
   "image/png",
@@ -225,6 +226,235 @@ export async function deleteTaskAttachment(req, res) {
     return res.json({ ok: true });
   } catch (error) {
     console.error("deleteTaskAttachment error:", error);
+    return res.status(500).json({
+      ok: false,
+      error: "Delete failed",
+    });
+  } finally {
+    client.release();
+  }
+}
+
+export async function getPlanTaskFiles(req, res) {
+  const client = await pool.connect();
+
+  try {
+    const userId = req.user.userId;
+    const { planId, taskId } = req.query;
+
+    if (!planId || !taskId) {
+      return res.status(400).json({
+        ok: false,
+        error: "planId and taskId are required",
+      });
+    }
+
+    const plan = await getOwnedPlan(client, planId, userId);
+    if (!plan) {
+      return res.status(404).json({
+        ok: false,
+        error: "Plan not found",
+      });
+    }
+
+    const task = await getOwnedPlanTask(client, { planId, taskId, userId });
+    if (!task) {
+      return res.status(404).json({
+        ok: false,
+        error: "Plan task not found",
+      });
+    }
+
+    const filesResult = await client.query(
+      `
+      SELECT
+        id,
+        plan_task_id,
+        object_key,
+        file_name,
+        mime_type,
+        file_size,
+        public_url,
+        created_at
+      FROM plan_tasks_files
+      WHERE plan_task_id = $1
+      ORDER BY created_at ASC
+      `,
+      [taskId]
+    );
+
+    return res.json(filesResult.rows);
+  } catch (error) {
+    console.error("getPlanTaskFiles error:", error);
+    return res.status(500).json({
+      ok: false,
+      error: "Failed to get plan task files",
+    });
+  } finally {
+    client.release();
+  }
+}
+
+export async function uploadPlanTaskAttachment(req, res) {
+  const client = await pool.connect();
+
+  try {
+    const userId = req.user.userId;
+    const { planId, taskId } = req.query;
+    const file = req.file;
+    const originalFileName = file
+      ? Buffer.from(file.originalname, "latin1").toString("utf8")
+      : "";
+
+    if (!planId || !taskId) {
+      return res.status(400).json({
+        ok: false,
+        error: "planId and taskId are required",
+      });
+    }
+
+    if (!file) {
+      return res.status(400).json({
+        ok: false,
+        error: "file is required",
+      });
+    }
+
+    if (!ALLOWED.has(file.mimetype)) {
+      return res.status(400).json({
+        ok: false,
+        error: "Unsupported file type",
+      });
+    }
+
+    const plan = await getOwnedPlan(client, planId, userId);
+    if (!plan) {
+      return res.status(404).json({
+        ok: false,
+        error: "Plan not found",
+      });
+    }
+
+    const task = await getOwnedPlanTask(client, { planId, taskId, userId });
+    if (!task) {
+      return res.status(404).json({
+        ok: false,
+        error: "Plan task not found",
+      });
+    }
+
+    const ext = path.extname(originalFileName || "");
+    const objectKey = `plan-tasks/${userId}/${planId}/${taskId}/${Date.now()}-${crypto.randomUUID()}${ext}`;
+
+    await r2.send(
+      new PutObjectCommand({
+        Bucket: ENV.R2_BUCKET,
+        Key: objectKey,
+        Body: file.buffer,
+        ContentType: file.mimetype,
+      })
+    );
+
+    const publicUrl = `${ENV.R2_PUBLIC_URL}/${objectKey}`;
+
+    const inserted = await client.query(
+      `
+      INSERT INTO plan_tasks_files (
+        plan_task_id,
+        object_key,
+        file_name,
+        mime_type,
+        file_size,
+        public_url
+      )
+      VALUES ($1, $2, $3, $4, $5, $6)
+      RETURNING
+        id,
+        plan_task_id,
+        object_key,
+        file_name,
+        mime_type,
+        file_size,
+        public_url,
+        created_at
+      `,
+      [taskId, objectKey, originalFileName, file.mimetype, file.size, publicUrl]
+    );
+
+    await touchPlan(client, planId);
+
+    return res.json({
+      ok: true,
+      file: inserted.rows[0],
+    });
+  } catch (error) {
+    console.error("uploadPlanTaskAttachment error:", error);
+    return res.status(500).json({
+      ok: false,
+      error: "Upload failed",
+    });
+  } finally {
+    client.release();
+  }
+}
+
+export async function deletePlanTaskAttachment(req, res) {
+  const client = await pool.connect();
+
+  try {
+    const userId = req.user.userId;
+    const { planId, id } = req.query;
+
+    if (!planId || !id) {
+      return res.status(400).json({
+        ok: false,
+        error: "planId and id are required",
+      });
+    }
+
+    const fileResult = await client.query(
+      `
+      SELECT ptf.id, ptf.object_key
+      FROM plan_tasks_files ptf
+      JOIN plan_tasks pt ON pt.id = ptf.plan_task_id
+      JOIN plans p ON p.id = pt.plan_id
+      WHERE ptf.id = $1
+        AND p.id = $2
+        AND p.user_id = $3
+      LIMIT 1
+      `,
+      [id, planId, userId]
+    );
+
+    if (!fileResult.rows.length) {
+      return res.status(404).json({
+        ok: false,
+        error: "File not found",
+      });
+    }
+
+    const { object_key } = fileResult.rows[0];
+
+    await r2.send(
+      new DeleteObjectCommand({
+        Bucket: ENV.R2_BUCKET,
+        Key: object_key,
+      })
+    );
+
+    await client.query(
+      `
+      DELETE FROM plan_tasks_files
+      WHERE id = $1
+      `,
+      [id]
+    );
+
+    await touchPlan(client, planId);
+
+    return res.json({ ok: true });
+  } catch (error) {
+    console.error("deletePlanTaskAttachment error:", error);
     return res.status(500).json({
       ok: false,
       error: "Delete failed",

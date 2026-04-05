@@ -1,6 +1,6 @@
 // components/mutem/mutem-assistant-box.jsx
 import { useRef } from "react";
-import { Loader2, SendHorizontal, Sparkles, Lightbulb } from "lucide-react";
+import { ArrowUp, Loader2, Lightbulb } from "lucide-react";
 
 export default function MutemAssistantBox({
   text,
@@ -40,7 +40,7 @@ export default function MutemAssistantBox({
   return (
     <div className="w-full overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--card)] shadow-sm">
       {insight ? (
-        <div className="flex items-start gap-3 border-b border-[var(--border)] bg-[var(--primary0)]/5 px-4 py-3">
+        <div className="flex items-start gap-3 border-b border-[var(--border)] bg-[linear-gradient(135deg,rgba(59,130,246,0.07),rgba(245,158,11,0.06))] px-4 py-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--primary0)]/10 text-[var(--primary0)]">
             <Lightbulb className="h-4 w-4" />
           </div>
@@ -61,54 +61,46 @@ export default function MutemAssistantBox({
           e.preventDefault();
           onSubmit();
         }}
-        className="flex items-end gap-3 p-3"
+        className="p-3"
       >
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--primary0)]/10 text-[var(--primary0)]">
-          <Sparkles size={20} />
+        <div className="rounded-[26px] border border-[var(--border)] bg-[var(--background)] p-2">
+          <textarea
+            ref={textareaRef}
+            value={text}
+            onChange={handleChange}
+            onKeyDown={handleKeyDown}
+            rows={1}
+            placeholder={placeholder}
+            className={`
+              min-h-[54px]
+              max-h-[240px]
+              w-full
+              resize-none
+              bg-transparent
+              px-3 py-2
+              text-[15px]
+              text-[var(--foreground)]
+              outline-none
+              overflow-hidden
+              placeholder:text-[var(--muted-foreground)]
+              ${isRtl ? "text-right" : "text-left"}
+            `}
+          />
+
+          <div className="flex items-center justify-end px-2 pb-1 pt-2">
+            <button
+              type="submit"
+              disabled={loading || !text.trim()}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--primary0)] text-white transition hover:opacity-90 disabled:opacity-50"
+            >
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <ArrowUp className="h-4 w-4" />
+              )}
+            </button>
+          </div>
         </div>
-
-        <textarea
-          ref={textareaRef}
-          value={text}
-          onChange={handleChange}
-          onKeyDown={handleKeyDown}
-          rows={1}
-          placeholder={placeholder}
-          className={`
-            flex-1
-            min-h-[44px]
-            max-h-[240px]
-            w-full
-            resize-none
-            rounded-2xl
-            border border-[var(--border)]
-            bg-[var(--background)]
-            px-4 py-3
-            text-[var(--foreground)]
-            outline-none
-            transition
-            focus:border-[var(--primary0)]
-            focus:ring-2
-            focus:ring-[var(--primary0)]/20
-            overflow-hidden
-            ${isRtl ? "text-right" : "text-left"}
-          `}
-        />
-
-        <button
-          type="submit"
-          disabled={loading || !text.trim()}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--primary0)] text-white transition hover:opacity-90 disabled:opacity-50"
-        >
-          {loading ? (
-            <Loader2 className="h-5 w-5 animate-spin" />
-          ) : (
-            <SendHorizontal
-              size={18}
-              style={isRtl ? { transform: "scaleX(-1)" } : undefined}
-            />
-          )}
-        </button>
       </form>
     </div>
   );
