@@ -209,7 +209,7 @@ export async function uploadAvatar(req, res) {
         error: "Unsupported image type",
       });
     }
-    const { objectKey, publicUrl } = await uploadAvatarBufferToR2({
+    const { objectKey, publicUrl, bucketName } = await uploadAvatarBufferToR2({
       userId,
       buffer: file.buffer,
       contentType: file.mimetype,
@@ -221,12 +221,13 @@ export async function uploadAvatar(req, res) {
       public_url: publicUrl,
       public_id: objectKey,
       object_key: objectKey,
+      bucket: bucketName,
     });
   } catch (error) {
     console.error("uploadAvatar error:", error);
     return res.status(500).json({
       ok: false,
-      error: "Avatar upload failed",
+      error: error.message || "Avatar upload failed",
     });
   }
 }

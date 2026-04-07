@@ -13,6 +13,14 @@ export function isAllowedAvatarType(contentType) {
   return ALLOWED_AVATAR_TYPES.has(contentType);
 }
 
+function getAvatarBucketName() {
+  return ENV.R2_BUCKET_AVATARS || ENV.R2_BUCKET_TASK_ATTACHMENTS;
+}
+
+function getAvatarPublicBaseUrl() {
+  return ENV.R2_PUBLIC_URL_AVATARS || ENV.R2_PUBLIC_URL;
+}
+
 export async function uploadAvatarBufferToR2({ userId, buffer, contentType }) {
   if (!userId) {
     throw new Error("userId is required");
@@ -26,20 +34,32 @@ export async function uploadAvatarBufferToR2({ userId, buffer, contentType }) {
     throw new Error("Unsupported image type");
   }
 
+  const bucketName = getAvatarBucketName();
+  const publicBaseUrl = getAvatarPublicBaseUrl();
+
+  if (!bucketName) {
+    throw new Error("R2 avatar bucket is not configured");
+  }
+
+  if (!publicBaseUrl) {
+    throw new Error("R2 avatar public URL is not configured");
+  }
+
   const objectKey = `avatars/${userId}/avatar`;
 
   await r2.send(
     new PutObjectCommand({
-      Bucket: ENV.R2_BUCKET_AVATARS,
+      Bucket: bucketName,
       Key: objectKey,
       Body: buffer,
       ContentType: contentType,
     })
   );
 
-  const publicUrl = `${ENV.R2_PUBLIC_URL}/${objectKey}?v=${Date.now()}`;
+  const publicUrl = `${publicBaseUrl}/${objectKey}?v=${Date.now()}`;
 
   return {
+    bucketName,
     objectKey,
     publicUrl,
   };
