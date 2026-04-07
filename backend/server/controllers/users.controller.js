@@ -2,18 +2,23 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import pool from "../../shared/databases/db.js";
 import firebase from "../middleware/firebase.js";
-import cloudinary from "../../shared/databases/cloudinary.js";
 import { toUser } from "../models/users.model.js";
 import ENV from "../../shared/config.js";
+import { copyRemoteAvatarToR2 } from "../helpers/avatar-storage.helper.js";
 
 const isProd = ENV.NODE_ENV === "production";
+const isHttpsApi = ENV.VITE_API_URL?.startsWith("https://");
 
-const cookieOptions = {
-  httpOnly: true,
-  secure: isProd,
-  sameSite: isProd ? "none" : "lax",
-  maxAge: 7 * 24 * 60 * 60 * 1000,
-};
+function getCookieOptions() {
+  const useCrossSiteCookie = isProd || isHttpsApi;
+
+  return {
+    httpOnly: true,
+    secure: useCrossSiteCookie,
+    sameSite: useCrossSiteCookie ? "none" : "lax",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  };
+}
 
 async function upsertEmailContact(client, userId, email, isVerified = false, isEnabled = true) {
   if (!email) return;
@@ -36,6 +41,45 @@ async function upsertEmailContact(client, userId, email, isVerified = false, isE
     `,
     [userId, email, isVerified, isEnabled]
   );
+}
+
+async function getFirebaseProviderUid(client, userId) {
+  const result = await client.query(
+    `
+    SELECT provider_user_id
+    FROM user_auth_providers
+    WHERE user_id = $1
+      AND provider = 'firebase'
+    LIMIT 1
+    `,
+    [userId]
+  );
+
+  return result.rowCount > 0 ? result.rows[0].provider_user_id : null;
+}
+
+async function syncFirebaseProfileIfLinked(client, userId, profile) {
+  const firebaseUid = await getFirebaseProviderUid(client, userId);
+
+  if (!firebaseUid) {
+    return;
+  }
+
+  const payload = {};
+
+  if (profile.displayName !== undefined) {
+    payload.displayName = profile.displayName || undefined;
+  }
+
+  if (profile.photoURL !== undefined) {
+    payload.photoURL = profile.photoURL || undefined;
+  }
+
+  if (Object.keys(payload).length === 0) {
+    return;
+  }
+
+  await firebase.auth().updateUser(firebaseUid, payload);
 }
 
 export async function signUp(req, res) {
@@ -96,7 +140,7 @@ export async function signUp(req, res) {
       expiresIn: "7d",
     });
 
-    res.cookie("token", token, cookieOptions);
+    res.cookie("token", token, getCookieOptions());
 
     return res.status(201).json(toUser(newUser));
   } catch (error) {
@@ -210,7 +254,7 @@ export async function signIn(req, res) {
       expiresIn: "7d",
     });
 
-    res.cookie("token", token, cookieOptions);
+    res.cookie("token", token, getCookieOptions());
     return res.json({ message: "Login successful" });
   } catch (err) {
     console.error("SIGNIN ERROR:", err);
@@ -276,17 +320,78 @@ export async function signInWithFirebase(req, res) {
 
       if (existingUser.rowCount > 0) {
         userId = existingUser.rows[0].user_id;
+
+        if (avatar) {
+          const currentProfile = await client.query(
+            `
+            SELECT avatar_url
+            FROM users
+            WHERE id = $1
+            LIMIT 1
+            `,
+            [userId]
+          );
+
+          if (currentProfile.rowCount > 0 && !currentProfile.rows[0].avatar_url) {
+            try {
+              const uploadedAvatar = await copyRemoteAvatarToR2({
+                userId,
+                url: avatar,
+              });
+
+              await client.query(
+                `
+                UPDATE users
+                SET avatar_url = $1,
+                    avatar_public_id = $2
+                WHERE id = $3
+                `,
+                [uploadedAvatar?.publicUrl ?? null, uploadedAvatar?.objectKey ?? null, userId]
+              );
+            } catch (avatarError) {
+              console.error("firebase avatar sync error:", avatarError);
+            }
+          }
+        }
       } else {
-        const newUser = await client.query(
+        const insertedUser = await client.query(
           `
-          INSERT INTO users (name,  avatar_url,username,password)
-          VALUES ($1, $2,$3,'new_password_firebase')
+          INSERT INTO users (name, username, password)
+          VALUES ($1, $2, 'new_password_firebase')
           RETURNING id
           `,
-          [name, avatar, username]
+          [name, username]
         );
 
-        userId = newUser.rows[0].id;
+        userId = insertedUser.rows[0].id;
+
+        let storedAvatarUrl = null;
+        let storedAvatarPublicId = null;
+
+        if (avatar) {
+          try {
+            const uploadedAvatar = await copyRemoteAvatarToR2({
+              userId,
+              url: avatar,
+            });
+
+            storedAvatarUrl = uploadedAvatar?.publicUrl ?? null;
+            storedAvatarPublicId = uploadedAvatar?.objectKey ?? null;
+          } catch (avatarError) {
+            console.error("firebase avatar import error:", avatarError);
+          }
+        }
+
+        await client.query(
+          `
+          UPDATE users
+          SET avatar_url = $1,
+              avatar_public_id = $2
+          WHERE id = $3
+          RETURNING id
+          `,
+          [storedAvatarUrl, storedAvatarPublicId, userId]
+        );
 
         if (email) {
           await client.query(
@@ -317,7 +422,7 @@ export async function signInWithFirebase(req, res) {
       { expiresIn: "7d" }
     );
 
-    res.cookie("token", appToken, cookieOptions);
+    res.cookie("token", appToken, getCookieOptions());
 
     return res.json({
       ok: true,
@@ -393,6 +498,8 @@ export async function getProfile(req, res) {
 }
 
 export async function updateProfile(req, res) {
+  const client = await pool.connect();
+
   try {
     const userId = req.user.userId;
     const { name, avatar_url, avatar_public_id } = req.body;
@@ -404,7 +511,31 @@ export async function updateProfile(req, res) {
       });
     }
 
-    const updated = await pool.query(
+    await client.query("BEGIN");
+
+    const currentUser = await client.query(
+      `
+      SELECT avatar_url, avatar_public_id
+      FROM users
+      WHERE id = $1
+      LIMIT 1
+      `,
+      [userId]
+    );
+
+    if (currentUser.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ ok: false, message: "User not found" });
+    }
+
+    const nextAvatarUrl =
+      avatar_url === undefined ? currentUser.rows[0].avatar_url : avatar_url ?? null;
+    const nextAvatarPublicId =
+      avatar_public_id === undefined
+        ? currentUser.rows[0].avatar_public_id
+        : avatar_public_id ?? null;
+
+    const updated = await client.query(
       `
         UPDATE users
         SET
@@ -422,38 +553,28 @@ export async function updateProfile(req, res) {
           streak_best,
           avatar_public_id
       `,
-      [name.trim(), avatar_url ?? null, userId, avatar_public_id ?? null]
+      [name.trim(), nextAvatarUrl, userId, nextAvatarPublicId]
     );
 
     if (updated.rowCount === 0) {
+      await client.query("ROLLBACK");
       return res.status(404).json({ ok: false, message: "User not found" });
     }
 
-    return res.json(updated.rows[0]);
-  } catch (err) {
-    console.error("PROFILE UPDATE ERROR:", err);
-    return res.status(500).json({ ok: false, message: err.message });
-  }
-}
-
-export async function updateAvatar(req, res) {
-  try {
-    const userId = req.user?.userId;
-
-    if (!req.file) {
-      return res.status(400).json({ error: "Image file is required" });
-    }
-
-    const result = await cloudinary.uploader.upload(req.file.path, {
-      public_id: `avatars/${userId}`,
-      overwrite: true,
-      invalidate: true,
+    await syncFirebaseProfileIfLinked(client, userId, {
+      displayName: updated.rows[0].name,
+      photoURL: updated.rows[0].avatar_url,
     });
 
-    return res.json(result);
-  } catch (error) {
-    console.error("UPLOAD ERROR:", error);
-    return res.status(500).json({ error: error.message });
+    await client.query("COMMIT");
+
+    return res.json(updated.rows[0]);
+  } catch (err) {
+    await client.query("ROLLBACK");
+    console.error("PROFILE UPDATE ERROR:", err);
+    return res.status(500).json({ ok: false, message: err.message });
+  } finally {
+    client.release();
   }
 }
 
@@ -510,7 +631,7 @@ export async function updatePassword(req, res) {
 
 export async function logout(req, res) {
   try {
-    res.clearCookie("token", cookieOptions);
+    res.clearCookie("token", getCookieOptions());
     return res.json({ message: "Logged out" });
   } catch (error) {
     console.error("LOGOUT ERROR:", error.message);

@@ -297,6 +297,7 @@ const loginWithGithub = async () => {
       const res = await fetch(`${SERVER_URL}/users/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
           name,
           username,

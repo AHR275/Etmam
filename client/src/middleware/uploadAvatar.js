@@ -1,3 +1,5 @@
+import { SERVER_URL } from "./config";
+
 function validateImage(file) {
   const allowed = ["image/jpeg", "image/png", "image/webp"];
 
@@ -17,21 +19,17 @@ export default async function uploadAvatar(file, existingPublicId = null) {
   validateImage(file);
 
   const formData = new FormData();
-  formData.append("file", file);
-  formData.append("upload_preset", "avatar_upload");
+  formData.append("image", file);
 
   if (existingPublicId) {
     formData.append("public_id", existingPublicId);
-    formData.append("overwrite", "true");
   }
 
-  const res = await fetch(
-    "https://api.cloudinary.com/v1_1/dbnqmahld/image/upload",
-    {
-      method: "POST",
-      body: formData,
-    }
-  );
+  const res = await fetch(`${SERVER_URL}/users/profile/avatar`, {
+    method: "PUT",
+    credentials: "include",
+    body: formData,
+  });
 
   const data = await res.json();
   return data;

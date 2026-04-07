@@ -6,6 +6,10 @@ import { r2 } from "../../shared/databases/r2.js";
 import pool from "../../shared/databases/db.js";
 import ENV from "../../shared/config.js";
 import { getOwnedPlan, getOwnedPlanTask, touchPlan } from "../helpers/plans.helper.js";
+import {
+  isAllowedAvatarType,
+  uploadAvatarBufferToR2,
+} from "../helpers/avatar-storage.helper.js";
 
 const ALLOWED = new Set([
   "image/png",
@@ -132,7 +136,7 @@ const ext = path.extname(originalFileName || "");
 const objectKey = `tasks/${userId}/${taskId}/${Date.now()}-${crypto.randomUUID()}${ext}`;
     await r2.send(
       new PutObjectCommand({
-        Bucket: ENV.R2_BUCKET,
+        Bucket: ENV.R2_BUCKET_TASK_ATTACHMENTS,
         Key: objectKey,
         Body: file.buffer,
         ContentType: file.mimetype,
@@ -180,6 +184,53 @@ const objectKey = `tasks/${userId}/${taskId}/${Date.now()}-${crypto.randomUUID()
   }
 }
 
+export async function uploadAvatar(req, res) {
+  try {
+    const userId = req.user?.userId;
+    const file = req.file;
+
+    if (!userId) {
+      return res.status(401).json({
+        ok: false,
+        error: "Unauthorized",
+      });
+    }
+
+    if (!file) {
+      return res.status(400).json({
+        ok: false,
+        error: "Image file is required",
+      });
+    }
+
+    if (!isAllowedAvatarType(file.mimetype)) {
+      return res.status(400).json({
+        ok: false,
+        error: "Unsupported image type",
+      });
+    }
+    const { objectKey, publicUrl } = await uploadAvatarBufferToR2({
+      userId,
+      buffer: file.buffer,
+      contentType: file.mimetype,
+    });
+
+    return res.json({
+      ok: true,
+      secure_url: publicUrl,
+      public_url: publicUrl,
+      public_id: objectKey,
+      object_key: objectKey,
+    });
+  } catch (error) {
+    console.error("uploadAvatar error:", error);
+    return res.status(500).json({
+      ok: false,
+      error: "Avatar upload failed",
+    });
+  }
+}
+
 export async function deleteTaskAttachment(req, res) {
   const client = await pool.connect();
 
@@ -210,7 +261,7 @@ export async function deleteTaskAttachment(req, res) {
 
     await r2.send(
       new DeleteObjectCommand({
-        Bucket: ENV.R2_BUCKET,
+        Bucket: ENV.R2_BUCKET_TASK_ATTACHMENTS,
         Key: object_key,
       })
     );
@@ -348,7 +399,7 @@ export async function uploadPlanTaskAttachment(req, res) {
 
     await r2.send(
       new PutObjectCommand({
-        Bucket: ENV.R2_BUCKET,
+        Bucket: ENV.R2_BUCKET_TASK_ATTACHMENTS,
         Key: objectKey,
         Body: file.buffer,
         ContentType: file.mimetype,
@@ -437,7 +488,7 @@ export async function deletePlanTaskAttachment(req, res) {
 
     await r2.send(
       new DeleteObjectCommand({
-        Bucket: ENV.R2_BUCKET,
+        Bucket: ENV.R2_BUCKET_TASK_ATTACHMENTS,
         Key: object_key,
       })
     );

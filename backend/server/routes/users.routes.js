@@ -1,5 +1,5 @@
 import express from "express";
-import { upload } from "../../shared/databases/cloudinary.js";
+import multer from "multer";
 import { validateSignup } from "../middleware/validateSignup.js";
 import { validateSignin } from "../middleware/validateSignin.js";
 import { requireAuth } from "../middleware/checkAuth.js";
@@ -9,22 +9,26 @@ import {
   signInWithFirebase,
   getProfile,
   updateProfile,
-  updateAvatar,
   updatePassword,
   logout,
   deleteUser,
   updateUserData,
   updateSettings,
 } from "../controllers/users.controller.js";
+import { uploadAvatar } from "../controllers/uploads.controller.js";
 
 const UsersRoutes = express.Router();
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
 
 UsersRoutes.post("/signup", validateSignup, signUp);
 UsersRoutes.post("/signin", validateSignin, signIn);
 UsersRoutes.post("/signin/firebase", signInWithFirebase);
 UsersRoutes.get("/profile", requireAuth, getProfile);
 UsersRoutes.patch("/profile", requireAuth, updateProfile);
-UsersRoutes.put("/profile/avatar", requireAuth, upload.single("image"), updateAvatar);
+UsersRoutes.put("/profile/avatar", requireAuth, upload.single("image"), uploadAvatar);
 UsersRoutes.patch("/password", requireAuth, updatePassword);
 UsersRoutes.post("/logout", logout);
 UsersRoutes.delete("/:username", requireAuth, deleteUser);
