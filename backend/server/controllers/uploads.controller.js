@@ -215,6 +215,19 @@ export async function uploadAvatar(req, res) {
       contentType: file.mimetype,
     });
 
+    const client = await pool.connect();
+    await client.query(
+      `
+      UPDATE users
+      SET avatar_url = $1,
+          
+      WHERE id = $2
+      `,
+      [publicUrl ?? null,  userId]
+    );
+    client.release();
+  
+
     return res.json({
       ok: true,
       secure_url: publicUrl,
