@@ -21,7 +21,7 @@ function getAvatarPublicBaseUrl() {
   return  ENV.R2_PUBLIC_URL;
 }
 
-export async function uploadAvatarBufferToR2({ userId, buffer, contentType }) {
+export async function uploadAvatarBufferToR2({ userId, buffer, contentType ,ext }) {
   if (!userId) {
     throw new Error("userId is required");
   }
@@ -44,8 +44,8 @@ export async function uploadAvatarBufferToR2({ userId, buffer, contentType }) {
   if (!publicBaseUrl) {
     throw new Error("R2 avatar public URL is not configured");
   }
-
-  const objectKey = `avatars/${userId}/avatar`;
+  
+  const objectKey = `avatars/${userId}/avatar${ext}`;
 
   await r2.send(
     new PutObjectCommand({

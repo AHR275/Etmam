@@ -215,6 +215,7 @@ export async function uploadAvatar(req, res) {
       userId,
       buffer: file.buffer,
       contentType: file.mimetype,
+      ext: path.extname(file.originalname ), 
     });
 
     await client.query(
