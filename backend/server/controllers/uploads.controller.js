@@ -185,6 +185,8 @@ const objectKey = `tasks/${userId}/${taskId}/${Date.now()}-${crypto.randomUUID()
 }
 
 export async function uploadAvatar(req, res) {
+  const client = await pool.connect();
+
   try {
     const userId = req.user?.userId;
     const file = req.file;
@@ -215,7 +217,6 @@ export async function uploadAvatar(req, res) {
       contentType: file.mimetype,
     });
 
-    const client = await pool.connect();
     await client.query(
       `
       UPDATE users
