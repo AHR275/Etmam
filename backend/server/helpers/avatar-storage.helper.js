@@ -56,7 +56,7 @@ export async function uploadAvatarBufferToR2({ userId, buffer, contentType }) {
     })
   );
 
-  const publicUrl = `${publicBaseUrl}/${objectKey}?v=${Date.now()}`;
+  const publicUrl = `${publicBaseUrl}/${objectKey}`;
 
   return {
     bucketName,
