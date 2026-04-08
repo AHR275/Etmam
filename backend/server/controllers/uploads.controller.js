@@ -219,7 +219,7 @@ export async function uploadAvatar(req, res) {
     await client.query(
       `
       UPDATE users
-      SET avatar_url = $1,
+      SET avatar_url = $1
           
       WHERE id = $2
       `,
