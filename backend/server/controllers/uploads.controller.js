@@ -225,9 +225,9 @@ export async function uploadAvatar(req, res) {
       `,
       [publicUrl,  userId]
     );
-    client.release();
   
-
+    
+    
     return res.json({
       ok: true,
       secure_url: publicUrl,
@@ -236,12 +236,15 @@ export async function uploadAvatar(req, res) {
       object_key: objectKey,
       bucket: bucketName,
     });
+    
   } catch (error) {
     console.error("uploadAvatar error:", error);
     return res.status(500).json({
       ok: false,
       error: error.message || "Avatar upload failed",
     });
+  }finally {
+    client.release();
   }
 }
 
