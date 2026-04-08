@@ -18,7 +18,7 @@ function getAvatarBucketName() {
 }
 
 function getAvatarPublicBaseUrl() {
-  return  ENV.R2_PUBLIC_URL;
+  return  ENV.R2_PUBLIC_URL_AVATARS;
 }
 
 export async function uploadAvatarBufferToR2({ userId, buffer, contentType ,ext }) {
