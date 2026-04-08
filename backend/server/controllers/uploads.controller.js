@@ -223,7 +223,7 @@ export async function uploadAvatar(req, res) {
           
       WHERE id = $2
       `,
-      [publicUrl ?? null,  userId]
+      [publicUrl,  userId]
     );
     client.release();
   
