@@ -19,6 +19,8 @@ import MutemRoutes from "./routes/mutem.routes.js";
 import UplaodsRoutes from "./routes/uploads.routes.js";
 import PlansRoutes from "./routes/plans.routes.js"
 
+
+import { limiters } from "./middleware/rateLimits.js"; 
 import { requireAuth } from "./middleware/checkAuth.js";
 import { fileURLToPath } from "url";
 
@@ -39,34 +41,12 @@ app.use(
   })
 );
 
-const oneMinuteLimiter = rateLimit({
-  windowMs: 1 * 60 * 1000, // 1 minute
-  max: 10, // max 10 requests per IP per minute
-  message: {
-    ok: false,
-    error: "Too many requests, please try again after 1 minute.",
-  },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
-// Rate limit for 100 requests per 15 minutes
-const fifteenMinuteLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // max 100 requests per IP per 15 minutes
-  message: {
-    ok: false,
-    error: "Too many requests, please try again after 15 minutes.",
-  },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
 
 // Apply the 1 minute limiter globally (or you can apply it to specific routes)
-app.use(oneMinuteLimiter);
+app.use(limiters.oneMinuteLimiter);
 
 // Apply the 15 minute limiter globally (or you can apply it to specific routes)
-app.use(fifteenMinuteLimiter);
+app.use(limiters.fifteenMinuteLimiter);
 
 const allowedOrigins = [
   "http://localhost:5173",
@@ -108,7 +88,7 @@ app.use("/categories", CategoriesRoutes);
 app.use("/evaluations", EvaluationRoutes);
 app.use("/completions", CompletionsRoutes);
 app.use("/verifications", verificationsRoutes);
-app.use("/mutem", MutemRoutes);
+app.use("/mutem",limiters.MutemLimiter, MutemRoutes);
 app.use("/uploads", UplaodsRoutes);
 app.use("/plans", PlansRoutes);
 
