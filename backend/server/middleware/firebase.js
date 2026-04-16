@@ -1,10 +1,15 @@
 import admin from "firebase-admin";
-import fs from "fs";
 import ENV from "../../shared/config.js";
+
+if (!ENV.FIREBASE_SERVICE_ACCOUNT) {
+  throw new Error("FIREBASE_SERVICE_ACCOUNT is not set");
+}
 
 const serviceAccount = JSON.parse(ENV.FIREBASE_SERVICE_ACCOUNT);
 
-serviceAccount.private_key = serviceAccount.private_key.replace(/\\n/g, "\n");
+if (serviceAccount.private_key) {
+  serviceAccount.private_key = serviceAccount.private_key.replace(/\\n/g, "\n");
+}
 
 if (!admin.apps.length) {
   admin.initializeApp({

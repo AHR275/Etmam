@@ -8,7 +8,7 @@ import { renderTaskReminderHtml } from "../templates/taskRiminder.js";
  * - For each user, compute today in their timezone (YYYY-MM-DD)
  * - Fetch tasks due today (one_time / daily / weekly / monthly)
  * - Only tasks with reminder_enabled = true
- * - Only tasks NOT completed today (task_completions.completed_on = today)
+ * - Only tasks NOT completed today (task_status_history.date = today with status='completed')
  * - Only tasks whose computed remind_time is in [now, now + 10 minutes)
  *
  * Computed remind_time:
@@ -68,7 +68,7 @@ const REMIND_WINDOW_SQL = `
 // Must be enabled + not completed today
 const REMINDER_GUARDS_SQL = `
   t.reminder_enabled = TRUE
-  AND tc.id IS NULL
+  AND tc.task_id IS NULL
 `;
 
 // Base select (returns required fields)
@@ -88,9 +88,10 @@ const BASE_SELECT_SQL = `
   FROM tasks t
   LEFT JOIN categories c
     ON c.id = t.category_id
-  LEFT JOIN task_completions tc
+  LEFT JOIN task_status_history tc
     ON tc.task_id = t.id
-   AND tc.completed_on::date = $2::date
+   AND tc.status = 'completed'
+   AND tc.date::date = $2::date
 `;
 
 // ---------- 1) One-time due today ----------

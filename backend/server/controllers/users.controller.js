@@ -277,7 +277,17 @@ export async function signInWithFirebase(req, res) {
       });
     }
 
-    const decoded = await firebase.auth().verifyIdToken(token);
+    let decoded;
+
+    try {
+      decoded = await firebase.auth().verifyIdToken(token);
+    } catch (verifyError) {
+      console.error("firebase token verification error:", verifyError);
+      return res.status(401).json({
+        ok: false,
+        message: verifyError?.errorInfo?.message || verifyError?.message || "Invalid Firebase token",
+      });
+    }
 
     const firebaseUid = decoded.uid;
     const email = decoded.email || null;
@@ -435,7 +445,7 @@ export async function signInWithFirebase(req, res) {
 
     return res.status(401).json({
       ok: false,
-      message: "Firebase sign in failed",
+      message: err?.message || "Firebase sign in failed",
     });
   } finally {
     client.release();

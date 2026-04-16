@@ -46,6 +46,8 @@ export async function getTasks() {
           reminder: { enabled: true, beforeMinutes: 15 },
           completed: false,
           completedDates: [],
+          latestStatus: { status: "waiting", status_date: null, changed_at: null },
+          statusHistory: [],
           subTasks: [],
           attachments: [],
         },
@@ -63,6 +65,8 @@ export async function getTasks() {
     return tasks.map((task) => ({
       ...task,
       completedDates: Array.isArray(task.completedDates) ? task.completedDates : [],
+      latestStatus: task.latestStatus || { status: "waiting", status_date: null, changed_at: null },
+      statusHistory: Array.isArray(task.statusHistory) ? task.statusHistory : [],
       subTasks: Array.isArray(task.subTasks)
         ? task.subTasks.map((subTask) => ({
             ...subTask,

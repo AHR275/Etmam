@@ -33,7 +33,9 @@ export function createTaskListContextValue(contextValue) {
     handleDeleteSubTask: subTasksBranch?.handles?.delete,
     handleAttachFileToTask: tasksBranch?.handles?.attachments?.attachFile,
     handleDeleteFileFromTask: tasksBranch?.handles?.attachments?.deleteFile,
+    updateTaskStatus: tasksBranch?.handles?.updateStatus,
     refreshTasks: tasksBranch?.handles?.refresh,
     refreshCategories: categoriesBranch?.handles?.refresh,
+    notify: contextValue?.app?.notify,
   };
 }

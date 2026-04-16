@@ -4,36 +4,14 @@ import { TaskListContext } from "../../contexts/dashboardContexts";
 import { ConfirmActionDialog } from "../baseComps/confirm-actions-dialog";
 
 export function TaskList({ tasks = [], selectedDate }) {
-  const { openAddTaskDialog,deleteTask } = useContext(TaskListContext);
+  const { openAddTaskDialog,deleteTask , openEditTaskDialog } = useContext(TaskListContext);
 
-  const [deleteState, setDeleteState] = useState({
-    open: false,
-    item: null,
-  });
-  const [deleteLoading, setDeleteLoading] = useState(false);
+
 
   return (
     <>
       {/* Dialog */}
-      <ConfirmActionDialog
-        isOpen={deleteState.open}
-        onClose={() => setDeleteState({ open: false, item: null })}
-        onConfirm={async () => {
-          if (!deleteState.item) return;
-          try {
-            setDeleteLoading(true);
-            await deleteTask(deleteState.item);
-            setDeleteState({ open: false, item: null });
-          } finally {
-            setDeleteLoading(false);
-          }
-        }}
-        title="Delete task"
-        description={`Are you sure you want to delete "${deleteState.item?.title}" task? This action cannot be undone.`}
-        confirmLabel="Delete"
-        variant="danger"
-        loading={deleteLoading}
-      />
+      
 
       {/* Content */}
       {tasks.length === 0 ? (
@@ -58,6 +36,7 @@ export function TaskList({ tasks = [], selectedDate }) {
                 item: task,
               })
             }
+            openEditTaskDialog={openEditTaskDialog}
           />
         ))
       )}

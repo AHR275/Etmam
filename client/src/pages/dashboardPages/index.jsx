@@ -5,11 +5,11 @@ import { useNavigate } from "react-router-dom";
 import {
   CheckCircle2,
   Flame,
-  Trophy,
   Clock3,
   Target,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { isTaskDone } from "../../lib/taskStatus";
 
 
 import MutemPanel from "../../components/mutem/mutem-panel";
@@ -43,15 +43,8 @@ function getTodayYmd(toYMDInTZ, userTimeZone) {
   return toYMDInTZ ? toYMDInTZ(new Date(), userTimeZone) : new Date().toISOString().slice(0, 10);
 }
 
-function isCompletedOnDate(task, dateStr, toYMDInTZ, userTimeZone) {
-  const completedDates = task?.completedDates || task?.completed_dates || [];
-  if (!Array.isArray(completedDates)) return false;
-
-  return completedDates.some((entry) => {
-    const value = entry?.completed_on || entry?.date || entry;
-    if (!value) return false;
-    return toYMDInTZ ? toYMDInTZ(value, userTimeZone) === dateStr : String(value).slice(0, 10) === dateStr;
-  });
+function isCompletedOnDate(task) {
+  return isTaskDone(task);
 }
 
 function getUpcomingTimeLabel(task, language) {
@@ -105,10 +98,8 @@ export default function Index() {
   }, [tasks, todayYmd, toYMDInTZ, userTimeZone]);
 
   const todayCompletedCount = useMemo(() => {
-    return todayTasks.filter((task) =>
-      isCompletedOnDate(task, todayYmd, toYMDInTZ, userTimeZone)
-    ).length;
-  }, [todayTasks, todayYmd, toYMDInTZ, userTimeZone]);
+    return todayTasks.filter((task) => isCompletedOnDate(task)).length;
+  }, [todayTasks]);
 
   const nearestUpcomingTask = useMemo(() => {
     const now = Date.now();
@@ -119,19 +110,19 @@ export default function Index() {
           if (!task?.due_at) return false;
           const time = new Date(task.due_at).getTime();
           if (Number.isNaN(time) || time < now) return false;
-          return !isCompletedOnDate(task, todayYmd, toYMDInTZ, userTimeZone);
+          return !isCompletedOnDate(task);
         })
         .sort((a, b) => new Date(a.due_at).getTime() - new Date(b.due_at).getTime())[0] || null
     );
-  }, [tasks, todayYmd, toYMDInTZ, userTimeZone]);
+  }, [tasks]);
 
   const highPriorityOpenCount = useMemo(() => {
     return (tasks || []).filter((task) => {
       const isHigh = task?.importance === "high";
-      const completed = isCompletedOnDate(task, todayYmd, toYMDInTZ, userTimeZone);
+      const completed = isCompletedOnDate(task);
       return isHigh && !completed;
     }).length;
-  }, [tasks, todayYmd, toYMDInTZ, userTimeZone]);
+  }, [tasks]);
 
   const applyDashboardMutemItems = useCallback(
     ({ categories: createdCategories = [], tasks: createdTasks = [] }) => {

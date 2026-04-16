@@ -11,10 +11,9 @@ export default function TaskDetailsPanels({
 
 }) {
   const [mobileTab, setMobileTab] = useState("subtasks");
-  const {
-    handleAttachFileToTask,
-    handleDeleteFileFromTask
-  }= useContext(TaskListContext)
+  const taskListContext = useContext(TaskListContext);
+  const handleAttachFileToTask = taskListContext?.handleAttachFileToTask;
+  const handleDeleteFileFromTask = taskListContext?.handleDeleteFileFromTask;
   
 
   return (

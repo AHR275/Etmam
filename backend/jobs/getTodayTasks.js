@@ -32,9 +32,10 @@ function prevDateISO(dateStr) {
 const missedRowsCondition = ` 
   AND NOT EXISTS (
     SELECT 1
-    FROM task_completions tc2
+    FROM task_status_history tc2
     WHERE tc2.task_id = t.id
-      AND tc2.completed_on::date = $2::date
+      AND tc2.status = 'completed'
+      AND tc2.date::date = $2::date
   )
 
 `
@@ -47,9 +48,10 @@ async function OneTimeCounts(user, prevDate) {
         t.id, 
         t.category_id
       FROM tasks t
-      LEFT JOIN task_completions tc
+      LEFT JOIN task_status_history tc
         ON tc.task_id = t.id
-      AND tc.completed_on::date = $2::date
+      AND tc.status = 'completed'
+      AND tc.date::date = $2::date
       WHERE t.user_id = $1
         AND t.type = 'one_time'
         AND t.due_at::date = $2::date;
@@ -63,9 +65,10 @@ async function OneTimeCounts(user, prevDate) {
         t.id, 
         t.category_id
       FROM tasks t
-      LEFT JOIN task_completions tc
+      LEFT JOIN task_status_history tc
         ON tc.task_id = t.id
-      AND tc.completed_on::date = $2::date
+      AND tc.status = 'completed'
+      AND tc.date::date = $2::date
       WHERE t.user_id = $1
         AND t.type = 'one_time'
         AND t.due_at::date = $2::date
@@ -94,9 +97,10 @@ async function DailyCounts(user, prevDate) {
         t.id , 
         t.category_id
       FROM tasks t
-      LEFT JOIN task_completions tc
+      LEFT JOIN task_status_history tc
         ON tc.task_id = t.id
-      AND tc.completed_on::date = $2::date
+      AND tc.status = 'completed'
+      AND tc.date::date = $2::date
       WHERE t.user_id = $1
         AND t.type = 'recurring'
         AND t.recurrence_frequency = 'daily'
@@ -116,9 +120,10 @@ async function DailyCounts(user, prevDate) {
         t.id , 
         t.category_id
       FROM tasks t
-      LEFT JOIN task_completions tc
+      LEFT JOIN task_status_history tc
         ON tc.task_id = t.id
-      AND tc.completed_on::date = $2::date
+      AND tc.status = 'completed'
+      AND tc.date::date = $2::date
       WHERE t.user_id = $1
         AND t.type = 'recurring'
         AND t.recurrence_frequency = 'daily'
@@ -156,9 +161,10 @@ async function WeeklyCounts(user, prevDate) {
         t.id, 
         t.category_id
       FROM tasks t
-      LEFT JOIN task_completions tc
+      LEFT JOIN task_status_history tc
         ON tc.task_id = t.id
-      AND tc.completed_on::date = $2::date
+      AND tc.status = 'completed'
+      AND tc.date::date = $2::date
       WHERE t.user_id = $1
         AND t.type = 'recurring'
         AND t.recurrence_frequency = 'weekly'
@@ -179,9 +185,10 @@ async function WeeklyCounts(user, prevDate) {
         t.id, 
         t.category_id
       FROM tasks t
-      LEFT JOIN task_completions tc
+      LEFT JOIN task_status_history tc
         ON tc.task_id = t.id
-      AND tc.completed_on::date = $2::date
+      AND tc.status = 'completed'
+      AND tc.date::date = $2::date
       WHERE t.user_id = $1
         AND t.type = 'recurring'
         AND t.recurrence_frequency = 'weekly'
@@ -217,9 +224,10 @@ async function MonthlyCounts(user, prevDate) {
         t.id, 
         t.category_id
       FROM tasks t
-      LEFT JOIN task_completions tc
+      LEFT JOIN task_status_history tc
         ON tc.task_id = t.id
-       AND tc.completed_on::date = $2::date
+       AND tc.status = 'completed'
+       AND tc.date::date = $2::date
       WHERE t.user_id = $1
         AND t.type = 'recurring'
         AND t.recurrence_frequency = 'monthly'
@@ -253,9 +261,10 @@ async function MonthlyCounts(user, prevDate) {
         t.id, 
         t.category_id
       FROM tasks t
-      LEFT JOIN task_completions tc
+      LEFT JOIN task_status_history tc
         ON tc.task_id = t.id
-       AND tc.completed_on::date = $2::date
+       AND tc.status = 'completed'
+       AND tc.date::date = $2::date
       WHERE t.user_id = $1
         AND t.type = 'recurring'
         AND t.recurrence_frequency = 'monthly'
