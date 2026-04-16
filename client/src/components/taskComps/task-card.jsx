@@ -121,15 +121,15 @@ function formatLocalDateSafe(value) {
   const day = String(d.getDate()).padStart(2, "0");
   return `${year}/${month}/${day}`;
 }
-
+ 
 function weekdayLabelFromDbValue(dbDay) {
   const map = { 1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat", 7: "Sun" };
   return map[dbDay] ?? String(dbDay);
 }
 
-export function TaskCard({ task, selectedDate, onDelete }) {
+export function TaskCard({ task, selectedDate, onDelete, openEditTaskDialog }) {
   const {
-    openEditTaskDialog,
+    
     toggleComplete,
     categories,
   } = useContext(TaskListContext);

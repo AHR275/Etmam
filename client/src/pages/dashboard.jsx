@@ -9,6 +9,7 @@ import Alert from "../components/baseComps/alert";
 import { TaskDialog } from "../components/taskComps/task-dialog";
 import { CategoryDialog } from "../components/categories/category-dialog";
 import VerificationEmailDialog from "../components/verificationEmail-dialog";
+import { ConfirmActionDialog } from "../components/baseComps/confirm-actions-dialog";
 
 import { SERVER_URL } from "../middleware/config";
 import IsAuth from "../middleware/Auth";
@@ -24,6 +25,7 @@ import DailyStreak from "../components/evaluations/dailyStreak";
 import { SidebarContext, TasksContext } from "../contexts/dashboardContexts";
 import LangSwitch from "../components/langs/langSwitch";
 import ThemeSwitch from "../components/themeSwitch";
+
 
 function DashboardSkeleton() {
   return (
@@ -68,6 +70,24 @@ export default function Dashboard() {
     setAlertVariant(variant);
   };
 
+  const notify = useCallback(
+    (title, description, variant = "info") => {
+      setAlert(title, description, variant);
+    },
+    []
+  );
+
+  const [confirmState, setConfirmState] = useState({
+    open: false,
+    item: null,
+    title: "",
+    description: "",
+    confirmLabel: "Delete",
+    variant: "danger",
+    onConfirm: null,
+  });
+  const [confirmLoading, setConfirmLoading] = useState(false);
+
   // dialogs
   const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
@@ -86,6 +106,9 @@ export default function Dashboard() {
   const [tasks, setTasks] = useState([]);
   const [dailyEvaluation, setDailyEvaluation] = useState([]);
   const [categoryEvaluation, setCategoryEvaluation] = useState([]);
+
+
+
 
   // ---------------- Date range for evaluation ----------------
   const toYMDInTZ = useCallback(
@@ -125,6 +148,40 @@ export default function Dashboard() {
   const replaceTaskEverywhere = useCallback((updatedTask) => {
     setTasks((prev) =>
       prev.map((item) => (item.id === updatedTask.id ? updatedTask : item))
+    );
+  }, []);
+
+  const updateTaskStatusEverywhere = useCallback((taskId, latestStatus, statusEntry = latestStatus) => {
+    setTasks((prev) =>
+      prev.map((task) => {
+        if (task.id !== taskId) return task;
+
+        const nextHistoryBase = Array.isArray(task.statusHistory) ? task.statusHistory : [];
+        const nextHistory = [
+          ...(statusEntry ? [statusEntry] : []),
+          ...nextHistoryBase.filter((item) => item.status_date !== statusEntry?.status_date),
+        ].sort((a, b) => String(b?.status_date || "").localeCompare(String(a?.status_date || "")));
+
+        return {
+          ...task,
+          latestStatus: latestStatus || task.latestStatus,
+          statusHistory: nextHistory,
+          completedDates:
+            statusEntry?.status === "completed"
+              ? [
+                  ...(task.completedDates || []).filter(
+                    (item) => item.completed_on !== statusEntry.status_date
+                  ),
+                  {
+                    completed_on: statusEntry.status_date,
+                    completed_at: statusEntry.changed_at,
+                  },
+                ]
+              : (task.completedDates || []).filter(
+                  (item) => item.completed_on !== statusEntry?.status_date
+                ),
+        };
+      })
     );
   }, []);
 
@@ -294,6 +351,38 @@ export default function Dashboard() {
       setDialogLoading(false);
     }
   };
+  //----------------- Confirm CRUD -------------
+  const openConfirmDialog=({
+    
+    item,
+    title, 
+    description, 
+    confirmLabel,
+    variant,
+    onConfirm,
+  })=>{
+    setConfirmState({
+    open: true,
+    item,
+    title,
+    description,
+    confirmLabel,
+    variant,
+    onConfirm,
+    })
+  }
+
+  const closeConfirmDialog = () => {
+  setConfirmState({
+    open: false,
+    item: null,
+    title: "",
+    description: "",
+    confirmLabel: "Delete",
+    variant: "danger",
+    onConfirm: null,
+  });
+};
 
   // ---------------- Task CRUD ----------------
   const handleAddTask = async (task) => {
@@ -324,7 +413,7 @@ export default function Dashboard() {
         await loadTasksOnly(user?.id);
       }
 
-      await loadDailyEvaluationOnly(user?.id);
+      // await loadDailyEvaluationOnly(user?.id);
 
       setAlert(t("alerts.success"), t("alerts.taskCreated"), "success");
     } catch (err) {
@@ -380,6 +469,18 @@ export default function Dashboard() {
     }
   };
 
+  const onDeleteTask = (task)=>{
+    openConfirmDialog({
+      item: task , 
+      title:"Delete task",
+      description:`Are you sure you want to delete "${confirmState.item?.title}" task? This action cannot be undone.`, 
+      confirmLabel:"Delete", 
+      variant:"danger" ,
+      confirmLabel:"Delete", 
+      onConfirm: handleDeleteTask
+
+    })
+  }
   const handleDeleteTask = async (task) => {
     const previousTasks = tasks;
     const id = task.id;
@@ -412,10 +513,20 @@ export default function Dashboard() {
     }
   };
 
-  const toggleComplete = async (task_id, completedDates, dateStr) => {
-    const isCompleted = completedDates?.some(
-      (c) => toYMDInTZ(c.completed_on, userTimeZone) === dateStr
-    );
+  const toggleComplete = async (task_id , statusObj ) => {
+    const {
+      status,
+      status_date,
+      compensationDate
+    } = statusObj;
+    const isCompleted = status!=='completed'||status!=='overdued';
+    const isCompen = compensationDate!==null ;
+    const newStautsValue = isCompleted ? isCompen? 'overdued':'completed': isCompen ? 'delayed' :'waiting'; 
+
+    
+
+
+
 
     const previousTasks = tasks;
 
@@ -431,9 +542,9 @@ export default function Dashboard() {
           ...task,
           completedDates: isCompleted
             ? currentCompleted.filter(
-                (c) => toYMDInTZ(c.completed_on, userTimeZone) !== dateStr
+                (c) => toYMDInTZ(c.completed_on, userTimeZone) !== status_date
               )
-            : [...currentCompleted, { completed_on: dateStr }],
+            : [...currentCompleted, { completed_on: status_date }],
         };
       })
     );
@@ -441,12 +552,13 @@ export default function Dashboard() {
     try {
       const method = isCompleted ? "DELETE" : "POST";
 
-      const res = await fetch(`${SERVER_URL}/completions/tasks?task_id=${task_id}`, {
-        method,
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ date: dateStr }),
-      });
+      const res = await updateTaskStatus(task_id,newStautsValue,status_date,compensationDate);
+      // await fetch(`${SERVER_URL}/completions/tasks?task_id=${task_id}`, {
+      //   method,
+      //   credentials: "include",
+      //   headers: { "Content-Type": "application/json" },
+      //   body: JSON.stringify({ date: dateStr }),
+      // });
 
       const data = await res.json().catch(() => ({}));
 
@@ -457,13 +569,41 @@ export default function Dashboard() {
         return;
       }
 
-      await loadDailyEvaluationOnly(user?.id);
+      // await loadDailyEvaluationOnly(user?.id);
     } catch (err) {
       setTasks(previousTasks);
       console.error(err);
       setAlert(t("alerts.error"), t("alerts.failedToUpdateCompletion"), "error");
     }
   };
+
+  const updateTaskStatus = useCallback(
+    async (taskId, status, date , compensationDate=null) => {
+      const res = await fetch(`${SERVER_URL}/tasks/${taskId}/status-history`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status, date , compensationDate }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        const message = data?.message || data?.error || "Failed to update task status";
+        throw new Error(message);
+      }
+
+      if (data?.latestStatus || data?.statusEntry) {
+        updateTaskStatusEverywhere(taskId, data.latestStatus, data.statusEntry);
+      } else {
+        await loadTasksOnly(user?.id);
+      }
+
+      // await loadDailyEvaluationOnly(user?.id);
+      return data?.latestStatus ?? null;
+    },
+    [loadDailyEvaluationOnly, loadTasksOnly, updateTaskStatusEverywhere, user?.id]
+  );
 
   // ---------------- Subtask CRUD ----------------
   const handleAddSubTask = async (subTask) => {
@@ -491,7 +631,7 @@ export default function Dashboard() {
         await loadTasksOnly(user?.id);
       }
 
-      await loadDailyEvaluationOnly(user?.id);
+      // await loadDailyEvaluationOnly(user?.id);
       setAlert(t("alerts.success"), t("alerts.taskCreated"), "success");
       setIsTaskDialogOpen(false);
     } catch (err) {
@@ -631,7 +771,7 @@ export default function Dashboard() {
         return;
       }
 
-      await loadDailyEvaluationOnly(user?.id);
+      // await loadDailyEvaluationOnly(user?.id);
     } catch (err) {
       setTasks(previousTasks);
       console.error(err);
@@ -716,6 +856,10 @@ export default function Dashboard() {
     setIsCategoryDialogOpen(false);
     setEditingCategory(null);
   };
+
+  // const onDeleteCategory=(category)=>{
+
+  // }
 
   const handleDeleteCategory = async (id) => {
     const previousCategories = categories;
@@ -842,7 +986,8 @@ export default function Dashboard() {
         isUser,
         toYMDInTZ,
         userTimeZone,
-      },
+        notify,
+      }, 
       categories: {
         values: {
           items: categories,
@@ -866,8 +1011,9 @@ export default function Dashboard() {
             openEditDialog: openEditTaskDialog,
             add: handleAddTask,
             edit: handleEditTask,
-            delete: handleDeleteTask,
+            delete: onDeleteTask,
             toggleComplete,
+            updateStatus: updateTaskStatus,
             refresh: () => loadTasksOnly(user?.id),
             attachments: {
               attachFile: handleAttachFileToTask,
@@ -899,6 +1045,7 @@ export default function Dashboard() {
       isUser,
       toYMDInTZ,
       userTimeZone,
+      notify,
       categories,
       tasks,
       dailyEvaluation,
@@ -913,8 +1060,9 @@ export default function Dashboard() {
       openEditTaskDialog,
       handleAddTask,
       handleEditTask,
-      handleDeleteTask,
+      onDeleteTask,
       toggleComplete,
+      updateTaskStatus,
       loadTasksOnly,
       handleAttachFileToTask,
       handleDeleteFileFromTask,
@@ -937,7 +1085,18 @@ export default function Dashboard() {
           loading={dialogLoading}
         />
       )}
+      <ConfirmActionDialog
+              isOpen={confirmState.open}
+              onClose={closeConfirmDialog}
+              onConfirm={confirmState.onConfirm}
+              title={confirmState.title}
+              description={confirmState.description}
+              variant={confirmState.variant}
+              confirmLabel= {confirmState.confirmLabel}
 
+
+              loading={confirmLoading}
+      />
       <SidebarContext.Provider value={sidebarCtx}>
         <Sidebar />
       </SidebarContext.Provider>

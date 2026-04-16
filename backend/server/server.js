@@ -18,6 +18,7 @@ import verificationsRoutes from "./routes/verfications.routes.js";
 import MutemRoutes from "./routes/mutem.routes.js";
 import UplaodsRoutes from "./routes/uploads.routes.js";
 import PlansRoutes from "./routes/plans.routes.js"
+import { ensureTaskStatusSchema } from "./startup/ensureTaskStatusSchema.js";
 
 
 import { limiters } from "./middleware/rateLimits.js"; 
@@ -40,13 +41,6 @@ app.use(
     crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
   })
 );
-
-
-// Apply the 1 minute limiter globally (or you can apply it to specific routes)
-app.use(limiters.oneMinuteLimiter);
-
-// Apply the 15 minute limiter globally (or you can apply it to specific routes)
-app.use(limiters.fifteenMinuteLimiter);
 
 const allowedOrigins = [
   "http://localhost:5173",
@@ -80,6 +74,10 @@ app.set("trust proxy", 1);
 app.use(cors(corsOptions));
 app.options(/.*/, cors(corsOptions));
 app.use(express.json());
+
+// Apply global rate limits after CORS so error responses still include CORS headers.
+// app.use(limiters.oneMinuteLimiter);
+app.use(limiters.fifteenMinuteLimiter);
   
 app.use("/tasks", TasksRoutes);
 app.use("/sub_tasks", SubTasksRoutes);
@@ -100,7 +98,17 @@ console.log("R2_BUCKET:", ENV.R2_BUCKET_AVATARS);
  
   
 const PORT =ENV.PORT ||5122; 
-// console.log(PORT)
-app.listen(PORT,()=>{
-    console.log("the server is running on port 5122 ........")
-})
+
+async function startServer() {
+  try {
+    await ensureTaskStatusSchema();
+    app.listen(PORT,()=>{
+        console.log("the server is running on port 5122 ........")
+    })
+  } catch (error) {
+    console.error("Failed to initialize server schema:", error);
+    process.exit(1);
+  }
+}
+
+startServer();

@@ -38,6 +38,7 @@ export default function Register({ isSignin }) {
 
   // prevents repeated backend sync calls
   const backendSyncedRef = useRef(false);
+  const backendSyncInFlightRef = useRef(false);
 
   const setAlert = (title, description, variant = "info") => {
     setIsAlert(true);
@@ -51,25 +52,33 @@ export default function Register({ isSignin }) {
   };
 
   const syncFirebaseUserToBackend = async (user) => {
-    const idToken = await user.getIdToken();
+    if (!user) return;
+    if (backendSyncedRef.current || backendSyncInFlightRef.current) return;
 
-    const res = await fetch(`${SERVER_URL}/users/signin/firebase`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ token: idToken }),
-    });
+    backendSyncInFlightRef.current = true;
 
-    const data = await res.json().catch(() => ({}));
-    setErrors(data.errors || {});
+    try {
+      const idToken = await user.getIdToken(true);
 
-    if (!res.ok) {
-      throw new Error(data.message || "Firebase backend signin failed");
+      const res = await fetch(`${SERVER_URL}/users/signin/firebase`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ token: idToken }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      setErrors(data.errors || {});
+
+      if (!res.ok) {
+        throw new Error(data.message || "Firebase backend signin failed");
+      }
+
+      backendSyncedRef.current = true;
+      navigate("/dashboard");
+    } finally {
+      backendSyncInFlightRef.current = false;
     }
-
-    backendSyncedRef.current = true;
-    navigate("/dashboard");
-    console.log("should be already navigated ");
   };
 
   /*
