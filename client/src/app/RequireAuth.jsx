@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
-import LoadingScreen from "../components/loadingScreen";
+import LoadingScreen from "../ui/components/loadingScreen";
 import  IsAuth  from "../middleware/Auth"; // adjust path if needed
 
 export function RequireAuth() {

@@ -1,25 +1,25 @@
 import { Routes, Route } from "react-router-dom";
 import { RequireAuth } from "./RequireAuth";
 
-import Home from "../pages/home";
-import Login from "../pages/login";
-import Dashboard from "../pages/dashboard";
-import NotFound from "../pages/notfound";
-import Forbidden from "../pages/forbidden";
-import Profile from "../pages/profile";
+import Home from "../ui/pages/home";
+import Login from "../ui/pages/login";
+import Dashboard from "../ui/pages/dashboard";
+import NotFound from "../ui/pages/notfound";
+import Forbidden from "../ui/pages/forbidden";
+import Profile from "../ui/pages/profile";
 
-import TodayTasks from "../pages/dashboardPages/todayTasksPage";
-import EvaluationTracker from "../pages/dashboardPages/evaluationTrackerPage";
-import WeeklyTasks from "../pages/dashboardPages/weeklyTasksPage";
-import MonthlyTasks from "../pages/dashboardPages/monthlyTasksPage";
-import CategoryTasks from "../pages/dashboardPages/categoryTasksPage";
-import CategoriesTasks from "../pages/dashboardPages/CategoriesTasksPage";
-import Index from "../pages/dashboardPages";
+import TodayTasks from "../ui/pages/dashboardPages/todayTasksPage";
+import EvaluationTracker from "../ui/pages/dashboardPages/evaluationTrackerPage";
+import WeeklyTasks from "../ui/pages/dashboardPages/weeklyTasksPage";
+import MonthlyTasks from "../ui/pages/dashboardPages/monthlyTasksPage";
+import CategoryTasks from "../ui/pages/dashboardPages/categoryTasksPage";
+import CategoriesTasks from "../ui/pages/dashboardPages/CategoriesTasksPage";
+import Index from "../ui/pages/dashboardPages";
 
-import PlansPage from "../pages/dashboardPages/plansPages";
-import PlanLayout from "../pages/dashboardPages/plansLaoyout";
-import PlanDetailsPage from "../pages/dashboardPages/plansPages/planDetailPage";
-import PlanWhiteboardPage from "../pages/dashboardPages/plansPages/plan-whiteboard";
+import PlansPage from "../ui/pages/dashboardPages/plansPages";
+import PlanLayout from "../ui/pages/dashboardPages/plansLaoyout";
+import PlanDetailsPage from "../ui/pages/dashboardPages/plansPages/planDetailPage";
+import PlanWhiteboardPage from "../ui/pages/dashboardPages/plansPages/plan-whiteboard";
 
 export default function AppRoutes() {
   return (
@@ -28,7 +28,7 @@ export default function AppRoutes() {
       <Route path="/login" element={<Login />} />
       <Route path="/403" element={<Forbidden />} />
 
-      <Route element={<RequireAuth />}>
+      <Route >
         <Route path="/dashboard" element={<Dashboard />}>
           <Route index element={<Index />} />
           <Route path="today" element={<TodayTasks />} />
