@@ -172,8 +172,8 @@ export function taskTimeSortValue(task) {
 export const CALENDAR_START_HOUR = 0;
 export const CALENDAR_END_HOUR = 24;
 export const HOUR_ROW_HEIGHT = 72;
-export const DAY_COLUMN_DEFAULT_WIDTH = 350;
-export const DAY_COLUMN_MIN_WIDTH = 170;
+export const DAY_COLUMN_DEFAULT_WIDTH = 250;
+export const DAY_COLUMN_MIN_WIDTH = 190;
 export const DAY_COLUMN_MAX_WIDTH = 480;
 
 export function parseTaskTimeParts(task) {

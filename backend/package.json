@@ -40,12 +40,10 @@
   "devDependencies": {
     "nodemon": "^3.1.11",
     "prisma": "^7.3.0"
-<<<<<<< HEAD
+
   },
   "engines": {
   "node": "24.x"
-}
-=======
   }
->>>>>>> main
 }
+

@@ -470,14 +470,15 @@ export default function Dashboard() {
   };
 
   const onDeleteTask = (task)=>{
+    console.log(task);
     openConfirmDialog({
       item: task , 
       title:"Delete task",
-      description:`Are you sure you want to delete "${confirmState.item?.title}" task? This action cannot be undone.`, 
+      description:`Are you sure you want to delete "${task.title}" task? This action cannot be undone.`, 
       confirmLabel:"Delete", 
       variant:"danger" ,
       confirmLabel:"Delete", 
-      onConfirm: handleDeleteTask
+      onConfirm:()=> handleDeleteTask(task)
 
     })
   }
@@ -519,9 +520,21 @@ export default function Dashboard() {
       status_date,
       compensationDate
     } = statusObj;
-    const isCompleted = status!=='completed'||status!=='overdued';
-    const isCompen = compensationDate!==null ;
-    const newStautsValue = isCompleted ? isCompen? 'overdued':'completed': isCompen ? 'delayed' :'waiting'; 
+
+    const statusMap = {
+  overdued: "delayed",
+  delayed: "overdued",
+  completed: "waiting",
+  waiting: "completed",
+  missed: "overdued",
+};
+
+const newStatusValue = statusMap[status] ?? status;
+
+    console.log('current status : '  , statusObj , 
+      '\nnew status value : ' , newStatusValue , 
+      
+    )
 
     
 
@@ -530,29 +543,29 @@ export default function Dashboard() {
 
     const previousTasks = tasks;
 
-    setTasks((prev) =>
-      prev.map((task) => {
-        if (task.id !== task_id) return task;
+    // setTasks((prev) =>
+    //   prev.map((task) => {
+    //     if (task.id !== task_id) return task;
 
-        const currentCompleted = Array.isArray(task.completedDates)
-          ? task.completedDates
-          : [];
+    //     const currentCompleted = Array.isArray(task.completedDates)
+    //       ? task.completedDates
+    //       : [];
 
-        return {
-          ...task,
-          completedDates: isCompleted
-            ? currentCompleted.filter(
-                (c) => toYMDInTZ(c.completed_on, userTimeZone) !== status_date
-              )
-            : [...currentCompleted, { completed_on: status_date }],
-        };
-      })
-    );
+    //     return {
+    //       ...task,
+    //       completedDates: isCompleted
+    //         ? currentCompleted.filter(
+    //             (c) => toYMDInTZ(c.completed_on, userTimeZone) !== status_date
+    //           )
+    //         : [...currentCompleted, { completed_on: status_date }],
+    //     };
+    //   })
+    // );
 
     try {
-      const method = isCompleted ? "DELETE" : "POST";
+      // const method = isCompleted ? "DELETE" : "POST";
 
-      const res = await updateTaskStatus(task_id,newStautsValue,status_date,compensationDate);
+      const res = await updateTaskStatus(task_id,newStatusValue,status_date,compensationDate);
       // await fetch(`${SERVER_URL}/completions/tasks?task_id=${task_id}`, {
       //   method,
       //   credentials: "include",
@@ -560,14 +573,7 @@ export default function Dashboard() {
       //   body: JSON.stringify({ date: dateStr }),
       // });
 
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        setTasks(previousTasks);
-        console.error("toggle complete failed:", res.status, data);
-        setAlert(t("alerts.error"), data?.message || t("alerts.failedToUpdateCompletion"), "error");
-        return;
-      }
+      
 
       // await loadDailyEvaluationOnly(user?.id);
     } catch (err) {
@@ -857,19 +863,32 @@ export default function Dashboard() {
     setEditingCategory(null);
   };
 
-  // const onDeleteCategory=(category)=>{
+  const onDeleteCategory=(category)=>{
+    
+    console.log(category);
+    openConfirmDialog({
+      item: category , 
+      title:"Delete Category",
+      description:`Are you sure you want to delete "${category.title}" category? This action cannot be undone.`, 
+      confirmLabel:"Delete", 
+      variant:"danger" ,
+      confirmLabel:"Delete", 
+      onConfirm:()=> handleDeleteCategory(category)
 
-  // }
+    })
+  
 
-  const handleDeleteCategory = async (id) => {
+  }
+
+  const handleDeleteCategory = async (category) => {
     const previousCategories = categories;
     const previousTasks = tasks;
 
-    setCategories((prev) => prev.filter((item) => item.id !== id));
-    setTasks((prev) => prev.filter((task) => task.category_id !== id));
+    setCategories((prev) => prev.filter((item) => item.id !== category.id));
+    setTasks((prev) => prev.filter((task) => task.category_id !== category.id));
 
     try {
-      const res = await fetch(`${SERVER_URL}/categories?id=${id}`, {
+      const res = await fetch(`${SERVER_URL}/categories?id=${category.id}`, {
         method: "DELETE",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -885,7 +904,7 @@ export default function Dashboard() {
         return;
       }
 
-      await loadDailyEvaluationOnly(user?.id);
+      // await loadDailyEvaluationOnly(user?.id);
     } catch (err) {
       setCategories(previousCategories);
       setTasks(previousTasks);
@@ -998,7 +1017,7 @@ export default function Dashboard() {
           openEditDialog: openEditCategoryDialog,
           add: handleAddCategory,
           edit: handleEditCategory,
-          delete: handleDeleteCategory,
+          delete: onDeleteCategory,
           refresh: () => loadCategoriesOnly(user?.id),
         },
         tasks: {

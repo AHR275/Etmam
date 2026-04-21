@@ -51,16 +51,16 @@ export default function GroupBoard({
     });
   };
 
-  const handleConfirmDelete = async () => {
-    if (!deleteState.item || typeof onDeleteGroup !== "function") return;
-    try {
-      setDeleteLoading(true);
-      await onDeleteGroup(deleteState.item);
-      handleCloseDelete();
-    } finally {
-      setDeleteLoading(false);
-    }
-  };
+  // const handleConfirmDelete = async () => {
+  //   if (!deleteState.item || typeof onDeleteGroup !== "function") return;
+  //   try {
+  //     setDeleteLoading(true);
+  //     await onDeleteGroup(item);
+  //     handleCloseDelete();
+  //   } finally {
+  //     setDeleteLoading(false);
+  //   }
+  // };
 
   const descriptionText =
     typeof deleteDescription === "function"
@@ -73,16 +73,7 @@ export default function GroupBoard({
     
       <Outlet/>
     
-      <ConfirmActionDialog
-        isOpen={deleteState.open}
-        onClose={handleCloseDelete}
-        onConfirm={handleConfirmDelete}
-        title={deleteTitle}
-        description={descriptionText}
-        confirmLabel={deleteLabel}
-        variant="danger"
-        loading={deleteLoading}
-      />
+    
 
       <div
         className={`
@@ -98,7 +89,7 @@ export default function GroupBoard({
 
             <GroupBoardCard
               key={group.id}
-              id={group.id}
+              group={group}
               title={group.title}
               count={group.tasks?.length || 0}
               color={group.color}
@@ -116,11 +107,10 @@ export default function GroupBoard({
               }
               onDelete={
                 typeof onDeleteGroup === "function"
-                  ? () => handleAskDelete(group)
+                  ? onDeleteGroup
                   : undefined
               }
               addLabel={addLabel}
-              deleteLabel={deleteLabel}
             >
               {typeof renderItems === "function" ? renderItems(group) : null}
             </GroupBoardCard>

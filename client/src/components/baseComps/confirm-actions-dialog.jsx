@@ -56,7 +56,7 @@ export function ConfirmActionDialog({
 
   if (!isOpen) return null;
 
-  return createPortal(
+  return (
     <div className="fixed inset-0 z-[9999]">
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-sm"
@@ -64,13 +64,11 @@ export function ConfirmActionDialog({
       />
 
       <div className="absolute inset-0 flex items-center justify-center p-4">
-        <div className="   relative z-10 w-full max-w-md
-            rounded-2xl border border-border bg-card shadow-lg
-            max-h-[calc(100vh-2rem)] overflow-y-auto
-            p-4"
-          style={{
+        <div 
+        className="relative z-10 w-full max-w-md rounded-3xl border shadow-2xl max-h-[calc(100vh-2rem)] overflow-y-auto p-6 bg-card"
+        style={{
           backgroundColor: "var(--card)",
-          border: "1px solid var(--border, rgba(255,255,255,0.12))",
+          border: "1px solid rgba(255,255,255,0.18)",
         }}
          
         >
@@ -109,7 +107,11 @@ export function ConfirmActionDialog({
 
             <button
               type="button"
-              onClick={onConfirm}
+              onClick={()=>{
+                onConfirm();
+                onClose();
+
+              }}
               disabled={loading}
               className="flex-1 px-4 py-2 rounded-2 font-medium transition-opacity disabled:opacity-50"
               style={styles.buttonStyle}
@@ -119,7 +121,7 @@ export function ConfirmActionDialog({
           </div>
         </div>
       </div>
-    </div>,
-    document.body
+    </div>
+    
   );
 }

@@ -6,6 +6,7 @@ import {
   TasksContext,
   TaskListContext,
   createTaskListContextValue,
+  GroupBoardContext
 } from "../../contexts/dashboardContexts";
 import { TaskList } from "../../components/taskComps/task-list";
 import { AddActions } from "../../components/baseComps/addActions";
@@ -28,7 +29,7 @@ export default function CategoriesTasks() {
   const openAddTaskDialog = ctx?.categories?.tasks?.handles?.openAddDialog;
   const isUser = ctx?.app?.isUser;
   const onEditCategory = ctx?.categories?.handles?.openEditDialog;
-  const handleDeleteCategory = ctx?.categories?.handles?.delete;
+  const onDeleteCategory = ctx?.categories?.handles?.delete;
   const taskListCtx = useMemo(() => createTaskListContextValue(ctx), [ctx]);
 
   if (!isUser) navigate("/dashboard");
@@ -85,9 +86,9 @@ export default function CategoriesTasks() {
             onEditGroup={(group) => {
               onEditCategory?.(group);
             }}
-            onDeleteGroup={(group) => {
-              handleDeleteCategory?.(group.id);
-            }}
+            onDeleteGroup={  
+              onDeleteCategory
+            }
             renderItems={(group) => (
               <TaskList tasks={group.tasks} selectedDate={selectedDate} />
             )}

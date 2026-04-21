@@ -82,11 +82,11 @@ export function TodayCalendarSection({
   }, [resizeState]);
 
   const gridTemplateColumns = useMemo(
-    () => `84px ${weekDays.map((dateStr) => `${columnWidths[dateStr] ?? DAY_COLUMN_DEFAULT_WIDTH}px`).join(" ")}`,
+    () => `95px ${weekDays.map((dateStr) => `${columnWidths[dateStr] ?? DAY_COLUMN_DEFAULT_WIDTH}px`).join(" ")}`,
     [columnWidths, weekDays]
   );
   const totalCalendarWidth =
-    84 +
+    95 +
     weekDays.reduce((sum, dateStr) => sum + (columnWidths[dateStr] ?? DAY_COLUMN_DEFAULT_WIDTH), 0);
 
   return (
@@ -122,7 +122,7 @@ export function TodayCalendarSection({
               return (
                 <div
                   key={`header-${dateStr}`}
-                  className={`relative border-r border-border last:border-r-0 ${
+                  className={`relative border-r border-border last:border-r-0  ${
                     isSelected ? "bg-[var(--primary0)]/8" : "hover:bg-accent/40"
                   }`}
                 >
@@ -132,21 +132,22 @@ export function TodayCalendarSection({
                     className="h-full w-full px-3 py-3 pr-5 text-left transition"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                      <div className="gap-2 flex flex-row items-center justify-between">
+                        <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                           {formatWeekdayLabel(dateStr)}
-                        </p>
-                        <p className="mt-1 text-lg font-bold text-foreground">{formatDayLabel(dateStr)}</p>
+                        </span>
+                        <span className=" text-lg font-bold text-foreground">{formatDayLabel(dateStr)}</span>
                       </div>
                       {isToday ? (
                         <span className="rounded-full bg-[var(--primary0)] px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--primary0-foreground)]">
                           Today
                         </span>
                       ) : null}
+
                     </div>
-                    <p className="mt-2 text-xs text-muted-foreground">
+                    {/* <p className="mt-2 text-xs text-muted-foreground">
                       {totalCount} item{totalCount === 1 ? "" : "s"}
-                    </p>
+                    </p> */}
                   </button>
                   <span
                     role="separator"

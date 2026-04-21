@@ -220,11 +220,9 @@ function SharedTodayTaskCard({
 
           </div>
           <div className="mt-1">
-            {bottomStatusSlot
-              ? bottomStatusSlot
-              : showStatus
-              ? <TaskStatusInline status={status} />
-              : null}
+ 
+              <TaskStatusInline status={status} />
+    
           </div>
         </div>
       </div>
@@ -269,15 +267,15 @@ export function CalendarTaskCard({
       onDoubleClick={onDoubleClick}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
-      bottomStatusSlot={
-        <StatusDropdownInline
-          task={task}
-          status={statusForDate}
-          onChange={onStatusChange}
-          loading={statusLoading}
-          disabled={statusDisabled}
-        />
-      }
+      // bottomStatusSlot={
+      //   <StatusDropdownInline
+      //     task={task}
+      //     status={statusForDate}
+      //     onChange={onStatusChange}
+      //     loading={statusLoading}
+      //     disabled={statusDisabled}
+      //   />
+      // }
       compeletionTaskSlot={
        
             <button

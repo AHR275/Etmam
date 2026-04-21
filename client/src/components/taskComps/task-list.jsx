@@ -31,10 +31,7 @@ export function TaskList({ tasks = [], selectedDate }) {
             task={task}
             selectedDate={selectedDate}
             onDelete={() =>
-              setDeleteState({
-                open: true,
-                item: task,
-              })
+             deleteTask(task)
             }
             openEditTaskDialog={openEditTaskDialog}
           />

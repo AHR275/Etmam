@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronRight, Edit2, Plus, Trash2 } from "lucide-react";
+import { useContext } from "react";
 
 function hexToRgba(hex, alpha = 1) {
   if (!hex) return `rgba(59, 130, 246, ${alpha})`;
@@ -22,7 +23,7 @@ function hexToRgba(hex, alpha = 1) {
 }
 
 export default function GroupBoardCard({
-  id,
+  group,
   title,
   count,
   color = "#3b82f6",
@@ -38,6 +39,7 @@ export default function GroupBoardCard({
   const bgLight = hexToRgba(color, 0.12);
   const borderColor = hexToRgba(color, 0.25);
   const headerBg = hexToRgba(color, 0.22);
+  
 
   return (
     <div
@@ -95,7 +97,7 @@ export default function GroupBoardCard({
             {typeof onDelete === "function" && (
               <button
                 type="button"
-                onClick={onDelete}
+                onClick={()=>onDelete(group)}
                 className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-2 transition-colors"
                 aria-label={`Delete ${title}`}
               >
