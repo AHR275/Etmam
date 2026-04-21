@@ -1,0 +1,358 @@
+{
+  "common": {
+    "appName": "إتمام",
+    "close": "إغلاق",
+    "cancel": "إلغاء",
+    "saveChanges": "حفظ التغييرات",
+    "back": "رجوع",
+    "yes": "نعم",
+    "no": "لا",
+    "goHome": "الصفحة الرئيسية",
+    "loading": "جاري التحميل...",
+    "difficulty": {
+      "easy": "سهل",
+      "medium": "متوسط",
+      "hard": "صعب"
+    },
+    "importance": {
+      "low": "منخفض",
+      "medium": "متوسط",
+      "high": "عالي"
+    },
+    "weekdays": {
+      "mon": "الإثنين",
+      "tue": "الثلاثاء",
+      "wed": "الأربعاء",
+      "thu": "الخميس",
+      "fri": "الجمعة",
+      "sat": "السبت",
+      "sun": "الأحد"
+    }
+  },
+
+  "lang": {
+    "switchAria": "تبديل اللغة",
+    "switchTitle": "تبديل اللغة"
+  },
+
+ "home": {
+    "header": {
+      "tagline": "فكّر. خطّط. أنجز."
+    },
+    "buttons": {
+      "signIn": "تسجيل الدخول",
+      "register": "إنشاء حساب"
+    },
+    "hero": {
+      "badge": "طريقة أهدأ لتنظيم حياتك وعملك",
+      "titleLine1": "حوّل أفكارك المبعثرة إلى",
+      "titleLine2": "خطط واضحة",
+      "description": "يساعد إتمام المستخدم على التفكير أولًا، ثم التنظيم بوضوح، ثم تحويل الخطط إلى تنفيذ يومي مركز."
+    },
+    "features": {
+      "plan": {
+        "title": "خطّط قبل أن تبدأ",
+        "subtitle": "وضوح في التفكير قبل التنفيذ",
+        "description": "يساعد إتمام المستخدم على تحويل الأفكار الأولية إلى خطط منظمة قبل إدخالها في سير العمل الحقيقي.",
+        "points": ["تفكير أوضح", "تنظيم أفضل", "فوضى أقل"]
+      },
+      "today": {
+        "title": "عرض ذكي لليوم",
+        "subtitle": "شاهد ما يهم الآن",
+        "description": "بدلًا من التشتت بين كل شيء، يعرض إتمام المهام التي تهم اليوم فعلًا، بما فيها المهام المتكررة.",
+        "points": ["وضوح يومي", "تركيز أفضل", "بدون إرهاق"]
+      },
+      "board": {
+        "title": "تجربة مرئية منظمة",
+        "subtitle": "مساحة عمل وليست قائمة مزدحمة",
+        "description": "يتم تنظيم المهام في أقسام مرئية ونظيفة ليبدو النظام هادئًا ومنظمًا وسهل التصفح.",
+        "points": ["واجهة نظيفة", "تنظيم بصري", "تنقل أسرع"]
+      },
+      "ai": {
+        "title": "تخطيط بمساعدة الذكاء الاصطناعي",
+        "subtitle": "حوّل الأفكار إلى خطوات عملية",
+        "description": "يساعد إتمام المستخدم على تحويل الملاحظات إلى مهام، واكتشاف الخطوات الناقصة، وصياغة الأفكار المبعثرة في خطة عملية.",
+        "points": ["تخطيط أذكى", "خطوات ناقصة أقل", "تنفيذ أسرع"]
+      }
+    },
+    "final": {
+      "eyebrow": "هل أنت جاهز للبدء؟",
+      "title": "ابنِ نظام تخطيط أفضل مع إتمام",
+      "description": "أنشئ حسابك وابدأ في تحويل أفكارك إلى خطط منظمة وقابلة للتنفيذ."
+    }
+  }, 
+
+  "sidebar": {
+    "title": "الأقسام",
+    "main": "الرئيسية",
+    "sections": {
+      "index":"الصفحة الرئيسية",
+      "todayTasks": "مهام اليوم",
+      "weeklyTasks": "المهام الأسبوعية",
+      "monthlyTasks": "المهام الشهرية",
+      "evaluation": "التقييم",
+      "categories": "الفئات",
+      "plans":"الخطط"
+    },
+    "customCategoriesTitle": "الفئات"
+  },
+
+  "dashboard": {
+    "header": {
+      "subtitle": "نظّم مهامك اليومية وعاداتك"
+    },
+    "evaluation":{
+      "weeksTitle":" التقييم اليومي",
+      "categoryTitle":"التقييم حسب الفئة ",
+      "categorySubTitle":"اختر فئةا لرؤية التفاصيل ",
+      "noCategories":"لا توجد اية تصانيف", 
+      "selectADay":"اختر يوما  ", 
+      "noTasks":"لا توجد اية مهام"
+
+    }
+  },
+
+  "actions": {
+    "addCategory": "إضافة فئة",
+    "addTask": "إضافة مهمة",
+    "register": "التسجيل"
+  },
+
+  "auth": {
+    "signInTitle": "تسجيل الدخول",
+    "signUpTitle": "إنشاء حساب",
+    "signInButton": "تسجيل الدخول",
+    "signUpButton": "إنشاء حساب",
+    "toggleAria": "تبديل النافذة",
+    "noAccount": "ليس لديك حساب",
+    "haveAccount": "لديك حساب بالفعل",
+    "createNewAccount": "إنشاء حساب جديد",
+    "signInToAccount": "تسجيل الدخول إلى حسابك",
+    "fields": {
+      "name": "الاسم",
+      "username": "اسم المستخدم",
+      "usernameOrEmail": "اسم المستخدم / البريد",
+      "email": "البريد الإلكتروني",
+      "password": "كلمة المرور",
+      "repeatPassword": "تأكيد كلمة المرور"
+    },
+    "placeholders": {
+      "name": "أدخل اسمك",
+      "username": "أدخل اسم المستخدم",
+      "usernameOrEmail": "أدخل اسم المستخدم أو البريد",
+      "email": "أدخل بريدك الإلكتروني",
+      "password": "أدخل كلمة المرور",
+      "repeatPassword": "أعد إدخال كلمة المرور"
+    },
+    "errors": {
+      "passwordsDontMatch": "كلمتا المرور غير متطابقتين"
+    },
+    "alerts": {
+      "signInFailedTitle": "فشل تسجيل الدخول",
+      "signInFailedDesc": "يرجى التأكد من البيانات التي أدخلتها",
+      "signInSuccessTitle": "تم تسجيل الدخول بنجاح",
+      "signInSuccessDesc": "تم تسجيل دخولك بنجاح",
+      "signUpFailedTitle": "فشل إنشاء الحساب",
+      "signUpFailedDesc": "تحقق من المعلومات التي أدخلتها",
+      "passwordDoesNotMatchDesc": "كلمة المرور غير متطابقة",
+      "signUpSuccessTitle": "تم إنشاء الحساب بنجاح",
+      "signUpSuccessDesc": "تم إنشاء حسابك بنجاح، ابدأ رحلتك"
+    }
+  },
+
+ "settings": {
+    "title": "الإعدادات",
+    "language": "اللغة",
+    "languageDesc": "اختر لغتك المفضلة.",
+
+    "emailTitle": "البريد الإلكتروني",
+    "emailLabel": "البريد الإلكتروني",
+    "verified": "موثّق",
+    "verifyEmail": "توثيق البريد",
+    "verifyEmailHint": "اربط زر التوثيق بواجهة API لإرسال رابط/رمز التحقق.",
+    "emailOptIn": "استقبال التذكيرات عبر البريد الإلكتروني",
+
+    "whatsappTitle": "واتساب",
+    "whatsappLabel": "رقم واتساب",
+    "verifyWhatsapp": "توثيق الرقم",
+    "verifyWhatsappHint": "اربط زر التوثيق بواجهة API لإرسال رمز OTP عبر واتساب.",
+    "whatsappOptIn": "استقبال التذكيرات عبر واتساب",
+
+    "appearance": "المظهر",
+    "theme": {
+      "system": "حسب النظام",
+      "light": "فاتح",
+      "dark": "داكن"
+    },
+
+    "unsaved": "لديك تغييرات غير محفوظة.",
+    "savedState": "كل التغييرات محفوظة."
+  },
+
+  "profile": {
+    "title": "الملف الشخصي",
+    "logout": "تسجيل الخروج",
+    "backToDashboard": "العودة للوحة التحكم",
+    "personalInfoTitle": "المعلومات الشخصية",
+    "uploadAvatar": "رفع صورة",
+    "nameLabel": "الاسم",
+    "namePlaceholder": "اسمك",
+    "currentStreak": "الانضباط  الحالي",
+    "bestStreak": "أفضل انباط ",
+    "changePasswordTitle": "تغيير كلمة المرور",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "confirmNewPassword": "تأكيد كلمة المرور الجديدة",
+    "updatePassword": "تحديث كلمة المرور",
+
+    "savedTitle": "تم الحفظ",
+    "savedDesc": "تم تحديث الملف الشخصي بنجاح",
+    "passwordChanged": "تم تغيير كلمة المرور بنجاح",
+
+    "errors": {
+      "loadFailed": "فشل تحميل الملف الشخصي",
+      "uploadFailedTitle": "فشل الرفع",
+      "uploadFailedDesc": "تعذر رفع الصورة",
+      "updateFailedTitle": "فشل التحديث",
+      "passwordFailedTitle": "فشل تغيير كلمة المرور",
+      "requestFailed": "فشل الطلب",
+      "generic": "حدث خطأ، حاول مرة أخرى.",
+      "passwordsDontMatch": "كلمتا المرور غير متطابقتين"
+    }
+  
+  },
+
+  "notFound": {
+    "title": "الصفحة غير موجودة",
+    "desc": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
+    "goBack": "رجوع",
+    "goHome": "الصفحة الرئيسية"
+  },
+
+
+
+  "dialogs": {
+    "task": {
+      "addTitle": "إضافة مهمة جديدة",
+      "editTitle": "تعديل مهمة",
+      "titleLabel": "عنوان المهمة",
+      "titlePlaceholder": "أدخل عنوان المهمة",
+      "descriptionLabel": "الوصف",
+      "descriptionPlaceholder": "أدخل وصف المهمة",
+      "difficultyLabel": "الصعوبة",
+      "importanceLabel": "الأهمية",
+      "categoryLabel": "الفئة",
+      "selectCategory": "اختر فئةًا",
+      "addCategoryButton": "إضافة فئة",
+      "scheduleTypeLabel": "نوع الجدولة",
+      "schedule": {
+        "oneTime": "مهمة لمرة واحدة",
+        "daily": "يومي",
+        "weekly": "أسبوعي",
+        "monthly": "شهري"
+      },
+      "dueDateLabel": "تاريخ الاستحقاق",
+      "timeLabel": "الوقت",
+      "startDateLabel": "تاريخ البداية",
+      "endDateLabelOptional": "تاريخ النهاية (اختياري)",
+      "repeatEveryLabel": "تكرار كل",
+      "daysOfWeekLabel": "أيام الأسبوع",
+      "daysOfMonthLabel": "أيام الشهر",
+      "enableReminder": "تفعيل التذكير",
+      "remindBeforeMinutes": "ذكرني قبل (بالدقائق)",
+      "addButton": "إضافة مهمة",
+      "saveButton": "حفظ التغييرات"
+    },
+    "category": {
+      "addTitle": "إضافة فئة جديد",
+      "editTitle": "تعديل فئة",
+      "nameLabel": "اسم الفئة",
+      "namePlaceholder": "أدخل اسم الفئة",
+      "colorPickerLabel": "اختيار اللون",
+      "addButton": "إضافة فئة",
+      "saveButton": "حفظ التغييرات"
+    },
+      "verifyEmail": {
+    "title": "تأكيد البريد الإلكتروني",
+    "emailLabel": "البريد الإلكتروني",
+    "emailPlaceholder": "أدخل بريدك الإلكتروني",
+    "submit": "تحقق"
+  }
+  }, 
+
+
+  
+  "alerts": {
+    "success": "نجاح",
+    "error": "خطأ",
+    "info": "معلومة",
+    "warning": "تنبيه",
+
+    "loginRequiredTitle": "تسجيل الدخول مطلوب",
+    "pleaseSignInFirst": "يرجى تسجيل الدخول أولاً.",
+    "pleaseLoginFirst": "يرجى تسجيل الدخول أولاً.",
+
+    "failedToLoadDashboardData": "فشل في تحميل بيانات لوحة التحكم.",
+
+    "failedToSendVerificationEmail": "فشل في إرسال رسالة التحقق إلى البريد الإلكتروني.",
+    "emailSentTitle": "تم الإرسال",
+    "emailSentDesc": "تم إرسال رسالة التحقق إلى البريد الإلكتروني بنجاح.",
+
+    "failedToCreateTask": "فشل في إنشاء المهمة.",
+    "taskCreated": "تم إنشاء المهمة بنجاح.",
+
+    "failedToUpdateTask": "فشل في تحديث المهمة.",
+    "taskUpdated": "تم تحديث المهمة بنجاح.",
+
+    "failedToDeleteTask": "فشل في حذف المهمة.",
+    "taskDeleted": "تم حذف المهمة بنجاح.",
+
+    "failedToUpdateCompletion": "فشل في تحديث حالة الإنجاز.",
+
+    "failedToDeleteCategory": "فشل في حذف الفئة.",
+    "failedToCreateCategory": "فشل في إنشاء الفئة.",
+    "failedToUpdateCategory": "فشل في تحديث الفئة.", 
+
+
+    "signInFailedTitle": "فشل تسجيل الدخول",
+    "signInFailedDesc": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+
+    "signInSuccessTitle": "تم تسجيل الدخول بنجاح",
+    "signInSuccessDesc": "مرحبًا بعودتك.",
+
+    "signUpFailedTitle": "فشل إنشاء الحساب",
+    "signUpFailedDesc": "فشل في إنشاء حسابك. يرجى التحقق من البيانات والمحاولة مرة أخرى.",
+
+    "signUpSuccessTitle": "تم إنشاء الحساب بنجاح",
+    "signUpSuccessDesc": "تم إنشاء حسابك بنجاح. يمكنك الآن تسجيل الدخول.",
+
+    "passwordDoesNotMatchDesc": "كلمتا المرور غير متطابقتين."
+  }, 
+"dashboardIndex": {
+  "welcomeBack": "مرحباً بعودتك، {{name}}",
+  "there": "هناك",
+  "simpleSubtitle": "نظرة سريعة على ما يهمك الآن.",
+
+  "todayOverview": "مهام اليوم",
+  "todayOverviewSubtitle": "تم إنجاز {{completed}} من أصل {{total}}",
+
+  "streaks": "سلسلة الإنجاز",
+  "streakValue": "{{current}} / {{best}}",
+  "streaksSubtitle": "الحالية {{current}} • الأفضل {{best}}",
+
+  "nearestUpcoming": "أقرب مهمة قادمة",
+  "noUpcomingTask": "لا توجد مهام قادمة",
+  "allCaughtUp": "أحسنت! لا توجد مهام حالياً.",
+
+  "highPriority": "مهام عالية الأولوية",
+  "highPrioritySubtitle": "{{count}} مهمة عالية الأولوية غير مكتملة",
+
+  "anyTime": "في أي وقت"
+}, 
+"mutemInput": {
+  "placeholder": "اطلب من مُتِم إنشاء مهام...",
+  "send": "إرسال",
+  "failedToCreateTasks": "فشل في إنشاء المهام."
+}
+
+}

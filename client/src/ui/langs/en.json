@@ -1,0 +1,378 @@
+{
+  "common": {
+    "appName": "Etmam",
+    "close": "Close",
+    "cancel": "Cancel",
+    "saveChanges": "Save changes",
+    "back": "Back",
+    "yes": "Yes",
+    "no": "No",
+    "goHome": "Home",
+    "loading": "Loading...",
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "importance": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "weekdays": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
+    }
+  },
+
+  "lang": {
+    "switchAria": "Switch language",
+    "switchTitle": "Switch language"
+  },
+
+    "home": {
+    "header": {
+      "tagline": "Think. Plan. Do."
+    },
+    "buttons": {
+      "signIn": "Sign in",
+      "register": "Register"
+    },
+    "hero": {
+      "badge": "A calmer way to organize your life and work",
+      "titleLine1": "Turn messy thoughts into",
+      "titleLine2": "clear plans",
+      "description": "Etmam helps users think first, organize clearly, and then turn plans into focused daily action."
+    },
+    "features": {
+      "plan": {
+        "title": "Plan before you act",
+        "subtitle": "Think clearly before execution",
+        "description": "Etmam helps users turn rough thoughts into organized plans before pushing them into their real workflow.",
+        "points": ["Clear thinking", "Better structure", "Less chaos"]
+      },
+      "today": {
+        "title": "Smart Today view",
+        "subtitle": "See what matters now",
+        "description": "Instead of drowning in everything, Etmam shows the tasks that actually matter today, including recurring work.",
+        "points": ["Daily clarity", "Better focus", "No overwhelm"]
+      },
+      "board": {
+        "title": "Visual board experience",
+        "subtitle": "A workspace, not a messy list",
+        "description": "Tasks are grouped in clean visual sections so the system feels calm, structured, and easy to navigate.",
+        "points": ["Clean layout", "Visual grouping", "Faster navigation"]
+      },
+      "ai": {
+        "title": "AI-assisted planning",
+        "subtitle": "Turn ideas into action",
+        "description": "Etmam helps users turn notes into tasks, discover missing steps, and shape messy thinking into a practical plan.",
+        "points": ["Smarter planning", "Fewer missed steps", "Faster execution"]
+      }
+    },
+    "final": {
+      "eyebrow": "Ready to begin?",
+      "title": "Build a better planning system with Etmam",
+      "description": "Create your account and start turning thoughts into structured, actionable plans."
+    }
+  }, 
+
+  "sidebar": {
+    "title": "Sections",
+    "main": "Home",
+    "sections": {
+      "index":"Home Page",
+
+      "todayTasks": "Today's tasks",
+      "weeklyTasks": "Weekly tasks",
+      "monthlyTasks": "Monthly tasks",
+      "evaluation": "Evaluation",
+      "categories": "Categories",
+      "plans":"Plans"
+    },
+    "customCategoriesTitle": "Categories"
+  },
+
+  "dashboard": {
+    "header": {
+      "subtitle": "Organize your daily tasks and habits"
+    },
+    "evaluation":{
+      "weeksTitle":" Daily Evaluation",
+      "categoryTitle":"Category Evaluation",
+      "categorySubTitle":"Category Evaluation",
+      "noCategories":"There is no category", 
+      "selectADay":"Select a date ",
+      "noTasks":"No tasks"
+
+
+    }
+  },
+
+  "actions": {
+    "addCategory": "Add category",
+    "addTask": "Add task",
+    "register": "Register"
+  },
+
+  "auth": {
+    "signInTitle": "Sign in",
+    "signUpTitle": "Create account",
+    "signInButton": "Sign in",
+    "signUpButton": "Create account",
+    "toggleAria": "Toggle view",
+    "noAccount": "Don't have an account",
+    "haveAccount": "Already have an account",
+    "createNewAccount": "Create a new account",
+    "signInToAccount": "Sign in to your account",
+    "fields": {
+      "name": "Name",
+      "username": "Username",
+      "usernameOrEmail": "Username / Email",
+      "email": "Email",
+      "password": "Password",
+      "repeatPassword": "Confirm password"
+    },
+    "placeholders": {
+      "name": "Enter your name",
+      "username": "Enter username",
+      "usernameOrEmail": "Enter username or email",
+      "email": "Enter your email",
+      "password": "Enter password",
+      "repeatPassword": "Re-enter password"
+    },
+    "errors": {
+      "passwordsDontMatch": "Passwords do not match"
+    }
+
+  },
+
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "languageDesc": "Choose your preferred language.",
+
+    "emailTitle": "Email",
+    "emailLabel": "Email",
+    "verified": "Verified",
+    "verifyEmail": "Verify email",
+    "verifyEmailHint": "Connect the verification button to an API endpoint to send a verification link/code.",
+    "emailOptIn": "Receive reminders via email",
+
+    "whatsappTitle": "WhatsApp",
+    "whatsappLabel": "WhatsApp number",
+    "verifyWhatsapp": "Verify number",
+    "verifyWhatsappHint": "Connect the verification button to an API endpoint to send an OTP via WhatsApp.",
+    "whatsappOptIn": "Receive reminders via WhatsApp",
+
+    "appearance": "Appearance",
+    "theme": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+
+    "unsaved": "You have unsaved changes.",
+    "savedState": "All changes are saved."
+  },
+
+  "profile": {
+    "title": "Profile",
+    "logout": "Logout",
+    "backToDashboard": "Back to dashboard",
+    "personalInfoTitle": "Personal info",
+    "uploadAvatar": "Upload photo",
+    "nameLabel": "Name",
+    "namePlaceholder": "Your name",
+    "currentStreak": "Current streak",
+    "bestStreak": "Best streak",
+    "changePasswordTitle": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmNewPassword": "Confirm new password",
+    "updatePassword": "Update password",
+
+    "savedTitle": "Saved",
+    "savedDesc": "Profile updated successfully",
+    "passwordChanged": "Password changed successfully",
+
+    "errors": {
+      "loadFailed": "Failed to load profile",
+      "uploadFailedTitle": "Upload failed",
+      "uploadFailedDesc": "Could not upload the image",
+      "updateFailedTitle": "Update failed",
+      "passwordFailedTitle": "Password change failed",
+      "requestFailed": "Request failed",
+      "generic": "Something went wrong. Please try again.",
+      "passwordsDontMatch": "Passwords do not match"
+    }
+  },
+
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The page you're looking for doesn't exist or has been moved.",
+    "goBack": "Back",
+    "goHome": "Home"
+  },
+
+ 
+
+  "dialogs": {
+    "task": {
+      "addTitle": "Add new task",
+      "editTitle": "Edit task",
+      "titleLabel": "Task title",
+      "titlePlaceholder": "Enter task title",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Enter task description",
+      "difficultyLabel": "Difficulty",
+      "importanceLabel": "Importance",
+      "categoryLabel": "Category",
+      "selectCategory": "Select a category",
+      "addCategoryButton": "Add category",
+      "scheduleTypeLabel": "Schedule type",
+      "schedule": {
+        "oneTime": "One-time task",
+        "daily": "Daily",
+        "weekly": "Weekly",
+        "monthly": "Monthly"
+      },
+      "dueDateLabel": "Due date",
+      "timeLabel": "Time",
+      "startDateLabel": "Start date",
+      "endDateLabelOptional": "End date (optional)",
+      "repeatEveryLabel": "Repeat every",
+      "daysOfWeekLabel": "Days of week",
+      "daysOfMonthLabel": "Days of month",
+      "enableReminder": "Enable reminder",
+      "remindBeforeMinutes": "Remind me before (minutes)",
+      "addButton": "Add task",
+      "saveButton": "Save changes"
+    },
+    "category": {
+      "addTitle": "Add new category",
+      "editTitle": "Edit category",
+      "nameLabel": "Category name",
+      "namePlaceholder": "Enter category name",
+      "colorPickerLabel": "Choose color",
+      "addButton": "Add category",
+      "saveButton": "Save changes"
+    },
+     "verifyEmail": {
+    "title": "Verify email",
+    "emailLabel": "Email",
+    "emailPlaceholder": "Enter your email",
+    "submit": "Verify"
+  }
+  }, 
+  
+  "alerts": {
+    "success": "Success",
+    "error": "Error",
+    "info": "Info",
+    "warning": "Warning",
+
+    "loginRequiredTitle": "Login required",
+    "pleaseSignInFirst": "Please sign in first.",
+    "pleaseLoginFirst": "Please log in first.",
+
+    "failedToLoadDashboardData": "Failed to load dashboard data.",
+
+    "failedToSendVerificationEmail": "Failed to send verification email.",
+    "emailSentTitle": "Email sent",
+    "emailSentDesc": "Verification email has been sent successfully.",
+
+    "failedToCreateTask": "Failed to create task.",
+    "taskCreated": "Task created successfully.",
+
+    "failedToUpdateTask": "Failed to update task.",
+    "taskUpdated": "Task updated successfully.",
+
+    "failedToDeleteTask": "Failed to delete task.",
+    "taskDeleted": "Task deleted successfully.",
+
+    "failedToUpdateCompletion": "Failed to update completion status.",
+
+    "failedToDeleteCategory": "Failed to delete category.",
+    "failedToCreateCategory": "Failed to create category.",
+    "failedToUpdateCategory": "Failed to update category.", 
+
+
+    
+    "signInFailedTitle": "Sign in failed",
+    "signInFailedDesc": "Invalid username or password.",
+
+    "signInSuccessTitle": "Signed in successfully",
+    "signInSuccessDesc": "Welcome back.",
+
+    "signUpFailedTitle": "Sign up failed",
+    "signUpFailedDesc": "Failed to create your account. Please check your information and try again.",
+
+    "signUpSuccessTitle": "Account created successfully",
+    "signUpSuccessDesc": "Your account has been created. You can sign in now.",
+
+    "passwordDoesNotMatchDesc": "Passwords do not match."
+  },
+  "dashboardIndex": {
+    "poweredByMutem": "Powered by Mutem",
+    "welcomeBack": "Welcome back, {{name}}",
+    "there": "there",
+    "heroDescription": "Your smart command center for planning, focusing, and finishing what matters today.",
+    "todayTasks": "Today's Tasks",
+    "completedSoFar": "{{count}} completed so far",
+    "completion": "Completion",
+    "keepMomentum": "Keep the momentum going",
+    "dailyStreak": "Daily Streak",
+    "daysCount": "{{count}} days",
+    "consistencyBuilds": "Consistency builds results",
+    "focusTime": "Focus Time",
+    "trackedToday": "Suggested today",
+    "mutemAssistant": "Mutem Assistant",
+    "mutemDescription": "Plan, organize, and capture tasks naturally.",
+    "planMyDay": "Plan my day",
+    "planMyDayDesc": "Let Mutem sort tasks by energy, urgency, and priority.",
+    "quickCapture": "Quick capture",
+    "quickCaptureDesc": "Add a task fast and organize it later with AI help.",
+    "createCategory": "Create category",
+    "createCategoryDesc": "Start a new area for study, work, personal, or goals.",
+    "reviewProgress": "Review progress",
+    "reviewProgressDesc": "Get a summary of your pace and what needs attention.",
+    "todayInMotion": "Today in motion",
+    "todayInMotionDesc": "A more alive and focused view of what you should work on next.",
+    "openTodayPage": "Open today page",
+    "nextFocus": "Next focus",
+    "noFocusTask": "No task selected yet",
+    "bestTaskNow": "Best task now",
+    "focusRecommendation": "Mutem suggests starting with the highest-impact task while your energy is still high.",
+    "noTasksToday": "You do not have tasks scheduled for today yet.",
+    "startFocusSession": "Start focus session",
+    "breakIntoSubtasks": "Break into subtasks",
+    "todaysProgress": "Today's progress",
+    "completedOutOfTotal": "{{completed}} of {{total}} tasks completed.",
+    "taskLabel": "Task {{index}}",
+    "noTasksCard": "No tasks for today yet. Add one or ask Mutem to plan your day.",
+    "mutemInsights": "Mutem insights",
+    "mutemInsightsDesc": "Small smart nudges that make the dashboard feel alive.",
+    "bestTimeToFocus": "Best time to focus",
+    "bestTimeToFocusDesc": "You usually complete important tasks faster in the morning. Start with a deep-work task now.",
+    "quickOptimization": "Quick optimization",
+    "quickOptimizationDesc": "You have medium-priority tasks that can be grouped together and finished in one session.",
+    "quickOptimizationDynamic": "Your recent performance score is {{value}}. Keep your momentum going.",
+    "categoryMomentum": "Category momentum",
+    "categoryMomentumDesc": "A compact category section that feels more visual and rewarding.",
+    "viewAll": "View all",
+    "noCategoriesYet": "No categories yet. Create one to start organizing your work.",
+    "uncategorized": "Uncategorized",
+    "tasksCount_one": "{{count}} task",
+    "tasksCount_other": "{{count}} tasks",
+    "anyTime": "Any time"
+  }
+
+
+
+}
