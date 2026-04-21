@@ -33,7 +33,7 @@ export function normalizeTaskStatusHistory(rows = []) {
   return rows.map((row) => ({
     status: row.status,
     status_date: row.status_date ?? row.date ?? null,
-    changed_at: row.changed_at ?? null,
+    compensationDate: row.compensationDate ?? row.compensation_date ?? null,
   }));
 }
 

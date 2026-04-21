@@ -28,7 +28,7 @@ async function getStatusHistoryRows(taskId) {
     SELECT
       status,
       date::text AS status_date, 
-      compensation_date::text 
+      compensation_date::text as compensationDate
     FROM task_status_history
     WHERE task_id = $1
     ORDER BY date DESC
@@ -74,12 +74,12 @@ export async function createTaskStatusHistoryEntry(req, res) {
     const currentStatusForRequestedDate =
       getTaskStatusRecordForDate(currentRows, requestedDate)?.status ?? null;
 
-    if (!canTransitionTaskStatus(currentStatusForRequestedDate, nextStatus)) {
-      return res.status(409).json({
-        ok: false,
-        message: `Cannot change task status from ${currentStatusForRequestedDate} to ${nextStatus}`,
-      });
-    }
+    // if (!canTransitionTaskStatus(currentStatusForRequestedDate, nextStatus)) {
+    //   return res.status(409).json({
+    //     ok: false,
+    //     message: `Cannot change task status from ${currentStatusForRequestedDate} to ${nextStatus}`,
+    //   });
+    // }
 
     const result = await pool.query(
       `
@@ -91,7 +91,8 @@ export async function createTaskStatusHistoryEntry(req, res) {
       RETURNING
         task_id,
         status,
-        date::text AS status_date
+        date::text AS status_date,
+        compensation_date::text 
       `,
       [taskId, nextStatus, requestedDate ,compensationDate]
     );
@@ -101,7 +102,7 @@ export async function createTaskStatusHistoryEntry(req, res) {
       getLatestTaskStatusRecord(nextRows) ?? {
         status: DEFAULT_TASK_STATUS,
         status_date: null,
-        changed_at: null,
+        compensationDate: null,
       };
 
     return res.status(201).json({

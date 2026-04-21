@@ -18,7 +18,7 @@ import verificationsRoutes from "./routes/verfications.routes.js";
 import MutemRoutes from "./routes/mutem.routes.js";
 import UplaodsRoutes from "./routes/uploads.routes.js";
 import PlansRoutes from "./routes/plans.routes.js"
-import { ensureTaskStatusSchema } from "./startup/ensureTaskStatusSchema.js";
+// import { ensureTaskStatusSchema } from "./startup/ensureTaskStatusSchema.js";
 
 
 import { limiters } from "./middleware/rateLimits.js"; 
@@ -101,7 +101,7 @@ const PORT =ENV.PORT ||5122;
 
 async function startServer() {
   try {
-    await ensureTaskStatusSchema();
+    // await ensureTaskStatusSchema();
     app.listen(PORT,()=>{
         console.log("the server is running on port 5122 ........")
     })

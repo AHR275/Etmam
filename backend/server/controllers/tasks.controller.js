@@ -59,7 +59,7 @@ async function getTaskStatusHistoryMap(taskIds = []) {
     statusHistoryMap.get(row.task_id).push({
       status: row.status,
       status_date: row.status_date,
-      changed_at: null,
+      compensationDate: row.compensationDate,
     });
   }
 
@@ -194,7 +194,7 @@ async function hydrateTasks(userId, taskRows = []) {
       getLatestTaskStatusRecord(statusHistory) ?? {
         status: DEFAULT_TASK_STATUS,
         status_date: null,
-        changed_at: null,
+        compensationDate:  null,
       };
 
     return {
