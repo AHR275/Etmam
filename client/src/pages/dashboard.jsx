@@ -513,72 +513,81 @@ export default function Dashboard() {
     }
   };
 
-  const toggleComplete = async (task_id , statusObj ) => {
-    const {
-      status,
-      status_date,
-      compensationDate
-    } = statusObj;
-    const isCompleted = status!=='completed'||status!=='overdued';
-    const isCompen = compensationDate!==null ;
-    const newStautsValue = isCompleted ? isCompen? 'overdued':'completed': isCompen ? 'delayed' :'waiting'; 
+  const toggleComplete = async (task_id, statusObj) => {
+  const { status, status_date, compensationDate } = statusObj;
+
+  const isCompleted = status === "completed" || status === "overdued";
+  const isCompen = compensationDate !== null;
+
+  let newStatusValue;
+  switch (status) {
+    case "overdued":
+      newStatusValue = "delayed";
+      break;
+    case "delayed":
+      newStatusValue = "overdued";
+      break;
+    case "completed":
+      newStatusValue = "waiting";
+      break;
+    case "waiting":
+      newStatusValue = "completed";
+      break;
+    case "missed":
+      newStatusValue = "overdued";
+      break;
+    default:
+      newStatusValue = isCompen ? "overdued" : "completed";
+  }
+
+  const previousTasks = structuredClone(tasks);
+
+  setTasks((prev) =>
+  prev.map((task) => {
+    if (task.id !== task_id) return task;
 
     
+    const currentHistory = Array.isArray(task.statusHistory)
+      ? task.statusHistory
+      : [];
 
+    const nextStatusEntry = {
+      status: newStatusValue,
+      status_date,
+      compensationDate,
+      changed_at: new Date().toISOString(),
+    };
 
-
-
-    const previousTasks = tasks;
-
-    setTasks((prev) =>
-      prev.map((task) => {
-        if (task.id !== task_id) return task;
-
-        const currentCompleted = Array.isArray(task.completedDates)
-          ? task.completedDates
-          : [];
-
-        return {
-          ...task,
-          completedDates: isCompleted
-            ? currentCompleted.filter(
-                (c) => toYMDInTZ(c.completed_on, userTimeZone) !== status_date
-              )
-            : [...currentCompleted, { completed_on: status_date }],
-        };
-      })
+    const nextHistory = [
+      nextStatusEntry,
+      ...currentHistory.filter((item) => item.status_date !== status_date),
+    ].sort((a, b) =>
+      String(b?.status_date || "").localeCompare(String(a?.status_date || ""))
     );
 
-    try {
-      const method = isCompleted ? "DELETE" : "POST";
 
-      const res = await updateTaskStatus(task_id,newStautsValue,status_date,compensationDate);
-      // await fetch(`${SERVER_URL}/completions/tasks?task_id=${task_id}`, {
-      //   method,
-      //   credentials: "include",
-      //   headers: { "Content-Type": "application/json" },
-      //   body: JSON.stringify({ date: dateStr }),
-      // });
+    return {
+      ...task,
+      latestStatus: nextHistory[0],
+      statusHistory: nextHistory,
+      completedDates: nextCompletedDates,
+    };
+  })
+);
 
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        setTasks(previousTasks);
-        console.error("toggle complete failed:", res.status, data);
-        setAlert(t("alerts.error"), data?.message || t("alerts.failedToUpdateCompletion"), "error");
-        return;
-      }
-
-      // await loadDailyEvaluationOnly(user?.id);
-    } catch (err) {
-      setTasks(previousTasks);
-      console.error(err);
-      setAlert(t("alerts.error"), t("alerts.failedToUpdateCompletion"), "error");
-    }
-  };
+  try {
+    console.log(task_id, newStatusValue, status_date, compensationDate);
+    await updateTaskStatus(task_id, newStatusValue, status_date, compensationDate);
+  } catch (err) {
+    setTasks(previousTasks);
+    console.error(err);
+    setAlert(t("alerts.error"), t("alerts.failedToUpdateCompletion"), "error");
+  }
+};
 
   const updateTaskStatus = useCallback(
     async (taskId, status, date , compensationDate=null) => {
+      console.log(taskId , status , date , compensationDate );
       const res = await fetch(`${SERVER_URL}/tasks/${taskId}/status-history`, {
         method: "POST",
         credentials: "include",
