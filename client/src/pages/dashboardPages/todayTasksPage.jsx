@@ -83,37 +83,45 @@ function buildTaskMovePayload(task, sourceDateISO, targetDateISO, userTimeZone) 
 
   if (task.type !== "recurring") return null;
 
-  const recurringPayload = {
-    ...payload,
-    recurrence_start_date: shiftISODate(task.recurrence_start_date, diffDays),
-    recurrence_end_date: shiftISODate(task.recurrence_end_date, diffDays),
-    recurrence_anchor_date: shiftISODate(
-      getAnchorDateISO(task, task.recurrence_start_date, userTimeZone),
-      diffDays
-    ),
-  };
+  // const recurringPayload = {
+  //   ...payload,
+  //   recurrence_start_date: shiftISODate(task.recurrence_start_date, diffDays),
+  //   recurrence_end_date: shiftISODate(task.recurrence_end_date, diffDays),
+  //   recurrence_anchor_date: shiftISODate(
+  //     getAnchorDateISO(task, task.recurrence_start_date, userTimeZone),
+  //     diffDays
+  //   ),
+  // };
 
-  if (task.recurrence_frequency === "daily") return recurringPayload;
+  if (task.recurrence_frequency === "daily") return payload;
 
   if (task.recurrence_frequency === "weekly") {
     const weekdays = normalizeWeekdays(task.recurrence_by_weekday);
-    if (weekdays.length > 1) {
-      throw new Error("Weekly tasks with multiple weekdays should be edited from the task dialog.");
-    }
-    recurringPayload.recurrence_by_weekday = [jsDayToDbWeekday(new Date(targetDateISO).getDay())];
-    return recurringPayload;
+    // if (weekdays.length > 1) {
+    //   throw new Error("Weekly tasks with multiple weekdays should be edited from the task dialog.");
+    // }
+    let newDays = payload.recurrence_by_weekday.filter(d=> d!==jsDayToDbWeekday(new Date(sourceDateISO).getDay()));
+    newDays.push(jsDayToDbWeekday(new Date(targetDateISO).getDay())); 
+    // payload.recurrence_by_weekday.filter(d=> d!==jsDayToDbWeekday(new Date(sourceDateISO).getDay()));
+    // payload.recurrence_by_weekday.push(jsDayToDbWeekday(new Date(targetDateISO).getDay()));
+    payload.recurrence_by_weekday = newDays;
+    return payload;
   }
 
   if (task.recurrence_frequency === "monthly") {
     const monthdays = normalizeMonthdays(task.recurrence_by_monthday);
-    if (monthdays.length > 1) {
-      throw new Error("Monthly tasks with multiple dates should be edited from the task dialog.");
-    }
-    recurringPayload.recurrence_by_monthday = [new Date(targetDateISO).getDate()];
-    return recurringPayload;
+    // if (monthdays.length > 1) {
+    //   throw new Error("Monthly tasks with multiple dates should be edited from the task dialog.");
+    // }
+    let newDays = payload.recurrence_by_monthday.filter(d=> d!==new Date(sourceDateISO).getDay());
+    newDays.push(new Date(targetDateISO).getDate());
+    // payload.recurrence_by_monthday.filter(d=> d!==new Date(sourceDateISO).getDay());
+    // payload.recurrence_by_monthday.push(new Date(targetDateISO).getDate());
+    payload.recurrence_by_monthday = newDays ; 
+    return payload;
   }
 
-  return recurringPayload;
+  return payload;
 }
 
 function getTaskOccurrenceDateInWeek(task, weekDays, userTimeZone, preferredDate) {
