@@ -103,7 +103,7 @@ export function TodayCalendarSection({
 
       <div className="flex-1 overflow-auto p-4">
         <div
-          className="overflow-hidden rounded-[28px] border border-border bg-background"
+          className="overflow-hidden rounded-[28px]  ring-2 ring-gray-700 bg-background"
           style={{ minWidth: `${totalCalendarWidth}px` }}
         >
           <div

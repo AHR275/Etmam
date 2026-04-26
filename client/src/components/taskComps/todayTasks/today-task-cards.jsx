@@ -270,13 +270,7 @@ export function CalendarTaskCard({
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       bottomStatusSlot={
-        <StatusDropdownInline
-          task={task}
-          status={statusForDate}
-          onChange={onStatusChange}
-          loading={statusLoading}
-          disabled={statusDisabled}
-        />
+        <TaskStatusInline status={statusForDate}/>
       }
       compeletionTaskSlot={
        

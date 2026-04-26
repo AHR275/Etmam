@@ -34,11 +34,26 @@ import {
   hasTaskStatusForDate,
 } from "../../components/taskComps/todayTasks/today-task-cards";
 
-function SummaryCard({ label, value }) {
+function SummaryCard({ label, value, hint }) {
   return (
-    <div className="rounded-[24px] border border-border bg-background/90 p-4 backdrop-blur-sm">
-      <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
-      <p className="mt-2 text-2xl font-black text-foreground">{value}</p>
+    <div className="group relative overflow-hidden rounded-[28px] border border-border/60 bg-background/80 p-4 shadow-sm backdrop-blur-xl transition duration-200 hover:-translate-y-0.5 hover:border-[var(--primary0)]/30 hover:shadow-md">
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[var(--primary0)]/70 via-[var(--primary0)]/30 to-transparent opacity-70" />
+
+      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+        {label}
+      </p>
+
+      <div className="mt-3 flex items-end justify-between gap-3">
+        <p className="text-3xl font-black tracking-tight text-foreground">
+          {value}
+        </p>
+
+        {hint && (
+          <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+            {hint}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
@@ -165,6 +180,10 @@ export default function TodayTasksPage() {
   const todayISO = normalizeCalendarDate(new Date(), userTimeZone) || toDateOnlyISO(new Date());
   const [referenceDate, setReferenceDate] = useState(todayISO);
   const [selectedDate, setSelectedDate] = useState(todayISO);
+  const [mobileSheet, setMobileSheet] = useState({
+  open: false,
+  view: "panel", // "panel" | "details"
+});
   console.log("selectedDate:", selectedDate);
 // console.log("selectedDateISO:", selectedDateISO);
 
@@ -382,6 +401,31 @@ export default function TodayTasksPage() {
     setDetailTaskId(task.id);
     setDetailDate(dateStr);
   };
+  const handleMobileSelectDate = (dateISO) => {
+  setSelectedDate(dateISO);
+  setDetailTaskId(null);
+  setMobileSheet({
+    open: true,
+    view: "panel",
+  });
+};
+
+const handleMobileSelectTask = (task, dateStr = selectedDateISO) => {
+  setSelectedTaskId(task.id);
+  setDetailTaskId(task.id);
+  setDetailDate(dateStr);
+  setMobileSheet({
+    open: true,
+    view: "details",
+  });
+};
+
+const closeMobileSheet = () => {
+  setMobileSheet((prev) => ({
+    ...prev,
+    open: false,
+  }));
+};
 
   return (
     <TaskListContext.Provider value={taskListContextValue}>
@@ -408,154 +452,344 @@ export default function TodayTasksPage() {
           loading={deleteState.loading}
         />
 
-        <div className="mx-auto max-w-[1700px] space-y-5">
-          <div className="overflow-hidden rounded-[36px] border border-border bg-card shadow-sm">
-            <div className="bg-[radial-gradient(circle_at_top_left,rgba(58,130,246,0.18),transparent_42%),radial-gradient(circle_at_top_right,rgba(16,185,129,0.14),transparent_35%)] p-6">
-              <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
-                <div>
-                  <p className="text-sm uppercase tracking-[0.18em] text-muted-foreground">Today tasks calendar</p>
-                  <h1 className="mt-2 text-3xl font-black text-foreground">Weekly task planner</h1>
-                  <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-                    Drag tasks across the week, update status in place, and open any card for full history.
-                  </p>
-                </div>
+        <div className="mx-auto max-w-[1700px] space-y-5 pb-24 xl:pb-0">
+  {/* Header */}
+  <section className="overflow-hidden rounded-[28px] bg-card shadow-xl/10">
+    <div className="flex flex-col gap-4 p-4 sm:p-5 xl:flex-row xl:items-stretch xl:justify-between">
+      {/* Left side: title + week controls */}
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            Today tasks calendar
+          </p>
 
-                <div className="flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setReferenceDate(addDaysISO(weekStartISO, -7));
-                      setSelectedDate(addDaysISO(weekStartISO, -7));
-                    }}
-                    className="inline-flex h-12 w-12 items-center justify-center rounded-2 border border-border bg-background transition hover:border-[var(--primary0)]/40"
-                    aria-label="Previous week"
-                  >
-                    <ChevronLeft className="h-5 w-5" />
-                  </button>
-                  <div className="rounded-[24px] border border-border bg-background px-5 py-3 text-center">
-                    <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Week of</p>
-                    <p className="mt-1 text-lg font-bold text-foreground">{formatWeekRange(weekStartISO)}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setReferenceDate(addDaysISO(weekStartISO, 7));
-                      setSelectedDate(addDaysISO(weekStartISO, 7));
-                    }}
-                    className="inline-flex h-12 w-12 items-center justify-center rounded-2 border border-border bg-background transition hover:border-[var(--primary0)]/40"
-                    aria-label="Next week"
-                  >
-                    <ChevronRight className="h-5 w-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setReferenceDate(todayISO);
-                      setSelectedDate(todayISO);
-                    }}
-                    className="rounded-2 bg-[var(--primary0)] px-4 py-3 text-sm font-semibold text-[var(--primary0-foreground)] transition hover:opacity-90"
-                  >
-                    Back to today
-                  </button>
-                </div>
-              </div>
+          <h1 className="mt-1 text-2xl font-black tracking-tight text-foreground sm:text-3xl">
+            Weekly task planner
+          </h1>
 
-              <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-                <SummaryCard label="Week tasks" value={counts.total} />
-                <SummaryCard label="Waiting" value={counts.waiting} />
-                <SummaryCard label="In progress" value={counts.progressing} />
-                <SummaryCard label="Completed" value={counts.completed} />
-                <SummaryCard label="At risk" value={counts.missed + counts.delayed + counts.overdued} />
-              </div>
-            </div>
+          <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+            Drag tasks, update status, and review your weekly workload.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setReferenceDate(addDaysISO(weekStartISO, -7));
+              setSelectedDate(addDaysISO(weekStartISO, -7));
+              setMobileSheet({ open: true, view: "panel" });
+            }}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-transparent transition hover:!bg-accent"
+            aria-label="Previous week"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+
+          <div className="min-w-[170px] rounded-2xl px-4 py-2 text-center ring-2 ring-gray-700">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              Week of
+            </p>
+            <p className="mt-0.5 text-sm font-black text-foreground">
+              {formatWeekRange(weekStartISO)}
+            </p>
           </div>
 
-          <AddActions />
+          <button
+            type="button"
+            onClick={() => {
+              setReferenceDate(addDaysISO(weekStartISO, 7));
+              setSelectedDate(addDaysISO(weekStartISO, 7));
+              setMobileSheet({ open: true, view: "panel" });
+            }}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-transparent transition hover:!bg-accent"
+            aria-label="Next week"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
 
-          <div className="overflow-hidden rounded-[40px] border border-border bg-card shadow-sm">
-            <div
-              className="grid gap-0 xl:items-stretch xl:justify-center"
-              style={{
-                gridTemplateColumns: isTaskPanelOpen
-                  ? detailTaskId
-                    ? "320px minmax(0,60%) 320px"
-                    : "320px minmax(0,1fr)"
-                  : detailTaskId
-                    ? "72px minmax(0,1fr) 320px"
-                    : "72px minmax(0,1fr)",
-              }}
-            >
-              <aside className="xl:order-1">
-                <TodayTaskPanelSection
-                  isOpen={isTaskPanelOpen}
-                  onToggleOpen={() => setIsTaskPanelOpen((prev) => !prev)}
-                  panelScope={panelScope}
-                  setPanelScope={setPanelScope}
-                  selectedDateISO={selectedDateISO}
-                  statusFilter={statusFilter}
-                  setStatusFilter={setStatusFilter}
-                  perPage={perPage}
-                  setPerPage={setPerPage}
-                  panelTasks={panelTasks}
-                  paginatedPanelTasks={paginatedPanelTasks}
-                  page={page}
-                  totalPages={totalPages}
-                  setPage={setPage}
-                  selectedTaskId={selectedTaskId}
-                  movingTaskId={movingTaskId}
-                  categoryColorMap={categoryColorMap}
-                  categoryNameMap={categoryNameMap}
-                  weekDays={weekDays}
-                  userTimeZone={userTimeZone}
-                  todayISO={todayISO}
-                  onSelectTask={handleSelectTask}
-                  onOpenTask={handleOpenTask}
-                  onStartDrag={(task, date) => setDraggedTask({ task, date })}
-                  onEndDrag={() => {
-                    setDraggedTask(null);
-                    setDragOverDate(null);
-                  }}
-                  getTaskOccurrenceDateInWeek={getTaskOccurrenceDateInWeek}
-                  weekStartISO={weekStartISO}
-                />
-              </aside>
+          <button
+            type="button"
+            onClick={() => {
+              setReferenceDate(todayISO);
+              setSelectedDate(todayISO);
+              setMobileSheet({ open: true, view: "panel" });
+            }}
+            className="h-10 rounded-2 bg-[var(--primary0)] px-4 text-sm text-[var(--primary0-foreground)] transition hover:opacity-90"
+          >
+            Today
+          </button>
+        </div>
+      </div>
 
-              <TodayCalendarSection
-                weekDays={weekDays}
-                todayISO={todayISO}
-                selectedDateISO={selectedDate}
-                setSelectedDate={setSelectedDate}
-                tasksByDate={tasksByDate}
-                dragOverDate={dragOverDate}
-                setDragOverDate={setDragOverDate}
-                draggedTask={draggedTask}
-                onMoveTask={handleMoveTask}
-                categoryColorMap={categoryColorMap}
-                categoryNameMap={categoryNameMap}
-                selectedTaskId={selectedTaskId}
-                movingTaskId={movingTaskId}
-                statusUpdatingTaskId={statusUpdatingTaskId}
-                onSelectTask={handleSelectTask}
-                onOpenTask={handleOpenTask}
-                onStatusChange={handleInlineStatusChange}
-                onStartDrag={(task, date) => setDraggedTask({ task, date })}
-                onEndDrag={() => {
-                  setDraggedTask(null);
-                  setDragOverDate(null);
-                }}
-                timeSlots={timeSlots}
-              />
+      {/* Right side: stats list */}
+      <div className="w-full rounded-2xl p-3 ring-2 ring-gray-700 xl:w-[300px] xl:shrink-0">
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <p className="text-xs font-black uppercase tracking-[0.14em] text-muted-foreground">
+            Week summary
+          </p>
 
-              <TodayTaskDetailsSection
-                detailTaskId={detailTaskId}
-                selectedTask={selectedTask}
-                detailDate={detailDate}
-                onClear={() => setDetailTaskId(null)}
-                statusUpdatingTaskId={statusUpdatingTaskId}
-              />
-            </div>
+          <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground">
+            {selectedDateISO}
+          </span>
+        </div>
+
+        <div className="space-y-1">
+          <div className="flex items-center justify-between rounded-xl px-3 py-2 transition hover:bg-muted/60">
+            <span className="text-sm font-medium text-muted-foreground">
+              Week tasks
+            </span>
+            <span className="text-sm font-black text-foreground">
+              {counts.total}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between rounded-xl px-3 py-2 transition hover:bg-muted/60">
+            <span className="text-sm font-medium text-muted-foreground">
+              Waiting
+            </span>
+            <span className="text-sm font-black text-foreground">
+              {counts.waiting}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between rounded-xl px-3 py-2 transition hover:bg-muted/60">
+            <span className="text-sm font-medium text-muted-foreground">
+              In progress
+            </span>
+            <span className="text-sm font-black text-foreground">
+              {counts.progressing}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between rounded-xl px-3 py-2 transition hover:bg-muted/60">
+            <span className="text-sm font-medium text-muted-foreground">
+              Completed
+            </span>
+            <span className="text-sm font-black text-foreground">
+              {counts.completed}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between rounded-xl bg-destructive/10 px-3 py-2">
+            <span className="text-sm font-bold text-destructive">
+              At risk
+            </span>
+            <span className="text-sm font-black text-destructive">
+              {counts.missed + counts.delayed + counts.overdued}
+            </span>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <AddActions />
+
+  {/* Desktop layout */}
+  <div className="hidden overflow-hidden rounded-[40px] bg-card shadow-sm shadow-xl/10 ring-2 ring-gray-700 xl:block">
+    <div
+      className="grid gap-0 xl:items-stretch xl:justify-center"
+      style={{
+        gridTemplateColumns: isTaskPanelOpen
+          ? detailTaskId
+            ? "320px minmax(0,60%) 320px"
+            : "320px minmax(0,1fr)"
+          : detailTaskId
+            ? "72px minmax(0,1fr) 320px"
+            : "72px minmax(0,1fr)",
+      }}
+    >
+      <aside className="xl:order-1">
+        <TodayTaskPanelSection
+          isOpen={isTaskPanelOpen}
+          onToggleOpen={() => setIsTaskPanelOpen((prev) => !prev)}
+          panelScope={panelScope}
+          setPanelScope={setPanelScope}
+          selectedDateISO={selectedDateISO}
+          statusFilter={statusFilter}
+          setStatusFilter={setStatusFilter}
+          perPage={perPage}
+          setPerPage={setPerPage}
+          panelTasks={panelTasks}
+          paginatedPanelTasks={paginatedPanelTasks}
+          page={page}
+          totalPages={totalPages}
+          setPage={setPage}
+          selectedTaskId={selectedTaskId}
+          movingTaskId={movingTaskId}
+          categoryColorMap={categoryColorMap}
+          categoryNameMap={categoryNameMap}
+          weekDays={weekDays}
+          userTimeZone={userTimeZone}
+          todayISO={todayISO}
+          onSelectTask={handleSelectTask}
+          onOpenTask={handleOpenTask}
+          onStartDrag={(task, date) => setDraggedTask({ task, date })}
+          onEndDrag={() => {
+            setDraggedTask(null);
+            setDragOverDate(null);
+          }}
+          getTaskOccurrenceDateInWeek={getTaskOccurrenceDateInWeek}
+          weekStartISO={weekStartISO}
+        />
+      </aside>
+
+      <TodayCalendarSection
+        weekDays={weekDays}
+        todayISO={todayISO}
+        selectedDateISO={selectedDateISO}
+        setSelectedDate={setSelectedDate}
+        tasksByDate={tasksByDate}
+        dragOverDate={dragOverDate}
+        setDragOverDate={setDragOverDate}
+        draggedTask={draggedTask}
+        onMoveTask={handleMoveTask}
+        categoryColorMap={categoryColorMap}
+        categoryNameMap={categoryNameMap}
+        selectedTaskId={selectedTaskId}
+        movingTaskId={movingTaskId}
+        statusUpdatingTaskId={statusUpdatingTaskId}
+        onSelectTask={handleSelectTask}
+        onOpenTask={handleOpenTask}
+        onStatusChange={handleInlineStatusChange}
+        onStartDrag={(task, date) => setDraggedTask({ task, date })}
+        onEndDrag={() => {
+          setDraggedTask(null);
+          setDragOverDate(null);
+        }}
+        timeSlots={timeSlots}
+      />
+
+      <TodayTaskDetailsSection
+        detailTaskId={detailTaskId}
+        selectedTask={selectedTask}
+        detailDate={detailDate}
+        onClear={() => setDetailTaskId(null)}
+        statusUpdatingTaskId={statusUpdatingTaskId}
+      />
+    </div>
+  </div>
+
+  {/* Mobile layout */}
+  <div className="xl:hidden">
+    <div className="overflow-hidden rounded-[32px] bg-card shadow-sm ring-2 ring-gray-700">
+      <TodayCalendarSection
+        weekDays={weekDays}
+        todayISO={todayISO}
+        selectedDateISO={selectedDateISO}
+        setSelectedDate={handleMobileSelectDate}
+        tasksByDate={tasksByDate}
+        dragOverDate={dragOverDate}
+        setDragOverDate={setDragOverDate}
+        draggedTask={draggedTask}
+        onMoveTask={handleMoveTask}
+        categoryColorMap={categoryColorMap}
+        categoryNameMap={categoryNameMap}
+        selectedTaskId={selectedTaskId}
+        movingTaskId={movingTaskId}
+        statusUpdatingTaskId={statusUpdatingTaskId}
+        onSelectTask={handleMobileSelectTask}
+        onOpenTask={handleMobileSelectTask}
+        onStatusChange={handleInlineStatusChange}
+        onStartDrag={(task, date) => setDraggedTask({ task, date })}
+        onEndDrag={() => {
+          setDraggedTask(null);
+          setDragOverDate(null);
+        }}
+        timeSlots={timeSlots}
+      />
+    </div>
+  </div>
+
+  {/* Mobile bottom sheet */}
+  {mobileSheet.open && (
+    <div className="fixed inset-x-0 bottom-0 z-50 xl:hidden">
+      <div
+        className="absolute inset-0 -top-[100vh] bg-black/30"
+        onClick={closeMobileSheet}
+      />
+
+      <div className="relative rounded-t-[32px] border border-border/60 bg-card shadow-2xl">
+        <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-muted-foreground/30" />
+
+        <div className="flex items-center justify-between border-b border-border/50 px-4 py-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              {mobileSheet.view === "details" ? "Task details" : "Selected day"}
+            </p>
+
+            <h2 className="text-base font-black text-foreground">
+              {mobileSheet.view === "details"
+                ? selectedTask?.title || "Task details"
+                : selectedDateISO}
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            onClick={closeMobileSheet}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-transparent text-lg font-bold transition hover:bg-accent"
+            aria-label="Close panel"
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="max-h-[72vh] overflow-y-auto">
+          {mobileSheet.view === "details" ? (
+            <TodayTaskDetailsSection
+              detailTaskId={detailTaskId}
+              selectedTask={selectedTask}
+              detailDate={detailDate}
+              onClear={() => {
+                setDetailTaskId(null);
+                setMobileSheet({
+                  open: true,
+                  view: "panel",
+                });
+              }}
+              statusUpdatingTaskId={statusUpdatingTaskId}
+            />
+          ) : (
+            <TodayTaskPanelSection
+              isOpen={true}
+              onToggleOpen={closeMobileSheet}
+              panelScope={panelScope}
+              setPanelScope={setPanelScope}
+              selectedDateISO={selectedDateISO}
+              statusFilter={statusFilter}
+              setStatusFilter={setStatusFilter}
+              perPage={perPage}
+              setPerPage={setPerPage}
+              panelTasks={panelTasks}
+              paginatedPanelTasks={paginatedPanelTasks}
+              page={page}
+              totalPages={totalPages}
+              setPage={setPage}
+              selectedTaskId={selectedTaskId}
+              movingTaskId={movingTaskId}
+              categoryColorMap={categoryColorMap}
+              categoryNameMap={categoryNameMap}
+              weekDays={weekDays}
+              userTimeZone={userTimeZone}
+              todayISO={todayISO}
+              onSelectTask={handleMobileSelectTask}
+              onOpenTask={handleMobileSelectTask}
+              onStartDrag={(task, date) => setDraggedTask({ task, date })}
+              onEndDrag={() => {
+                setDraggedTask(null);
+                setDragOverDate(null);
+              }}
+              getTaskOccurrenceDateInWeek={getTaskOccurrenceDateInWeek}
+              weekStartISO={weekStartISO}
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  )}
+</div>
       </div>
     </TaskListContext.Provider>
   );

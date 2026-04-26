@@ -76,7 +76,7 @@ app.options(/.*/, cors(corsOptions));
 app.use(express.json());
 
 // Apply global rate limits after CORS so error responses still include CORS headers.
-// app.use(limiters.oneMinuteLimiter);
+app.use(limiters.oneMinuteLimiter);
 app.use(limiters.fifteenMinuteLimiter);
   
 app.use("/tasks", TasksRoutes);
