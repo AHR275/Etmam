@@ -18,6 +18,7 @@ import verificationsRoutes from "./routes/verfications.routes.js";
 import MutemRoutes from "./routes/mutem.routes.js";
 import UplaodsRoutes from "./routes/uploads.routes.js";
 import PlansRoutes from "./routes/plans.routes.js"
+import DashboardRoutes from "./routes/dashboard.routes.js";
 // import { ensureTaskStatusSchema } from "./startup/ensureTaskStatusSchema.js";
 
 
@@ -78,6 +79,8 @@ app.use(express.json());
 // Apply global rate limits after CORS so error responses still include CORS headers.
 app.use(limiters.oneMinuteLimiter);
 app.use(limiters.fifteenMinuteLimiter);
+
+app.use("/mutem",limiters.MutemLimiter, MutemRoutes);
   
 app.use("/tasks", TasksRoutes);
 app.use("/sub_tasks", SubTasksRoutes);
@@ -86,15 +89,12 @@ app.use("/categories", CategoriesRoutes);
 app.use("/evaluations", EvaluationRoutes);
 app.use("/completions", CompletionsRoutes);
 app.use("/verifications", verificationsRoutes);
-app.use("/mutem",limiters.MutemLimiter, MutemRoutes);
 app.use("/uploads", UplaodsRoutes);
 app.use("/plans", PlansRoutes);
+app.use("/dashboard", DashboardRoutes);
 
-console.log("R2_ENDPOINT:", ENV.R2_ENDPOINT);
-console.log("R2_ACCESS_KEY_ID exists:", !!ENV.R2_ACCESS_KEY);
-console.log("R2_SECRET_ACCESS_KEY exists:", !!ENV.R2_SECRET_KEY);
-console.log("R2_publick key exists:", !!ENV.R2_PUBLIC_URL);
-console.log("R2_BUCKET:", ENV.R2_BUCKET_AVATARS);
+
+
  
   
 const PORT =ENV.PORT ||5122; 

@@ -14,10 +14,10 @@ import { ConfirmActionDialog } from "../components/baseComps/confirm-actions-dia
 import { SERVER_URL } from "../middleware/config";
 import IsAuth from "../middleware/Auth";
 import {
+  getDashboardBootstrap,
   getCategories,
   getDailyEvaluation,
   getTasks,
-  getCategoryEvaluation,
   updateUserData,
 } from "../middleware/userData";
 
@@ -197,22 +197,25 @@ export default function Dashboard() {
   }, []);
 
   const loadTasksOnly = useCallback(async (userId) => {
-    if (!userId) return;
-    const tasksInfo = await getTasks(userId);
-    setTasks(tasksInfo ?? []);
-  }, []);
+  if (!userId) return;
 
-  const loadCategoriesOnly = useCallback(async (userId) => {
-    if (!userId) return;
-    const categoriesInfo = await getCategories(userId);
-    setCategories(categoriesInfo ?? []);
-  }, []);
+  const tasksInfo = await getTasks();
+  setTasks(tasksInfo ?? []);
+}, []);
 
-  const loadDailyEvaluationOnly = useCallback(async (userId) => {
-    if (!userId) return;
-    const dailyInfo = await getDailyEvaluation(userId, from, to);
-    setDailyEvaluation(dailyInfo ?? []);
-  }, [from, to]);
+const loadCategoriesOnly = useCallback(async (userId) => {
+  if (!userId) return;
+
+  const categoriesInfo = await getCategories();
+  setCategories(categoriesInfo ?? []);
+}, []);
+
+const loadDailyEvaluationOnly = useCallback(async (userId) => {
+  if (!userId) return;
+
+  const dailyInfo = await getDailyEvaluation(from, to);
+  setDailyEvaluation(dailyInfo ?? []);
+}, [from, to]);
 
   // ---------------- Auth ----------------
   useEffect(() => {
@@ -238,29 +241,35 @@ export default function Dashboard() {
 
   // ---------------- Initial dashboard load ----------------
   const loadDashboardData = useCallback(async () => {
-    if (!isUser || !user?.id) return;
+  if (!isUser || !user?.id) return;
 
-    try {
-      setIsInitialLoading(true);
+  try {
+    setIsInitialLoading(true);
 
-      const [categoriesInfo, tasksInfo, dailyInfo, categoryInfo] = await Promise.all([
-        getCategories(user.id),
-        getTasks(user.id),
-        getDailyEvaluation(user.id, from, to),
-        getCategoryEvaluation(),
-      ]);
+    const dashboardData = await getDashboardBootstrap({
+      from,
+      to,
+    });
 
-      setCategories(categoriesInfo ?? []);
-      setTasks(tasksInfo ?? []);
-      setDailyEvaluation(dailyInfo ?? []);
-      setCategoryEvaluation(categoryInfo ?? []);
-    } catch (err) {
-      console.error("load dashboard error:", err);
-      setAlert(t("alerts.error"), t("alerts.failedToLoadDashboardData"), "error");
-    } finally {
-      setIsInitialLoading(false);
+    setCategories(dashboardData?.categories ?? []);
+    setTasks(dashboardData?.tasks ?? []);
+    setDailyEvaluation(dashboardData?.evaluations?.daily ?? []);
+    setCategoryEvaluation(dashboardData?.evaluations?.category ?? []);
+
+    if (!dashboardData?.ok) {
+      console.warn("Dashboard bootstrap returned ok=false");
     }
-  }, [isUser, user?.id, from, to, t]);
+  } catch (err) {
+    console.error("load dashboard error:", err);
+    setAlert(
+      t("alerts.error"),
+      t("alerts.failedToLoadDashboardData"),
+      "error"
+    );
+  } finally {
+    setIsInitialLoading(false);
+  }
+}, [isUser, user?.id, from, to, t]);
 
   useEffect(() => {
     loadDashboardData();
@@ -469,49 +478,55 @@ export default function Dashboard() {
     }
   };
 
-  const onDeleteTask = (task)=>{
-    openConfirmDialog({
-      item: task , 
-      title:"Delete task",
-      description:`Are you sure you want to delete "${confirmState.item?.title}" task? This action cannot be undone.`, 
-      confirmLabel:"Delete", 
-      variant:"danger" ,
-      confirmLabel:"Delete", 
-      onConfirm: handleDeleteTask
-
-    })
-  }
+const onDeleteTask = (task) => {
+  openConfirmDialog({
+    item: task,
+    title: "Delete task",
+    description: `Are you sure you want to delete "${task?.title}" task? This action cannot be undone.`,
+    confirmLabel: "Delete",
+    variant: "danger",
+    onConfirm: () => handleDeleteTask(task),
+  });
+};
   const handleDeleteTask = async (task) => {
-    const previousTasks = tasks;
-    const id = task.id;
+  const previousTasks = tasks;
+  const id = task.id;
 
-    setTasks((prev) => prev.filter((item) => item.id !== id));
+  setTasks((prev) => prev.filter((item) => item.id !== id));
 
-    try {
-      const res = await fetch(`${SERVER_URL}/tasks?id=${id}`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(task),
-      });
+  try {
+    setConfirmLoading(true);
 
-      const data = await res.json().catch(() => ({}));
+    const res = await fetch(`${SERVER_URL}/tasks?id=${id}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+    });
 
-      if (!res.ok) {
-        setTasks(previousTasks);
-        console.error("Delete task failed:", data);
-        setAlert(t("alerts.error"), data?.message || t("alerts.failedToDeleteTask"), "error");
-        return;
-      }
+    const data = await res.json().catch(() => ({}));
 
-      await loadDailyEvaluationOnly(user?.id);
-      setAlert(t("alerts.success"), t("alerts.taskDeleted"), "success");
-    } catch (err) {
+    if (!res.ok) {
       setTasks(previousTasks);
-      console.error(err);
-      setAlert(t("alerts.error"), t("alerts.failedToDeleteTask"), "error");
+      console.error("Delete task failed:", data);
+      setAlert(
+        t("alerts.error"),
+        data?.message || t("alerts.failedToDeleteTask"),
+        "error"
+      );
+      return;
     }
-  };
+
+    await loadDailyEvaluationOnly(user?.id);
+    setAlert(t("alerts.success"), t("alerts.taskDeleted"), "success");
+    closeConfirmDialog();
+  } catch (err) {
+    setTasks(previousTasks);
+    console.error(err);
+    setAlert(t("alerts.error"), t("alerts.failedToDeleteTask"), "error");
+  } finally {
+    setConfirmLoading(false);
+  }
+};
 
   const toggleComplete = async (task_id, statusObj) => {
   const { status, status_date, compensationDate } = statusObj;
@@ -570,7 +585,7 @@ export default function Dashboard() {
       ...task,
       latestStatus: nextHistory[0],
       statusHistory: nextHistory,
-      completedDates: nextCompletedDates,
+      
     };
   })
 );

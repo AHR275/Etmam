@@ -1,52 +1,65 @@
-import pool from "../../shared/databases/db.js";
+import {
+  getDailyEvaluationByUser,
+  getCategoryEvaluationByUser,
+} from "../services/evaluations.service.js";
 
 export async function getDailyEvaluation(req, res) {
-  const userId = req.user?.userId;
-  const { from, to } = req.query;
-
   try {
-    const result = await pool.query(
-      `
-      SELECT day, total_due_tasks, total_done_tasks, status
-      FROM tasks_daily_evaluation
-      WHERE user_id = $1
-        AND day BETWEEN $2::date AND $3::date
-      ORDER BY day ASC;
-      `,
-      [userId, from, to]
-    );
+    const userId = req.user?.userId;
+    const { from, to } = req.query;
 
-    return res.json(result.rows);
+    if (!userId) {
+      return res.status(401).json({
+        ok: false,
+        error: "Unauthorized",
+      });
+    }
+
+    if (!from || !to) {
+      return res.status(400).json({
+        ok: false,
+        error: "from and to are required",
+      });
+    }
+
+    const dailyEvaluation = await getDailyEvaluationByUser({
+      userId,
+      from,
+      to,
+    });
+
+    return res.json(dailyEvaluation);
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: "Server error" });
+    console.error("GET DAILY EVALUATION ERROR:", error);
+
+    return res.status(500).json({
+      ok: false,
+      error: "Server error",
+    });
   }
 }
 
 export async function getCategoryEvaluation(req, res) {
-  const userId = req.user?.userId;
-
   try {
-    const result = await pool.query(
-      `
-      SELECT
-      c.name,
-      c.color,
-      tce.total_due_tasks, tce.total_done_tasks
-      FROM
-      categories c
-        JOIN tasks_category_evaluation tce
-        ON tce.category_id = c.id
-      WHERE c.user_id = $1
+    const userId = req.user?.userId;
 
-      ORDER BY c.created_at ASC;
-      `,
-      [userId]
-    );
+    if (!userId) {
+      return res.status(401).json({
+        ok: false,
+        error: "Unauthorized",
+      });
+    }
 
-    return res.json(result.rows);
+    const categoryEvaluation = await getCategoryEvaluationByUser(userId);
+
+    return res.json(categoryEvaluation);
   } catch (error) {
-    console.error("EVAL CATEGORY ERROR:", error.message, error.code);
-    return res.status(500).json({ error: error.message });
+    console.error("GET CATEGORY EVALUATION ERROR:", error);
+
+    return res.status(500).json({
+      ok: false,
+      error: error.message,
+    });
   }
 }
+

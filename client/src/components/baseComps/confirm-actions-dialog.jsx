@@ -56,7 +56,7 @@ export function ConfirmActionDialog({
 
   if (!isOpen) return null;
 
-  return createPortal(
+  return (
     <div className="fixed inset-0 z-[9999]">
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-sm"
@@ -119,7 +119,7 @@ export function ConfirmActionDialog({
           </div>
         </div>
       </div>
-    </div>,
-    document.body
+    </div>
+    
   );
 }

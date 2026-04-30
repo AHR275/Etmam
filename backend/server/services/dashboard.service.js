@@ -1,0 +1,30 @@
+import { getTasksForUser } from "./task.service.js";
+import { getCategoriesByUser } from "./categories.service.js";
+
+import {
+  getDailyEvaluationByUser,
+  getCategoryEvaluationByUser,
+} from "./evaluations.service.js";
+
+export async function getDashboardBootstrapData({ userId, from, to }) {
+  const [
+    tasks,
+    categories,
+    dailyEvaluation,
+    categoryEvaluation,
+  ] = await Promise.all([
+    getTasksForUser({ userId }),
+    getCategoriesByUser(userId),
+    getDailyEvaluationByUser({ userId, from, to }),
+    getCategoryEvaluationByUser(userId),
+  ]);
+
+  return {
+    tasks,
+    categories,
+    evaluations: {
+      daily: dailyEvaluation,
+      category: categoryEvaluation,
+    },
+  };
+}

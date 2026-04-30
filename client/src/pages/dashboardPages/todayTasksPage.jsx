@@ -8,6 +8,7 @@ import {
 } from "../../contexts/dashboardContexts";
 import { AddActions } from "../../components/baseComps/addActions";
 import { ConfirmActionDialog } from "../../components/baseComps/confirm-actions-dialog";
+import { ConfirmOptionsDialog } from "../../components/baseComps/confirm-option-dialog";
 import { TodayCalendarSection } from "../../components/taskComps/todayTasks/today-calendar-section";
 import { TodayTaskDetailsSection } from "../../components/taskComps/todayTasks/today-task-details-section";
 import { TodayTaskPanelSection } from "../../components/taskComps/todayTasks/today-task-panel-section";
@@ -201,6 +202,58 @@ export default function TodayTasksPage() {
   const [movingTaskId, setMovingTaskId] = useState(null);
   const [deleteState, setDeleteState] = useState({ open: false, task: null, loading: false });
 
+  const [actionOptionsDialog, setActionOptionsDialog] = useState({
+  isOpen: false,
+  title: "",
+  description: "",
+  variant: "primary",
+  loading: false,
+  context: null,
+  options: [],
+});
+
+const openActionOptionsDialog = ({
+  title,
+  description,
+  variant = "primary",
+  context = null,
+  options = [],
+}) => {
+  setActionOptionsDialog({
+    isOpen: true,
+    title,
+    description,
+    variant,
+    loading: false,
+    context,
+    options,
+  });
+};
+
+const closeActionOptionsDialog = () => {
+  setActionOptionsDialog((prev) => ({
+    ...prev,
+    isOpen: false,
+    loading: false,
+    context: null,
+    options: [],
+  }));
+};
+
+const setActionOptionsLoading = (loading) => {
+  setActionOptionsDialog((prev) => ({
+    ...prev,
+    loading,
+  }));
+};
+
+const cancelActionOptionsDialog = () => {
+  setMovingTaskId(null);
+  setDraggedTask(null);
+  setDragOverDate(null);
+  closeActionOptionsDialog();
+};
+
   const selectedDateISO = normalizeCalendarDate(selectedDate, userTimeZone) || todayISO;
   const weekStartISO = startOfWeekISO(referenceDate);
   const weekDays = useMemo(
@@ -364,20 +417,63 @@ export default function TodayTasksPage() {
     if (!task || !targetDateISO || !draggedTask?.date) return;
     const sourceDateISO = draggedTask.date;
     try {
-      const payload = buildTaskMovePayload(task, sourceDateISO, targetDateISO, userTimeZone);
-      if (!payload) return;
-      setMovingTaskId(task.id);
-      await editTask?.(payload);
-
       if (targetDateISO > sourceDateISO && updateTaskStatus) {
+      
+
         const sourceStatus = getTaskStatusForDate(task, sourceDateISO, todayISO);
         const sourceHasExplicitStatus = hasTaskStatusForDate(task, sourceDateISO);
+        let isOnAllWeeks = true ; 
 
-        if (!sourceHasExplicitStatus || sourceStatus === "missed") {
+        if ( sourceStatus === "missed") {
           await updateTaskStatus(task.id, "delayed",targetDateISO,  sourceDateISO);
+          openActionOptionsDialog({
+            title: "Move missed task",
+            description:
+              "Do you want to move this task only for this week, or update the task schedule for all weeks?",
+            variant: "warning",
+            context: {
+              type: "move-missed-task",
+              task,
+              sourceDateISO,
+              targetDateISO,
+            },
+            options: [
+              {
+                key: "only-this-week",
+                label: "Only this week",
+                description:
+                  "Move only this missed occurrence. The task schedule will not change.",
+                onClick: () => isOnAllWeeks=false ,
+              },
+              {
+                key: "all-weeks",
+                label: "Apply to all weeks",
+                description:
+                  "Update the task schedule, so future weeks follow the new date.",
+                onClick: () => isOnAllWeeks=true ,
+              },
+            ],
+        });
+        if(isOnAllWeeks){
+          const payload = buildTaskMovePayload(task, sourceDateISO, targetDateISO, userTimeZone);
+          if (!payload) return;
+          setMovingTaskId(task.id);
+          await editTask?.(payload);
+        }
+
+        
+
+          
         } else if (sourceStatus === "completed") {
           await updateTaskStatus(task.id, "overdued",targetDateISO,  sourceDateISO);
         }
+        else{
+          const payload = buildTaskMovePayload(task, sourceDateISO, targetDateISO, userTimeZone);
+          if (!payload) return;
+          setMovingTaskId(task.id);
+          await editTask?.(payload);
+        }
+
       }
 
       setSelectedDate(targetDateISO);
@@ -390,6 +486,8 @@ export default function TodayTasksPage() {
       setDragOverDate(null);
     }
   };
+
+
 
   const handleSelectTask = (task, dateStr = selectedDateISO) => {
     setSelectedTaskId(task.id);
@@ -450,6 +548,16 @@ const closeMobileSheet = () => {
           confirmLabel="Delete"
           variant="danger"
           loading={deleteState.loading}
+        />
+
+        <ConfirmOptionsDialog
+            isOpen={actionOptionsDialog.isOpen}
+            onClose={cancelActionOptionsDialog}
+            title={actionOptionsDialog.title}
+            description={actionOptionsDialog.description}
+            variant={actionOptionsDialog.variant}
+            loading={actionOptionsDialog.loading}
+            options={actionOptionsDialog.options}
         />
 
         <div className="mx-auto max-w-[1700px] space-y-5 pb-24 xl:pb-0">
