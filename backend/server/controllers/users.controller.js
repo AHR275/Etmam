@@ -500,7 +500,7 @@ export async function getProfile(req, res) {
     const user = userRes.rows[0];
     user.contacts = contacts;
 
-    return res.json({ user });
+    return res.json( user );
   } catch (error) {
     console.error("PROFILE ERROR:", error.message);
     return res.status(500).json({ message: error.message });

@@ -37,7 +37,7 @@ import {
 
 function SummaryCard({ label, value, hint }) {
   return (
-    <div className="group relative overflow-hidden rounded-[28px] border border-border/60 bg-background/80 p-4 shadow-sm backdrop-blur-xl transition duration-200 hover:-translate-y-0.5 hover:border-[var(--primary0)]/30 hover:shadow-md">
+    <div className="group relative overflow-hidden rounded-[28px] border border-border0/60 bg-background/80 p-4 shadow-sm backdrop-blur-xl transition duration-200 hover:-translate-y-0.5 hover:border-[var(--primary0)]/30 hover:shadow-md">
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[var(--primary0)]/70 via-[var(--primary0)]/30 to-transparent opacity-70" />
 
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
@@ -109,13 +109,32 @@ function buildTaskMovePayload(task, sourceDateISO, targetDateISO, userTimeZone) 
   //   ),
   // };
 
-  if (task.recurrence_frequency === "daily") return payload;
+  if (task.recurrence_frequency === "daily") {
+    const sourceDate = new Date(sourceDateISO);
+    const targetDate = new Date(targetDateISO);
+
+    // Calculate the difference in milliseconds
+    const diffInMs = Math.abs(targetDate - sourceDate);
+
+    // Convert the difference into days
+    const diffInDays = diffInMs / (1000 * 60 * 60 * 24);
+
+    // Check if the difference equals the recurrence interval
+    // console.log(diffDays ," : "  , task.recurrence_interval);
+    if (diffInDays === task.recurrence_interval || diffInDays*-1 === task.recurrence_interval ) {
+      throw new Error("This task is already on this date");
+    }
+
+    return payload;
+  }
 
   if (task.recurrence_frequency === "weekly") {
     const weekdays = normalizeWeekdays(task.recurrence_by_weekday);
     // if (weekdays.length > 1) {
     //   throw new Error("Weekly tasks with multiple weekdays should be edited from the task dialog.");
     // }
+    if (payload.recurrence_by_weekday.some(day => jsDayToDbWeekday(new Date(targetDateISO).getDay()) === day)) 
+      throw new Error("This task is already on this date");
     let newDays = payload.recurrence_by_weekday.filter(d=> d!==jsDayToDbWeekday(new Date(sourceDateISO).getDay()));
     newDays.push(jsDayToDbWeekday(new Date(targetDateISO).getDay())); 
     // payload.recurrence_by_weekday.filter(d=> d!==jsDayToDbWeekday(new Date(sourceDateISO).getDay()));
@@ -129,7 +148,9 @@ function buildTaskMovePayload(task, sourceDateISO, targetDateISO, userTimeZone) 
     // if (monthdays.length > 1) {
     //   throw new Error("Monthly tasks with multiple dates should be edited from the task dialog.");
     // }
-    let newDays = payload.recurrence_by_monthday.filter(d=> d!==new Date(sourceDateISO).getDay());
+    if(payload.recurrence_by_monthday.some(d=> new Date(targetDateISO).getDate()===day ))
+      throw new Error("This task is already on this date");
+    let newDays = payload.recurrence_by_monthday.filter(d=> d!==new Date(sourceDateISO).getDate());
     newDays.push(new Date(targetDateISO).getDate());
     // payload.recurrence_by_monthday.filter(d=> d!==new Date(sourceDateISO).getDay());
     // payload.recurrence_by_monthday.push(new Date(targetDateISO).getDate());
@@ -185,8 +206,7 @@ export default function TodayTasksPage() {
   open: false,
   view: "panel", // "panel" | "details"
 });
-  console.log("selectedDate:", selectedDate);
-// console.log("selectedDateISO:", selectedDateISO);
+
 
   const [isTaskPanelOpen, setIsTaskPanelOpen] = useState(true);
   const [panelScope, setPanelScope] = useState("day");
@@ -264,6 +284,15 @@ const cancelActionOptionsDialog = () => {
 
   const isTaskDueOnDate = (task, dateStr) => {
     if (!task || !dateStr) return false;
+    if (task.statusHistory.some(history => history.status_date === dateStr 
+      && history.status === 'moved_from'
+    ) ) {
+      console.log("movedFrom : " , task.title ," : ", dateStr);
+      return false;
+    }
+    if (task.statusHistory.some(history => history.status_date === dateStr)) {
+      return true;
+    }
     if (task.type === "one_time") return normalizeCalendarDate(task.due_at, userTimeZone) === dateStr;
     if (task.type !== "recurring") return false;
 
@@ -274,6 +303,7 @@ const cancelActionOptionsDialog = () => {
     const interval = intervalOr1(task);
     const anchor = getAnchorDateISO(task, startDate || dateStr, userTimeZone);
     if (!anchor) return false;
+    
 
     const date = new Date(dateStr);
     const dbWeekday = jsDayToDbWeekday(date.getDay());
@@ -299,6 +329,8 @@ const cancelActionOptionsDialog = () => {
       const diffMonths = monthsBetweenISO(anchor, dateStr);
       return diffMonths >= 0 && diffMonths % interval === 0;
     }
+
+
 
     return false;
   };
@@ -414,80 +446,101 @@ const cancelActionOptionsDialog = () => {
   };
 
   const handleMoveTask = async (task, targetDateISO) => {
-    if (!task || !targetDateISO || !draggedTask?.date) return;
-    const sourceDateISO = draggedTask.date;
-    try {
-      if (targetDateISO > sourceDateISO && updateTaskStatus) {
-      
+  if (!task || !targetDateISO || !draggedTask?.date) return;
+  const sourceDateISO = draggedTask.date;
 
-        const sourceStatus = getTaskStatusForDate(task, sourceDateISO, todayISO);
-        const sourceHasExplicitStatus = hasTaskStatusForDate(task, sourceDateISO);
-        let isOnAllWeeks = true ; 
+  try {
+    // Ensure target date is not in the past
+    if (targetDateISO >= todayISO && updateTaskStatus) {
+      const sourceStatus = getTaskStatusForDate(task, sourceDateISO, todayISO);
+      const sourceHasExplicitStatus = hasTaskStatusForDate(task, sourceDateISO);
 
-        if ( sourceStatus === "missed") {
-          await updateTaskStatus(task.id, "delayed",targetDateISO,  sourceDateISO);
-          openActionOptionsDialog({
-            title: "Move missed task",
+      // Open the dialog asking if the user wants to move it only for this week or all weeks
+      openActionOptionsDialog({
+        title: "Move task",
+        description: `Do you want to move this task only for this week, or update the task schedule for all weeks?`,
+        variant: "info",
+        context: {
+          type: "move-task",
+          task,
+          sourceDateISO,
+          targetDateISO,
+        },
+        options: [
+          {
+            key: "only-this-week",
+            label: "Only this week",
             description:
-              "Do you want to move this task only for this week, or update the task schedule for all weeks?",
-            variant: "warning",
-            context: {
-              type: "move-missed-task",
-              task,
-              sourceDateISO,
-              targetDateISO,
+              "Move only this occurrence. The task schedule will not change for future weeks.",
+            onClick: async () => {
+              try {
+                if (sourceStatus === "missed") {
+                  // Update status for missed task and move for this week only
+                  await updateTaskStatus(task.id, "delayed", targetDateISO, sourceDateISO);
+                } else if (sourceStatus === "completed") {
+                  // Move completed task to overdue status for this week only
+                  await updateTaskStatus(task.id, "overdued", targetDateISO, sourceDateISO);
+                } else {
+                  // Handle any other statuses
+                  await updateTaskStatus(task.id, "waiting", targetDateISO, sourceDateISO);
+                 
+                }
+                await updateTaskStatus(task.id, "moved_from", sourceDateISO, sourceDateISO);
+
+
+                setSelectedDate(targetDateISO);
+                setReferenceDate(targetDateISO);
+                closeActionOptionsDialog();
+              } catch (error) {
+                notify?.("Error", error.message || "Failed to move task for this week.", "error");
+              }
             },
-            options: [
-              {
-                key: "only-this-week",
-                label: "Only this week",
-                description:
-                  "Move only this missed occurrence. The task schedule will not change.",
-                onClick: () => isOnAllWeeks=false ,
-              },
-              {
-                key: "all-weeks",
-                label: "Apply to all weeks",
-                description:
-                  "Update the task schedule, so future weeks follow the new date.",
-                onClick: () => isOnAllWeeks=true ,
-              },
-            ],
-        });
-        if(isOnAllWeeks){
-          const payload = buildTaskMovePayload(task, sourceDateISO, targetDateISO, userTimeZone);
-          if (!payload) return;
-          setMovingTaskId(task.id);
-          await editTask?.(payload);
-        }
-
-        
-
-          
-        } else if (sourceStatus === "completed") {
-          await updateTaskStatus(task.id, "overdued",targetDateISO,  sourceDateISO);
-        }
-        else{
-          const payload = buildTaskMovePayload(task, sourceDateISO, targetDateISO, userTimeZone);
-          if (!payload) return;
-          setMovingTaskId(task.id);
-          await editTask?.(payload);
-        }
-
-      }
-
-      setSelectedDate(targetDateISO);
-      setReferenceDate(targetDateISO);
-    } catch (error) {
-      notify?.("Error", error.message || "Failed to move task.", "error");
-    } finally {
-      setMovingTaskId(null);
-      setDraggedTask(null);
-      setDragOverDate(null);
+          },
+          {
+            key: "all-weeks",
+            label: "Apply to all weeks",
+            description:
+              "Update the task schedule, so future weeks follow the new date.",
+            onClick: async () => {
+              try {
+                if (sourceStatus === "missed") {
+                  // Move missed task for all weeks
+                  await updateTaskStatus(task.id, "delayed", targetDateISO, sourceDateISO);
+                } else if (sourceStatus === "completed") {
+                  // Move completed task to overdue for all weeks
+                  await updateTaskStatus(task.id, "overdued", targetDateISO, sourceDateISO);
+                } else {
+                  // Handle other statuses and move task for all weeks
+                  await updateTaskStatus(task.id, "waiting", targetDateISO, sourceDateISO);
+                  
+                }
+                // If task is moved for all weeks, update the recurrence settings
+                const payload = buildTaskMovePayload(task, sourceDateISO, targetDateISO, userTimeZone);
+                if (payload) {
+                  setMovingTaskId(task.id);
+                  await editTask?.(payload); // Move task for all weeks
+                }
+                setSelectedDate(targetDateISO);
+                setReferenceDate(targetDateISO);
+                closeActionOptionsDialog();
+              } catch (error) {
+                notify?.("Error", error.message || "Failed to update task for all weeks.", "error");
+              }
+            },
+          },
+        ],
+      });
+    } else {
+      notify?.("Too late", "The past has already gone", "warning");
     }
-  };
-
-
+  } catch (error) {
+    notify?.("Error", error.message || "Failed to move task.", "error");
+  } finally {
+    setMovingTaskId(null);
+    setDraggedTask(null);
+    setDragOverDate(null);
+  }
+};
 
   const handleSelectTask = (task, dateStr = selectedDateISO) => {
     setSelectedTaskId(task.id);
@@ -818,10 +871,10 @@ const closeMobileSheet = () => {
         onClick={closeMobileSheet}
       />
 
-      <div className="relative rounded-t-[32px] border border-border/60 bg-card shadow-2xl">
+      <div className="relative rounded-t-[32px] border border-border0/60 bg-card shadow-2xl">
         <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-muted-foreground/30" />
 
-        <div className="flex items-center justify-between border-b border-border/50 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-border0/50 px-4 py-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               {mobileSheet.view === "details" ? "Task details" : "Selected day"}

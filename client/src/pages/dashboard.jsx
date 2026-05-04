@@ -220,13 +220,15 @@ const loadDailyEvaluationOnly = useCallback(async (userId) => {
   // ---------------- Auth ----------------
   useEffect(() => {
     (async () => {
+      
       const [authed, userinfo] = await IsAuth();
+     
 
       if (!authed) {
         navigate("/login");
         return;
       }
-
+      
       setIsUser(true);
       setUser(userinfo);
     })();
@@ -241,11 +243,14 @@ const loadDailyEvaluationOnly = useCallback(async (userId) => {
 
   // ---------------- Initial dashboard load ----------------
   const loadDashboardData = useCallback(async () => {
-  if (!isUser || !user?.id) return;
+   
 
+  if (!isUser || !user?.id) return;
+   
   try {
     setIsInitialLoading(true);
 
+    // Fetch the dashboard data and handle responses
     const dashboardData = await getDashboardBootstrap({
       from,
       to,
@@ -256,24 +261,21 @@ const loadDailyEvaluationOnly = useCallback(async (userId) => {
     setDailyEvaluation(dashboardData?.evaluations?.daily ?? []);
     setCategoryEvaluation(dashboardData?.evaluations?.category ?? []);
 
-    if (!dashboardData?.ok) {
-      console.warn("Dashboard bootstrap returned ok=false");
-    }
   } catch (err) {
     console.error("load dashboard error:", err);
-    setAlert(
-      t("alerts.error"),
-      t("alerts.failedToLoadDashboardData"),
-      "error"
-    );
+    setAlert(t("alerts.error"), t("alerts.failedToLoadDashboardData"), "error");
   } finally {
-    setIsInitialLoading(false);
+    setIsInitialLoading(false); // Ensure it's set to false after data load is done
   }
 }, [isUser, user?.id, from, to, t]);
 
-  useEffect(() => {
-    loadDashboardData();
-  }, [loadDashboardData]);
+useEffect(() => {
+  // if (!isUser || !user?.id) return;
+
+
+  
+  loadDashboardData();
+}, [isUser, user?.id, from, to, loadDashboardData]);
 
   useEffect(() => {
     if (!user?.username) return;
@@ -591,7 +593,7 @@ const onDeleteTask = (task) => {
 );
 
   try {
-    console.log(task_id, newStatusValue, status_date, compensationDate);
+   
     await updateTaskStatus(task_id, newStatusValue, status_date, compensationDate);
   } catch (err) {
     setTasks(previousTasks);
@@ -602,7 +604,7 @@ const onDeleteTask = (task) => {
 
   const updateTaskStatus = useCallback(
     async (taskId, status, date , compensationDate=null) => {
-      console.log(taskId , status , date , compensationDate );
+    
       const res = await fetch(`${SERVER_URL}/tasks/${taskId}/status-history`, {
         method: "POST",
         credentials: "include",

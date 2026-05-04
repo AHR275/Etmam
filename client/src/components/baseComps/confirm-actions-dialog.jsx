@@ -77,7 +77,7 @@ export function ConfirmActionDialog({
           <div className="mb-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 min-w-0">
               <Icon className={`h-5 w-5 shrink-0 ${styles.iconClass}`} />
-              <h2 className="text-lg font-semibold truncate">{title}</h2>
+              <h2 className="text-lg font-semibold truncate ">{title}</h2>
             </div>
 
             <button

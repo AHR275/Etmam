@@ -101,74 +101,82 @@ export function TodayCalendarSection({
     
       </div>
 
-      <div className="flex-1 overflow-auto p-4">
+      <div className="flex-1 overflow-auto pr-4 py-0">
         <div
-          className="overflow-hidden rounded-[28px]  ring-2 ring-gray-700 bg-background"
+          className=" rounded-[28px]  ring-2 ring-gray-700 bg-background"
           style={{ minWidth: `${totalCalendarWidth}px` }}
         >
-          <div
-            className="grid border-b border-border bg-card"
-            style={{ gridTemplateColumns }}
-          >
-            <div className="border-r border-border px-3 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              Week
-            </div>
-            {weekDays.map((dateStr) => {
-              const dayTasks = tasksByDate[dateStr];
-              const totalCount = (dayTasks?.allDay?.length || 0) + (dayTasks?.timed?.length || 0);
-              const isToday = dateStr === todayISO;
-              const isSelected = dateStr === selectedDateISO;
+          <div className="sticky top-0 z-40">
 
-              return (
-                <div
-                  key={`header-${dateStr}`}
-                  className={`relative border-r border-border last:border-r-0 ${
-                    isSelected ? "bg-[var(--primary0)]/8" : "hover:bg-accent/40"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setSelectedDate(dateStr)}
-                    className="h-full w-full px-3 py-3 pr-5 text-left transition"
+            <div
+              className="grid border-b border-border bg-card"
+              style={{ gridTemplateColumns }}
+            >
+              <div className="border-r border-border px-3 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                Week
+              </div>
+              {weekDays.map((dateStr) => {
+                const dayTasks = tasksByDate[dateStr];
+                const totalCount = (dayTasks?.allDay?.length || 0) + (dayTasks?.timed?.length || 0);
+                const isToday = dateStr === todayISO;
+                const isSelected = dateStr === selectedDateISO;
+
+                return (
+                  <div
+                    key={`header-${dateStr}`}
+                    className={`relative border-r border-border last:border-r-0 ${
+                      isSelected ? "bg-[var(--primary0)]/8" : "hover:bg-accent/40"
+                    }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                          {formatWeekdayLabel(dateStr)}
-                        </p>
-                        <p className="mt-1 text-lg font-bold text-foreground">{formatDayLabel(dateStr)}</p>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDate(dateStr)}
+                      className="h-full w-full px-3 py-2 pr-5 text-left transition"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-2 overflow-hidden whitespace-nowrap">
+                          <p className="shrink-0 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                            {formatWeekdayLabel(dateStr)}
+                          </p>
+
+                          <p className="shrink-0 text-base font-bold text-foreground">
+                            {formatDayLabel(dateStr)}
+                          </p>
+
+                          <p className="truncate text-xs text-muted-foreground">
+                            {totalCount} task{totalCount === 1 ? "" : "s"}
+                          </p>
+                        </div>
+
+                        {isToday ? (
+                          <span className="shrink-0 rounded-full bg-[var(--primary0)] px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--primary0-foreground)]">
+                            Today
+                          </span>
+                        ) : null}
                       </div>
-                      {isToday ? (
-                        <span className="rounded-full bg-[var(--primary0)] px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--primary0-foreground)]">
-                          Today
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      {totalCount} item{totalCount === 1 ? "" : "s"}
-                    </p>
-                  </button>
-                  <span
-                    role="separator"
-                    aria-orientation="vertical"
-                    aria-label={`Resize ${formatWeekdayLabel(dateStr)} column`}
-                    onClick={(event) => event.stopPropagation()}
-                    onPointerDown={(event) => {
-                      event.preventDefault();
-                      event.stopPropagation();
-                      setResizeState({
-                        dateStr,
-                        startX: event.clientX,
-                        startWidth: columnWidths[dateStr] ?? DAY_COLUMN_DEFAULT_WIDTH,
-                      });
-                    }}
-                    className="absolute right-0 top-0 z-10 h-full w-3 cursor-col-resize touch-none"
-                  >
-                    <span className="absolute bottom-3 right-1 h-8 w-[3px] rounded-full bg-border/80" />
-                  </span>
-                </div>
-              );
-            })}
+                    </button>
+                    <span
+                      role="separator"
+                      aria-orientation="vertical"
+                      aria-label={`Resize ${formatWeekdayLabel(dateStr)} column`}
+                      onClick={(event) => event.stopPropagation()}
+                      onPointerDown={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        setResizeState({
+                          dateStr,
+                          startX: event.clientX,
+                          startWidth: columnWidths[dateStr] ?? DAY_COLUMN_DEFAULT_WIDTH,
+                        });
+                      }}
+                      className="absolute right-0 top-0 z-10 h-full w-3 cursor-col-resize touch-none"
+                    >
+                      <span className="absolute bottom-3 right-1 h-8 w-[3px] rounded-full bg-border/80" />
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
           <div
@@ -235,102 +243,107 @@ export function TodayCalendarSection({
               );
             })}
           </div>
+         
 
-          <div
-            className="grid"
-            style={{ gridTemplateColumns }}
-          >
-            <div className="border-r border-border bg-card/40">
-              {timeSlots.map((hour) => (
-                <div
-                  key={`time-${hour}`}
-                  className="flex h-[72px] items-start justify-end border-b border-border px-3 pt-2 text-xs text-muted-foreground last:border-b-0"
-                >
-                  {formatHourLabel(hour)}
-                </div>
-              ))}
+          
+            <div
+              className="grid  "
+              style={{ gridTemplateColumns }}
+            >
+            <div className="sticky left-0 z-30">
+              <div className="border-r border-border bg-card">
+                {timeSlots.map((hour) => (
+                  <div
+                    key={`time-${hour}`}
+                    className="flex h-[72px] items-start justify-end border-b border-border pr-3 pt-2 text-xs text-muted-foreground last:border-b-0"
+                  >
+                    {formatHourLabel(hour)}
+                  </div>
+                ))}
+              </div>
             </div>
 
-            {weekDays.map((dateStr) => {
-              const isSelected = dateStr === selectedDateISO;
-              const isDragOver = dragOverDate === dateStr;
-              const timedTasks = tasksByDate[dateStr]?.timed || [];
-              const positionedTasks = buildTimedTaskColumns(timedTasks);
+              {weekDays.map((dateStr) => {
+                const isSelected = dateStr === selectedDateISO;
+                const isDragOver = dragOverDate === dateStr;
+                const timedTasks = tasksByDate[dateStr]?.timed || [];
+                const positionedTasks = buildTimedTaskColumns(timedTasks);
 
-              return (
-                <div
-                  key={`timed-${dateStr}`}
-                  onClick={() => setSelectedDate(dateStr)}
-                  onDragOver={(event) => {
-                    event.preventDefault();
-                    setDragOverDate(dateStr);
-                  }}
-                  onDragLeave={() => {
-                    if (dragOverDate === dateStr) setDragOverDate(null);
-                  }}
-                  onDrop={(event) => {
-                    event.preventDefault();
-                    if (draggedTask?.task) void onMoveTask(draggedTask.task, dateStr);
-                  }}
-                  className={`relative border-r border-border last:border-r-0 ${
-                    isSelected ? "bg-[var(--primary0)]/4" : ""
-                  } ${isDragOver ? "bg-[var(--primary0)]/10" : ""}`}
-                  style={{ height: `${(CALENDAR_END_HOUR - CALENDAR_START_HOUR + 1) * HOUR_ROW_HEIGHT}px` }}
-                >
-                  {timeSlots.map((hour, index) => (
-                    <div
-                      key={`${dateStr}-slot-${hour}`}
-                      className={`h-[72px] border-b border-border/80 ${index % 2 === 0 ? "bg-background" : "bg-card/20"}`}
-                    />
-                  ))}
-
-                  <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent_95%,rgba(148,163,184,0.18)_100%)]" />
-
-                  {positionedTasks.map(({ task, layout, column, columnsCount }) => {
-                    const gap = 8;
-                    const laneWidthPercent = 80;
-                    const centeredOffset = (100 - laneWidthPercent) / 2;
-                    const cardWidthPercent = laneWidthPercent / columnsCount;
-                    const width = `calc(${cardWidthPercent}% - ${gap}px)`;
-                    const left = `calc(${centeredOffset}% + ${cardWidthPercent * column}% + ${gap / 2}px)`;
-
-                    return (
+                return (
+                  <div
+                    key={`timed-${dateStr}`}
+                    onClick={() => setSelectedDate(dateStr)}
+                    onDragOver={(event) => {
+                      event.preventDefault();
+                      setDragOverDate(dateStr);
+                    }}
+                    onDragLeave={() => {
+                      if (dragOverDate === dateStr) setDragOverDate(null);
+                    }}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      if (draggedTask?.task) void onMoveTask(draggedTask.task, dateStr);
+                    }}
+                    className={`relative border-r border-border last:border-r-0 ${
+                      isSelected ? "bg-[var(--primary0)]/4" : ""
+                    } ${isDragOver ? "bg-[var(--primary0)]/10" : ""}`}
+                    style={{ height: `${(CALENDAR_END_HOUR - CALENDAR_START_HOUR + 1) * HOUR_ROW_HEIGHT}px` }}
+                  >
+                    {timeSlots.map((hour, index) => (
                       <div
-                        key={`${dateStr}-${task.id}`}
-                        className="absolute z-10"
-                        style={{
-                          top: `${layout.top}px`,
-                          height: `${layout.height}px`,
-                          width,
-                          left,
-                        }}
-                      >
-                        <CalendarTaskCard
-                          task={task}
-                          occurrenceDate={dateStr}
-                          categoryColor={categoryColorMap[task.category_id]}
-                          categoryName={categoryNameMap[task.category_id]}
-                          compact={layout.height < 110}
-                          selected={task.id === selectedTaskId}
-                          dragging={movingTaskId === task.id}
-                          statusLoading={statusUpdatingTaskId === task.id}
-                          statusDisabled={dateStr < todayISO}
-                          todayISO={todayISO}
-                          onClick={() => onSelectTask(task, dateStr)}
-                          onDoubleClick={() => onOpenTask(task, dateStr)}
-                          onStatusChange={(status) => onStatusChange(task.id, status, dateStr)}
-                          onDragStart={() => onStartDrag(task, dateStr)}
-                          onDragEnd={onEndDrag}
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            })}
+                        key={`${dateStr}-slot-${hour}`}
+                        className={`h-[72px] border-b border-border/80 ${index % 2 === 0 ? "bg-background" : "bg-card/20"}`}
+                      />
+                    ))}
+
+                    <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent_95%,rgba(148,163,184,0.18)_100%)]" />
+
+                    {positionedTasks.map(({ task, layout, column, columnsCount }) => {
+                      const gap = 8;
+                      const laneWidthPercent = 80;
+                      const centeredOffset = (100 - laneWidthPercent) / 2;
+                      const cardWidthPercent = laneWidthPercent / columnsCount;
+                      const width = `calc(${cardWidthPercent}% - ${gap}px)`;
+                      const left = `calc(${centeredOffset}% + ${cardWidthPercent * column}% + ${gap / 2}px)`;
+
+                      return (
+                        <div
+                          key={`${dateStr}-${task.id}`}
+                          className="absolute z-10"
+                          style={{
+                            top: `${layout.top}px`,
+                            height: `${layout.height}px`,
+                            width,
+                            left,
+                          }}
+                        >
+                          <CalendarTaskCard
+                            task={task}
+                            occurrenceDate={dateStr}
+                            categoryColor={categoryColorMap[task.category_id]}
+                            categoryName={categoryNameMap[task.category_id]}
+                            compact={layout.height < 110}
+                            selected={task.id === selectedTaskId}
+                            dragging={movingTaskId === task.id}
+                            statusLoading={statusUpdatingTaskId === task.id}
+                            statusDisabled={dateStr < todayISO}
+                            todayISO={todayISO}
+                            onClick={() => onSelectTask(task, dateStr)}
+                            onDoubleClick={() => onOpenTask(task, dateStr)}
+                            onStatusChange={(status) => onStatusChange(task.id, status, dateStr)}
+                            onDragStart={() => onStartDrag(task, dateStr)}
+                            onDragEnd={onEndDrag}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
+      
     </section>
   );
 }

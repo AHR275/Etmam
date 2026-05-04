@@ -10,6 +10,7 @@ export default function App() {
         
 
         <AppRoutes />
+        <div id='portal-root'/>
         
       </LangProvider>
     </BrowserRouter>

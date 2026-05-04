@@ -5,6 +5,7 @@ export const TASK_STATUSES = [
   "missed",
   "delayed",
   "overdued",
+  "moved_from"
 ];
 
 export const DEFAULT_TASK_STATUS = "waiting";

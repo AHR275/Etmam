@@ -1,6 +1,7 @@
-import { X, AlertTriangle, Trash2, ArrowRightLeft } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { X, AlertTriangle, Trash2, ArrowRightLeft, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { createPortal } from "react-dom";
 
 const VARIANT_STYLES = {
   danger: {
@@ -19,7 +20,7 @@ const VARIANT_STYLES = {
     icon: ArrowRightLeft,
     iconClass: "text-primary",
     optionClass:
-      "border-border hover:border-primary/40 hover:bg-primary/10",
+      "border-[var(--border0)] hover:border-primary0/40 hover:bg-primary0/10",
   },
 };
 
@@ -35,6 +36,10 @@ export function ConfirmOptionsDialog({
   icon: CustomIcon,
 }) {
   const { t } = useTranslation();
+
+  const [loadingOptionKey, setLoadingOptionKey] = useState(null);
+
+const isLoading = loading || loadingOptionKey !== null;
 
   const styles = VARIANT_STYLES[variant] || VARIANT_STYLES.primary;
   const Icon = CustomIcon || styles.icon;
@@ -59,41 +64,55 @@ export function ConfirmOptionsDialog({
     };
   }, [isOpen, onClose, loading]);
 
+  const portalRoot = document.getElementById("portal-root");
+
   if (!isOpen) return null;
 
-  const handleOptionClick = async (option) => {
-    if (loading || option?.disabled) return;
+  const handleOptionClick = async (option, index) => {
+  const optionKey = option.key || option.label || index;
+
+  if (isLoading || option?.disabled) return;
+
+  try {
+    setLoadingOptionKey(optionKey);
 
     await option?.onClick?.();
-  };
 
-  return (
+    setLoadingOptionKey(null);
+    onClose();
+
+  } finally {
+    setLoadingOptionKey(null);
+  }
+};
+
+  return createPortal(
     <div className="fixed inset-0 z-[9999]">
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-sm"
         onClick={!loading ? onClose : undefined}
       />
 
-      <div className="absolute inset-0 flex items-center justify-center p-4">
+      <div className="fixed inset-0 flex items-center justify-center p-4">
         <div
           className="
             relative z-10 w-full max-w-md
-            rounded-2xl border border-border bg-card shadow-lg
+            rounded-2xl border border-[var(--border0)] bg-card shadow-lg
             max-h-[calc(100vh-2rem)] overflow-y-auto
             p-4
           "
           style={{
             backgroundColor: "var(--card)",
-            border: "1px solid var(--border, rgba(255,255,255,0.12))",
+            border: "1px solid var(--border0, rgba(255,255,255,0.12))",
           }}
         >
           <div className="mb-4 flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">
               <Icon className={`h-5 w-5 shrink-0 ${styles.iconClass}`} />
 
-              <h2 className="truncate text-lg font-semibold text-foreground">
+              <p className="text-3xl text-foreground">
                 {title}
-              </h2>
+              </p>
             </div>
 
             <button
@@ -113,7 +132,7 @@ export function ConfirmOptionsDialog({
             </p>
           ) : null}
 
-          <div className="space-y-3">
+          <div className="space-y-3 gap-2 flex flex-col">
             {options.map((option, index) => {
               const OptionIcon = option.icon;
 
@@ -121,11 +140,12 @@ export function ConfirmOptionsDialog({
                 <button
                   key={option.key || option.label || index}
                   type="button"
-                  onClick={() => handleOptionClick(option)}
-                  disabled={loading || option.disabled}
+                  onClick={() => handleOptionClick(option, index)}
+                  disabled={isLoading || option.disabled}
                   className={`
-                    w-full rounded-2xl border p-4 text-left transition
+                     rounded-2 border p-4 text-left transition
                     disabled:cursor-not-allowed disabled:opacity-50
+                    
                     ${option.className || styles.optionClass}
                   `}
                 >
@@ -156,14 +176,18 @@ export function ConfirmOptionsDialog({
             onClick={onClose}
             disabled={loading}
             className="
-              mt-4 w-full rounded-2 border border-border px-4 py-2
+              mt-4 w-full rounded-2 border border-[var(--border0)] px-4 py-2
               transition hover:bg-secondary disabled:opacity-50
             "
           >
+            <p className="p-0 m-0 text-foreground">
+
             {cancelLabel || t("common.cancel", "Cancel")}
+            </p>
           </button>
         </div>
       </div>
     </div>
-  );
+  , portalRoot || document.body 
+);
 }
