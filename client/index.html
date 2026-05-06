@@ -18,6 +18,27 @@
 
     <body>
       <div id="root"></div>
+      <script>
+        (function () {
+          var redirectUrl = sessionStorage.getItem("spa-redirect-url");
+          if (!redirectUrl) return;
+
+          sessionStorage.removeItem("spa-redirect-url");
+
+          try {
+            var url = new URL(redirectUrl);
+            if (url.origin !== window.location.origin) return;
+
+            window.history.replaceState(
+              null,
+              "",
+              url.pathname + url.search + url.hash
+            );
+          } catch (error) {
+            sessionStorage.removeItem("spa-redirect-url");
+          }
+        })();
+      </script>
       <script type="module" src="/src/main.jsx"></script>
       <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
     </body>

@@ -1,13 +1,13 @@
 {
   "name": "@figma/my-make-file",
-  "homepage": "https://AHR275.github.io/Taskmanagementui/",
+  "homepage": "https://AHR275.github.io/Etmam/",
   "private": true,
   "version": "0.0.1",
   "type": "module",
   "scripts": {
     "build": "vite build",
     "dev": "vite",
-    "predeploy": "npm run build",
+    "predeploy": "vite build --base=/Etmam/",
     "deploy": "gh-pages -d dist"
   },
   "dependencies": {

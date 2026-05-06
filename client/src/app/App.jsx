@@ -3,15 +3,16 @@ import AppRoutes from "./AppRoutes";
 import LangProvider from "../components/langs/langProvider";
 
 export default function App() {
-   const isDark = localStorage.getItem("isDark")==="true" || false
-  return (
-    <BrowserRouter>
-      <LangProvider>
-        
+  const routerBasename =
+    import.meta.env.BASE_URL === "/"
+      ? undefined
+      : import.meta.env.BASE_URL.replace(/\/$/, "");
 
+  return (
+    <BrowserRouter basename={routerBasename}>
+      <LangProvider>
         <AppRoutes />
-        <div id='portal-root'/>
-        
+        <div id="portal-root" />
       </LangProvider>
     </BrowserRouter>
   );

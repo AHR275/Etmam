@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Etmam</title>
+  </head>
+  <body>
+    <script>
+      (function () {
+        var githubPagesRepo = "Etmam";
+        var pathParts = window.location.pathname.split("/");
+        var basePath = pathParts[1] === githubPagesRepo ? "/" + githubPagesRepo + "/" : "/";
+
+        sessionStorage.setItem("spa-redirect-url", window.location.href);
+        window.location.replace(window.location.origin + basePath);
+      })();
+    </script>
+  </body>
+</html>
