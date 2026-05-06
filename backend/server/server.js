@@ -52,6 +52,7 @@ const allowedOrigins = [
   "https://etmam.app",
   "https://www.etmam.app",  
   "https://etmamdev-client.onrender.com",
+  "https://dev.etmam.app"
 ];
 
 const corsOptions = {
