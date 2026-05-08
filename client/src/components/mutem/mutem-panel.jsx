@@ -63,7 +63,7 @@ export default function MutemPanel({ title, subtitle }) {
           loading={loading}
           onSubmit={() => sendMessage()}
           isRtl={isRtl}
-          insight={insight}
+          // insight={insight}
           placeholder={placeholder}
         />
       </div>

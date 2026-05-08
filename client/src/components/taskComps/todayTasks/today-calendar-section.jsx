@@ -112,7 +112,7 @@ export function TodayCalendarSection({
               className="grid border-b border-border bg-card"
               style={{ gridTemplateColumns }}
             >
-              <div className="border-r border-border px-3 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              <div className="sticky left-0 z-45  border-r border-border px-3 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground bg-card">
                 Week
               </div>
               {weekDays.map((dateStr) => {
@@ -183,7 +183,7 @@ export function TodayCalendarSection({
             className="grid border-b border-border bg-card/70"
             style={{ gridTemplateColumns }}
           >
-            <div className="border-r border-border px-3 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <div className="sticky left-0 border-r  border-border px-3 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground bg-card">
               All day
             </div>
             {weekDays.map((dateStr) => {
