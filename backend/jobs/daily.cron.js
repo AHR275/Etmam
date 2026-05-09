@@ -4,6 +4,8 @@ import dailyStreak  from "./daily-streak.cron.js";
 import DailyEvaluation from "./tasks-daily-evaluation.js";
 import CategoryEvaluation from "./tasks-category-evaluation.js";
 import { GetTodayTasks } from "./getTodayTasks.js";
+import finaliseEndOfDayStatuses from "./finaliseEndOfDayStatuses.js";
+import { fifteenMinuteLimiter } from "../server/middleware/rateLimits.js";
 
 
 // // Returns YYYY-MM-DD for "now" in the user's timezone, or for a given date in that timezone
@@ -68,6 +70,8 @@ async function main() {
     await DailyEvaluation(user,prevDate,todayTasks)
     await CategoryEvaluation(todayTasks);
     await dailyStreak(user,prevDate,todayLocal,todayTasks);
+    await finaliseEndOfDayStatuses(prevDate);
+    
 
       
     await pool.query(

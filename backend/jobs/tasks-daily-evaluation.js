@@ -3,30 +3,23 @@ import { GetTodayTasks } from "./getTodayTasks.js";
 
 
 async function isAllTasksCompletedWithDue(todayTasks) {
-  const {one, daily, weekly, monthly} = todayTasks;
+   const {one, daily, weekly, monthly , statusBased} = todayTasks;
 
-  console.log("one:=> ",one);
-  console.log("daily:=> ",daily);
-  console.log("weekly:=> ",weekly);
-  console.log("monthly:=> ",monthly);
-  
-  const totalDue = one.dueTasks.length + daily.dueTasks.length + weekly.dueTasks.length + monthly.dueTasks.length;
-  const totalMissed = one.missedTasks.length + daily.missedTasks.length + weekly.missedTasks.length + monthly.missedTasks.length;
-  console.log("totalDue:=> ",totalDue);
-  console.log("totalMissed:=> ",totalMissed);
+  const totalDone = one.doneTasks.length + daily.doneTasks.length + weekly.doneTasks.length + monthly.doneTasks.length+ statusBased.doneTasks.length ;
+  const totalMissed = one.missedTasks.length + daily.missedTasks.length + weekly.missedTasks.length + monthly.missedTasks.length  + statusBased.missedTasks.length;
 
-  
 
-  return { totalDue, totalMissed, ok: totalDue > 0 && totalMissed === 0 };
+  return { totalDone, totalMissed, ok: totalDone > 0 && totalMissed === 0 };
 }
 
 export default async function DailyEvaluation(user,prevDate,todayTasks) {
-  const {totalDue,totalMissed,ok}=await isAllTasksCompletedWithDue(todayTasks)
+  const {totalDone,totalMissed,ok}=await isAllTasksCompletedWithDue(todayTasks)
   // if(!ok){
   //   return console.error("it is not ok ")
   // }
+  // const totalDone= totalDue- totalMissed;
+  const totalDue  = totalDone + totalMissed;
   if (totalDue === 0) return; // ✅ safety guard
-  const totalDone= totalDue- totalMissed;
   let status; 
   if(totalDone===0){ status = 'missing';}
   else{
