@@ -9,7 +9,13 @@ import Alert from "../components/baseComps/alert";
 import { TaskDialog } from "../components/taskComps/task-dialog";
 import { CategoryDialog } from "../components/categories/category-dialog";
 import VerificationEmailDialog from "../components/verificationEmail-dialog";
-import { ConfirmActionDialog } from "../components/baseComps/confirm-actions-dialog";
+import ConfirmActionDialog from "../components/baseComps/confirm-actions-dialog";
+import ConfirmOptionsDialog from "../components/baseComps/confirm-option-dialog";
+import PortalWrapper from "../components/baseComps/portal-wrapper";
+
+
+import LottiePlayer from "../components/baseComps/lottie-player";
+import taskComplete from "../assets/anim/completeTask.json"
 
 import { SERVER_URL } from "../middleware/config";
 import IsAuth from "../middleware/Auth";
@@ -25,6 +31,8 @@ import DailyStreak from "../components/evaluations/dailyStreak";
 import { SidebarContext, TasksContext } from "../contexts/dashboardContexts";
 import LangSwitch from "../components/langs/langSwitch";
 import ThemeSwitch from "../components/themeSwitch";
+
+import { taskSounds } from "../assets/sounds/effects";
 
 
 function DashboardSkeleton() {
@@ -63,32 +71,79 @@ export default function Dashboard() {
   const [alertTitle, setAlertTitle] = useState("");
   const [alertDescription, setAlertDescription] = useState("");
 
-  const setAlert = (title, description, variant = "info") => {
+  const notify = useCallback((title, description, variant = "info") => {
     setIsAlert(true);
     setAlertTitle(title);
     setAlertDescription(description);
     setAlertVariant(variant);
-  };
+  }, []);
 
-  const notify = useCallback(
-    (title, description, variant = "info") => {
-      setAlert(title, description, variant);
-    },
-    []
-  );
-
-  const [confirmState, setConfirmState] = useState({
+  // ---------------- Confirm action dialog ----------------
+  const CONFIRM_DEFAULT = {
     open: false,
     item: null,
     title: "",
     description: "",
-    confirmLabel: "Delete",
+    confirmLabel: "Confirm",
     variant: "danger",
     onConfirm: null,
-  });
+  };
+
+  const [confirmState, setConfirmState] = useState(CONFIRM_DEFAULT);
   const [confirmLoading, setConfirmLoading] = useState(false);
 
-  // dialogs
+  const openConfirmDialog = useCallback(({
+    item,
+    title,
+    description,
+    confirmLabel = "Confirm",
+    variant = "danger",
+    onConfirm,
+  }) => {
+    setConfirmState({ open: true, item, title, description, confirmLabel, variant, onConfirm });
+  }, []);
+
+  const closeConfirmDialog = useCallback(() => {
+    setConfirmState(CONFIRM_DEFAULT);
+    setConfirmLoading(false);
+  }, []);
+
+  // ---------------- Confirm options dialog ----------------
+  const OPTIONS_DEFAULT = {
+    open: false,
+    title: "",
+    description: "",
+    variant: "primary",
+    loading: false,
+    context: null,
+    options: [],
+  };
+
+  const [actionOptionsDialog, setActionOptionsDialog] = useState(OPTIONS_DEFAULT);
+
+  const openActionOptionsDialog = useCallback(({
+    title,
+    description,
+    variant = "primary",
+    context = null,
+    options = [],
+  }) => {
+    setActionOptionsDialog({
+      open: true,
+      title,
+      description,
+      variant,
+      loading: false,
+      context,
+      options,
+    });
+  }, []);
+
+  const closeActionOptionsDialog = useCallback(() => {
+    setActionOptionsDialog(OPTIONS_DEFAULT);
+  }, []);
+
+  // ---------------- Other dialogs ----------------
   const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
 
@@ -108,9 +163,15 @@ export default function Dashboard() {
   const [categoryEvaluation, setCategoryEvaluation] = useState([]);
 
 
+  const [animationState, setAnimationState] = useState({
+  src: null,
+  playing: false,
+  loop: false,
+  className:'sm:w-64 sm:h-64 md:w-80 md:h-80 lg:w-96 lg:h-96', 
+  speed:2.2, 
+});
 
-
-  // ---------------- Date range for evaluation ----------------
+  // ---------------- Date range ----------------
   const toYMDInTZ = useCallback(
     (dateLike, tz = userTimeZone) => {
       return new Intl.DateTimeFormat("en-CA", {
@@ -129,7 +190,6 @@ export default function Dashboard() {
       const [y, m, d] = ymd.split("-").map(Number);
       const dt = new Date(Date.UTC(y, m - 1, d));
       dt.setUTCDate(dt.getUTCDate() + days);
-
       return new Intl.DateTimeFormat("en-CA", {
         timeZone: tz,
         year: "numeric",
@@ -141,27 +201,23 @@ export default function Dashboard() {
   );
 
   const today = useMemo(() => new Date(), []);
-  const from = useMemo(() => shiftDaysInTZ(today, -40), [today, shiftDaysInTZ]);
-  const to = useMemo(() => shiftDaysInTZ(today, 7), [today, shiftDaysInTZ]);
+  const from  = useMemo(() => shiftDaysInTZ(today, -40), [today, shiftDaysInTZ]);
+  const to    = useMemo(() => shiftDaysInTZ(today,   7), [today, shiftDaysInTZ]);
 
-  // ---------------- helpers ----------------
+  // ---------------- Helpers ----------------
   const replaceTaskEverywhere = useCallback((updatedTask) => {
-    setTasks((prev) =>
-      prev.map((item) => (item.id === updatedTask.id ? updatedTask : item))
-    );
+    setTasks((prev) => prev.map((item) => (item.id === updatedTask.id ? updatedTask : item)));
   }, []);
 
   const updateTaskStatusEverywhere = useCallback((taskId, latestStatus, statusEntry = latestStatus) => {
     setTasks((prev) =>
       prev.map((task) => {
         if (task.id !== taskId) return task;
-
         const nextHistoryBase = Array.isArray(task.statusHistory) ? task.statusHistory : [];
         const nextHistory = [
           ...(statusEntry ? [statusEntry] : []),
           ...nextHistoryBase.filter((item) => item.status_date !== statusEntry?.status_date),
         ].sort((a, b) => String(b?.status_date || "").localeCompare(String(a?.status_date || "")));
-
         return {
           ...task,
           latestStatus: latestStatus || task.latestStatus,
@@ -172,10 +228,7 @@ export default function Dashboard() {
                   ...(task.completedDates || []).filter(
                     (item) => item.completed_on !== statusEntry.status_date
                   ),
-                  {
-                    completed_on: statusEntry.status_date,
-                    completed_at: statusEntry.changed_at,
-                  },
+                  { completed_on: statusEntry.status_date, completed_at: statusEntry.changed_at },
                 ]
               : (task.completedDates || []).filter(
                   (item) => item.completed_on !== statusEntry?.status_date
@@ -197,203 +250,119 @@ export default function Dashboard() {
   }, []);
 
   const loadTasksOnly = useCallback(async (userId) => {
-  if (!userId) return;
+    if (!userId) return;
+    const tasksInfo = await getTasks();
+    setTasks(tasksInfo ?? []);
+  }, []);
 
-  const tasksInfo = await getTasks();
-  setTasks(tasksInfo ?? []);
-}, []);
+  const loadCategoriesOnly = useCallback(async (userId) => {
+    if (!userId) return;
+    const categoriesInfo = await getCategories();
+    setCategories(categoriesInfo ?? []);
+  }, []);
 
-const loadCategoriesOnly = useCallback(async (userId) => {
-  if (!userId) return;
-
-  const categoriesInfo = await getCategories();
-  setCategories(categoriesInfo ?? []);
-}, []);
-
-const loadDailyEvaluationOnly = useCallback(async (userId) => {
-  if (!userId) return;
-
-  const dailyInfo = await getDailyEvaluation(from, to);
-  setDailyEvaluation(dailyInfo ?? []);
-}, [from, to]);
+  const loadDailyEvaluationOnly = useCallback(async (userId) => {
+    if (!userId) return;
+    const dailyInfo = await getDailyEvaluation(from, to);
+    setDailyEvaluation(dailyInfo ?? []);
+  }, [from, to]);
 
   // ---------------- Auth ----------------
   useEffect(() => {
     (async () => {
-      
       const [authed, userinfo] = await IsAuth();
-     
-
-      if (!authed) {
-        navigate("/login");
-        return;
-      }
-      
+      if (!authed) { navigate("/login"); return; }
       setIsUser(true);
       setUser(userinfo);
     })();
   }, [navigate]);
 
-  // auto close alert
   useEffect(() => {
     if (!isAlert) return;
     const tt = setTimeout(() => setIsAlert(false), 5000);
     return () => clearTimeout(tt);
   }, [isAlert]);
 
-  // ---------------- Initial dashboard load ----------------
+  // ---------------- Dashboard load ----------------
   const loadDashboardData = useCallback(async () => {
-   
+    if (!isUser || !user?.id) return;
+    try {
+      setIsInitialLoading(true);
+      const dashboardData = await getDashboardBootstrap({ from, to });
+      setCategories(dashboardData?.categories ?? []);
+      setTasks(dashboardData?.tasks ?? []);
+      setDailyEvaluation(dashboardData?.evaluations?.daily ?? []);
+      setCategoryEvaluation(dashboardData?.evaluations?.category ?? []);
+    } catch (err) {
+      console.error("load dashboard error:", err);
+      notify(t("alerts.error"), t("alerts.failedToLoadDashboardData"), "error");
+    } finally {
+      setIsInitialLoading(false);
+    }
+  }, [isUser, user?.id, from, to, t, notify]);
 
-  if (!isUser || !user?.id) return;
-   
-  try {
-    setIsInitialLoading(true);
-
-    // Fetch the dashboard data and handle responses
-    const dashboardData = await getDashboardBootstrap({
-      from,
-      to,
-    });
-
-    setCategories(dashboardData?.categories ?? []);
-    setTasks(dashboardData?.tasks ?? []);
-    setDailyEvaluation(dashboardData?.evaluations?.daily ?? []);
-    setCategoryEvaluation(dashboardData?.evaluations?.category ?? []);
-
-  } catch (err) {
-    console.error("load dashboard error:", err);
-    setAlert(t("alerts.error"), t("alerts.failedToLoadDashboardData"), "error");
-  } finally {
-    setIsInitialLoading(false); // Ensure it's set to false after data load is done
-  }
-}, [isUser, user?.id, from, to, t]);
-
-useEffect(() => {
-  // if (!isUser || !user?.id) return;
-
-
-  
-  loadDashboardData();
-}, [isUser, user?.id, from, to, loadDashboardData]);
+  useEffect(() => {
+    loadDashboardData();
+  }, [isUser, user?.id, from, to, loadDashboardData]);
 
   useEffect(() => {
     if (!user?.username) return;
-
-    updateUserData({
-      timezone: userTimeZone,
-      username: user.username,
-    }).catch((err) => {
-      console.error("updateUserData error:", err);
-    });
+    updateUserData({ timezone: userTimeZone, username: user.username }).catch(console.error);
   }, [userTimeZone, user?.username]);
 
   useEffect(() => {
     if (!user) return;
-
     const emailContact = user.contacts?.find((c) => c.type === "email");
-
     if (emailContact && emailContact.verified === false) {
       setIsEmailVerficationDialogOpen(true);
     }
   }, [user]);
 
   // ---------------- Task dialog helpers ----------------
-  const openAddTaskDialog = () => {
+  const openAddTaskDialog = useCallback(() => {
     if (!isUser) {
-      setAlert(t("alerts.loginRequiredTitle"), t("alerts.pleaseSignInFirst"), "warning");
+      notify(t("alerts.loginRequiredTitle"), t("alerts.pleaseSignInFirst"), "warning");
       navigate("/login");
       return;
     }
-
-    if (!categories.length) {
-      setIsCategoryDialogOpen(true);
-      return;
-    }
-
+    if (!categories.length) { setIsCategoryDialogOpen(true); return; }
     setEditingTask(null);
     setIsTaskDialogOpen(true);
-  };
+  }, [isUser, categories.length, navigate, notify, t]);
 
-  const openEditTaskDialog = (task) => {
+  const openEditTaskDialog = useCallback((task) => {
     setEditingTask(task);
     setIsTaskDialogOpen(true);
-  };
+  }, []);
 
-  const closeTaskDialog = () => {
+  const closeTaskDialog = useCallback(() => {
     setIsTaskDialogOpen(false);
     setEditingTask(null);
-  };
-
-  const closeEmailVerficationDialog = () => {
-    setIsEmailVerficationDialogOpen(false);
-  };
+  }, []);
 
   // ---------------- Email verification ----------------
   const handleVerifyEmail = async (e, email) => {
-    const body = {
-      email,
-      name: user?.name,
-      userId: user?.id,
-    };
-
     try {
       setDialogLoading(true);
       const res = await fetch(`${SERVER_URL}/verifications/email/send-verification`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify(body),
+        body: JSON.stringify({ email, name: user?.name, userId: user?.id }),
       });
-
       const data = await res.json().catch(() => ({}));
-
       if (!res.ok) {
-        console.error("Send verification email failed:", data);
-        setAlert(t("alerts.error"), data?.message || t("alerts.failedToSendVerificationEmail"), "error");
+        notify(t("alerts.error"), data?.message || t("alerts.failedToSendVerificationEmail"), "error");
         return;
       }
-
-      setAlert(t("alerts.emailSentTitle"), t("alerts.emailSentDesc"), "success");
+      notify(t("alerts.emailSentTitle"), t("alerts.emailSentDesc"), "success");
     } catch (err) {
       console.error(err);
-      setAlert(t("alerts.error"), t("alerts.failedToSendVerificationEmail"), "error");
+      notify(t("alerts.error"), t("alerts.failedToSendVerificationEmail"), "error");
     } finally {
       setDialogLoading(false);
     }
   };
-  //----------------- Confirm CRUD -------------
-  const openConfirmDialog=({
-    
-    item,
-    title, 
-    description, 
-    confirmLabel,
-    variant,
-    onConfirm,
-  })=>{
-    setConfirmState({
-    open: true,
-    item,
-    title,
-    description,
-    confirmLabel,
-    variant,
-    onConfirm,
-    })
-  }
-
-  const closeConfirmDialog = () => {
-  setConfirmState({
-    open: false,
-    item: null,
-    title: "",
-    description: "",
-    confirmLabel: "Delete",
-    variant: "danger",
-    onConfirm: null,
-  });
-};
 
   // ---------------- Task CRUD ----------------
   const handleAddTask = async (task) => {
@@ -401,7 +370,6 @@ useEffect(() => {
       setDialogLoading(true);
       const payload = { ...task };
       if (payload.due_at) payload.due_at = new Date(payload.due_at).toISOString();
-      
       const res = await fetch(`${SERVER_URL}/tasks`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -409,27 +377,17 @@ useEffect(() => {
         body: JSON.stringify(payload),
       });
       setIsTaskDialogOpen(false);
-
       const data = await res.json().catch(() => ({}));
-
       if (!res.ok) {
-        console.error("Create task failed:", data);
-        setAlert(t("alerts.error"), data?.message || t("alerts.failedToCreateTask"), "error");
+        notify(t("alerts.error"), data?.message || t("alerts.failedToCreateTask"), "error");
         return;
       }
-
-      if (data?.task) {
-        setTasks((prev) => [data.task, ...prev]);
-      } else {
-        await loadTasksOnly(user?.id);
-      }
-
-      // await loadDailyEvaluationOnly(user?.id);
-
-      setAlert(t("alerts.success"), t("alerts.taskCreated"), "success");
+      if (data?.task) setTasks((prev) => [data.task, ...prev]);
+      else await loadTasksOnly(user?.id);
+      notify(t("alerts.success"), t("alerts.taskCreated"), "success");
     } catch (err) {
       console.error(err);
-      setAlert(t("alerts.error"), t("alerts.failedToCreateTask"), "error");
+      notify(t("alerts.error"), t("alerts.failedToCreateTask"), "error");
     } finally {
       setDialogLoading(false);
     }
@@ -439,13 +397,8 @@ useEffect(() => {
     const payload = { ...task };
     const id = payload.id;
     if (payload.due_at) payload.due_at = new Date(payload.due_at).toISOString();
-
     const previousTasks = tasks;
-
-    setTasks((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, ...payload } : item))
-    );
-
+    setTasks((prev) => prev.map((item) => (item.id === id ? { ...item, ...payload } : item)));
     try {
       setDialogLoading(true);
       const res = await fetch(`${SERVER_URL}/tasks?id=${id}`, {
@@ -455,181 +408,134 @@ useEffect(() => {
         body: JSON.stringify(payload),
       });
       setIsTaskDialogOpen(false);
-
       const data = await res.json().catch(() => ({}));
-
       if (!res.ok) {
         setTasks(previousTasks);
-        console.error("Update task failed:", data);
-        setAlert(t("alerts.error"), data?.message || t("alerts.failedToUpdateTask"), "error");
+        notify(t("alerts.error"), data?.message || t("alerts.failedToUpdateTask"), "error");
         return;
       }
-
-      if (data?.task) {
-        replaceTaskEverywhere(data.task);
-      }
-
-      setAlert(t("alerts.success"), t("alerts.taskUpdated"), "success");
+      if (data?.task) replaceTaskEverywhere(data.task);
+      notify(t("alerts.success"), t("alerts.taskUpdated"), "success");
       setEditingTask(null);
     } catch (err) {
       setTasks(previousTasks);
       console.error(err);
-      setAlert(t("alerts.error"), t("alerts.failedToUpdateTask"), "error");
+      notify(t("alerts.error"), t("alerts.failedToUpdateTask"), "error");
     } finally {
       setDialogLoading(false);
     }
   };
 
-const onDeleteTask = (task) => {
-  openConfirmDialog({
-    item: task,
-    title: "Delete task",
-    description: `Are you sure you want to delete "${task?.title}" task? This action cannot be undone.`,
-    confirmLabel: "Delete",
-    variant: "danger",
-    onConfirm: () => handleDeleteTask(task),
-  });
-};
   const handleDeleteTask = async (task) => {
-  const previousTasks = tasks;
-  const id = task.id;
-
-  setTasks((prev) => prev.filter((item) => item.id !== id));
-
-  try {
-    setConfirmLoading(true);
-
-    const res = await fetch(`${SERVER_URL}/tasks?id=${id}`, {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-    });
-
-    const data = await res.json().catch(() => ({}));
-
-    if (!res.ok) {
+    const previousTasks = tasks;
+    const id = task.id;
+    setTasks((prev) => prev.filter((item) => item.id !== id));
+    try {
+      setConfirmLoading(true);
+      const res = await fetch(`${SERVER_URL}/tasks?id=${id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setTasks(previousTasks);
+        notify(t("alerts.error"), data?.message || t("alerts.failedToDeleteTask"), "error");
+        return;
+      }
+      await loadDailyEvaluationOnly(user?.id);
+      notify(t("alerts.success"), t("alerts.taskDeleted"), "success");
+      closeConfirmDialog();
+    } catch (err) {
       setTasks(previousTasks);
-      console.error("Delete task failed:", data);
-      setAlert(
-        t("alerts.error"),
-        data?.message || t("alerts.failedToDeleteTask"),
-        "error"
-      );
-      return;
+      console.error(err);
+      notify(t("alerts.error"), t("alerts.failedToDeleteTask"), "error");
+    } finally {
+      setConfirmLoading(false);
     }
+  };
 
-    await loadDailyEvaluationOnly(user?.id);
-    setAlert(t("alerts.success"), t("alerts.taskDeleted"), "success");
-    closeConfirmDialog();
-  } catch (err) {
-    setTasks(previousTasks);
-    console.error(err);
-    setAlert(t("alerts.error"), t("alerts.failedToDeleteTask"), "error");
-  } finally {
-    setConfirmLoading(false);
-  }
-};
+  const onDeleteTask = useCallback((task) => {
+    openConfirmDialog({
+      item: task,
+      title: t("dialogs.deleteTask.title", "Delete task"),
+      description: t("dialogs.deleteTask.description", `Are you sure you want to delete "${task?.title}"? This cannot be undone.`),
+      confirmLabel: t("common.delete", "Delete"),
+      variant: "danger",
+      onConfirm: () => handleDeleteTask(task),
+    });
+  }, [openConfirmDialog, t]);
+
+  const updateTaskStatus = useCallback(async (taskId, status, date, compensationDate = null) => {
+    const res = await fetch(`${SERVER_URL}/tasks/${taskId}/status-history`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status, date, compensationDate }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data?.message || data?.error || "Failed to update task status");
+    if (data?.latestStatus || data?.statusEntry) {
+      updateTaskStatusEverywhere(taskId, data.latestStatus, data.statusEntry);
+    } else {
+      await loadTasksOnly(user?.id);
+    }
+    return data?.latestStatus ?? null;
+  }, [loadTasksOnly, updateTaskStatusEverywhere, user?.id]);
 
   const toggleComplete = async (task_id, statusObj) => {
-  const { status, status_date, compensationDate } = statusObj;
-
-  const isCompleted = status === "completed" || status === "overdued";
-  const isCompen = compensationDate !== null;
-
-  let newStatusValue;
-  switch (status) {
-    case "overdued":
-      newStatusValue = "delayed";
-      break;
-    case "delayed":
-      newStatusValue = "overdued";
-      break;
-    case "completed":
-      newStatusValue = "waiting";
-      break;
-    case "waiting":
-      newStatusValue = "completed";
-      break;
-    case "missed":
-      newStatusValue = "overdued";
-      break;
-    default:
-      newStatusValue = isCompen ? "overdued" : "completed";
-  }
-
-  const previousTasks = structuredClone(tasks);
-
-  setTasks((prev) =>
-  prev.map((task) => {
-    if (task.id !== task_id) return task;
-
-    
-    const currentHistory = Array.isArray(task.statusHistory)
-      ? task.statusHistory
-      : [];
-
-    const nextStatusEntry = {
-      status: newStatusValue,
-      status_date,
-      compensationDate,
-      changed_at: new Date().toISOString(),
-    };
-
-    const nextHistory = [
-      nextStatusEntry,
-      ...currentHistory.filter((item) => item.status_date !== status_date),
-    ].sort((a, b) =>
-      String(b?.status_date || "").localeCompare(String(a?.status_date || ""))
+    const { status, status_date, compensationDate } = statusObj;
+    const isCompen = compensationDate !== null;
+    let newStatusValue;
+    switch (status) {
+      case "overdued":  newStatusValue = "delayed";   break;
+      case "delayed":   newStatusValue = "overdued";  break;
+      case "completed": newStatusValue = "waiting";   break;
+      case "waiting":   newStatusValue = "completed"; break;
+      case "missed":    newStatusValue = "overdued";  break;
+      default:          newStatusValue = isCompen ? "overdued" : "completed";
+    }
+    if (newStatusValue === "completed" || newStatusValue === "overdued") {
+      taskSounds.complete.play();
+     setAnimationState({
+          src: "completeTask.json",
+          playing: true,
+          loop: false,
+          className: `
+            fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2
+            w-40 h-40 
+            sm:w-56 sm:h-56 
+            md:w-72 md:h-72 
+            lg:w-96 lg:h-96
+            z-[10000]
+          `
+      })
+    }
+    const previousTasks = structuredClone(tasks);
+    setTasks((prev) =>
+      prev.map((task) => {
+        if (task.id !== task_id) return task;
+        const currentHistory = Array.isArray(task.statusHistory) ? task.statusHistory : [];
+        const nextStatusEntry = {
+          status: newStatusValue,
+          status_date,
+          compensationDate,
+          changed_at: new Date().toISOString(),
+        };
+        const nextHistory = [
+          nextStatusEntry,
+          ...currentHistory.filter((item) => item.status_date !== status_date),
+        ].sort((a, b) => String(b?.status_date || "").localeCompare(String(a?.status_date || "")));
+        return { ...task, latestStatus: nextHistory[0], statusHistory: nextHistory };
+      })
     );
-
-
-    return {
-      ...task,
-      latestStatus: nextHistory[0],
-      statusHistory: nextHistory,
-      
-    };
-  })
-);
-
-  try {
-   
-    await updateTaskStatus(task_id, newStatusValue, status_date, compensationDate);
-  } catch (err) {
-    setTasks(previousTasks);
-    console.error(err);
-    setAlert(t("alerts.error"), t("alerts.failedToUpdateCompletion"), "error");
-  }
-};
-
-  const updateTaskStatus = useCallback(
-    async (taskId, status, date , compensationDate=null) => {
-    
-      const res = await fetch(`${SERVER_URL}/tasks/${taskId}/status-history`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status, date , compensationDate }),
-      });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        const message = data?.message || data?.error || "Failed to update task status";
-        throw new Error(message);
-      }
-
-      if (data?.latestStatus || data?.statusEntry) {
-        updateTaskStatusEverywhere(taskId, data.latestStatus, data.statusEntry);
-      } else {
-        await loadTasksOnly(user?.id);
-      }
-
-      // await loadDailyEvaluationOnly(user?.id);
-      return data?.latestStatus ?? null;
-    },
-    [loadDailyEvaluationOnly, loadTasksOnly, updateTaskStatusEverywhere, user?.id]
-  );
+    try {
+      await updateTaskStatus(task_id, newStatusValue, status_date, compensationDate);
+    } catch (err) {
+      setTasks(previousTasks);
+      notify(t("alerts.error"), t("alerts.failedToUpdateCompletion"), "error");
+    }
+  };
 
   // ---------------- Subtask CRUD ----------------
   const handleAddSubTask = async (subTask) => {
@@ -640,36 +546,24 @@ const onDeleteTask = (task) => {
         credentials: "include",
         body: JSON.stringify(subTask),
       });
-
       const data = await res.json().catch(() => ({}));
-
       if (!res.ok) {
-        console.error("Create subtask failed:", data);
-        setAlert(t("alerts.error"), data?.message || t("alerts.failedToCreateTask"), "error");
+        notify(t("alerts.error"), data?.message || t("alerts.failedToCreateTask"), "error");
         return;
       }
-
-      if (data?.task) {
-        replaceTaskEverywhere(data.task);
-      } else if (data?.sub_task) {
-        await loadTasksOnly(user?.id);
-      } else {
-        await loadTasksOnly(user?.id);
-      }
-
-      // await loadDailyEvaluationOnly(user?.id);
-      setAlert(t("alerts.success"), t("alerts.taskCreated"), "success");
+      if (data?.task) replaceTaskEverywhere(data.task);
+      else await loadTasksOnly(user?.id);
+      notify(t("alerts.success"), t("alerts.taskCreated"), "success");
       setIsTaskDialogOpen(false);
     } catch (err) {
       console.error(err);
-      setAlert(t("alerts.error"), t("alerts.failedToCreateTask"), "error");
+      notify(t("alerts.error"), t("alerts.failedToCreateTask"), "error");
     }
   };
 
   const handleEditSubTask = async (subTask) => {
     const previousTasks = tasks;
     const id = subTask.id;
-
     setTasks((prev) =>
       prev.map((task) => ({
         ...task,
@@ -678,7 +572,6 @@ const onDeleteTask = (task) => {
         ),
       }))
     );
-
     try {
       const res = await fetch(`${SERVER_URL}/sub_tasks?id=${id}`, {
         method: "PATCH",
@@ -686,43 +579,33 @@ const onDeleteTask = (task) => {
         credentials: "include",
         body: JSON.stringify(subTask),
       });
-
       const data = await res.json().catch(() => ({}));
-
       if (!res.ok) {
         setTasks(previousTasks);
-        console.error("Update subtask failed:", data);
-        setAlert(t("alerts.error"), data?.message || t("alerts.failedToUpdateTask"), "error");
+        notify(t("alerts.error"), data?.message || t("alerts.failedToUpdateTask"), "error");
         return;
       }
-
-      if (data?.sub_task) {
-        replaceSubTaskEverywhere(data.sub_task);
-      } else if (data?.task) {
-        replaceTaskEverywhere(data.task);
-      }
-
-      setAlert(t("alerts.success"), t("alerts.taskUpdated"), "success");
+      if (data?.sub_task) replaceSubTaskEverywhere(data.sub_task);
+      else if (data?.task) replaceTaskEverywhere(data.task);
+      notify(t("alerts.success"), t("alerts.taskUpdated"), "success");
       setIsTaskDialogOpen(false);
       setEditingTask(null);
     } catch (err) {
       setTasks(previousTasks);
       console.error(err);
-      setAlert(t("alerts.error"), t("alerts.failedToUpdateTask"), "error");
+      notify(t("alerts.error"), t("alerts.failedToUpdateTask"), "error");
     }
   };
 
   const handleDeleteSubTask = async (subTask) => {
     const previousTasks = tasks;
     const id = subTask.id;
-
     setTasks((prev) =>
       prev.map((task) => ({
         ...task,
         subTasks: (task.subTasks || []).filter((item) => item.id !== id),
       }))
     );
-
     try {
       const res = await fetch(`${SERVER_URL}/sub_tasks?id=${id}`, {
         method: "DELETE",
@@ -730,22 +613,18 @@ const onDeleteTask = (task) => {
         credentials: "include",
         body: JSON.stringify(subTask),
       });
-
       const data = await res.json().catch(() => ({}));
-
       if (!res.ok) {
         setTasks(previousTasks);
-        console.error("Delete subtask failed:", data);
-        setAlert(t("alerts.error"), data?.message || t("alerts.failedToDeleteTask"), "error");
+        notify(t("alerts.error"), data?.message || t("alerts.failedToDeleteTask"), "error");
         return;
       }
-
       await loadDailyEvaluationOnly(user?.id);
-      setAlert(t("alerts.success"), t("alerts.taskDeleted"), "success");
+      notify(t("alerts.success"), t("alerts.taskDeleted"), "success");
     } catch (err) {
       setTasks(previousTasks);
       console.error(err);
-      setAlert(t("alerts.error"), t("alerts.failedToDeleteTask"), "error");
+      notify(t("alerts.error"), t("alerts.failedToDeleteTask"), "error");
     }
   };
 
@@ -753,55 +632,39 @@ const onDeleteTask = (task) => {
     const isCompleted = completedDates?.some(
       (c) => toYMDInTZ(c.completed_on, userTimeZone) === dateStr
     );
-
     const previousTasks = tasks;
-
     setTasks((prev) =>
       prev.map((task) => ({
         ...task,
         subTasks: (task.subTasks || []).map((subTask) => {
           if (subTask.id !== sub_task_id) return subTask;
-
-          const currentCompleted = Array.isArray(subTask.completedDates)
-            ? subTask.completedDates
-            : [];
-
+          const currentCompleted = Array.isArray(subTask.completedDates) ? subTask.completedDates : [];
           return {
             ...subTask,
             completedDates: isCompleted
-              ? currentCompleted.filter(
-                  (c) => toYMDInTZ(c.completed_on, userTimeZone) !== dateStr
-                )
+              ? currentCompleted.filter((c) => toYMDInTZ(c.completed_on, userTimeZone) !== dateStr)
               : [...currentCompleted, { completed_on: dateStr }],
           };
         }),
       }))
     );
-
     try {
       const method = isCompleted ? "DELETE" : "POST";
-
       const res = await fetch(`${SERVER_URL}/completions/sub_tasks?sub_task_id=${sub_task_id}`, {
         method,
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ date: dateStr }),
       });
-
       const data = await res.json().catch(() => ({}));
-
       if (!res.ok) {
         setTasks(previousTasks);
-        console.error("toggle sub complete failed:", res.status, data);
-        setAlert(t("alerts.error"), data?.message || t("alerts.failedToUpdateCompletion"), "error");
-        return;
+        notify(t("alerts.error"), data?.message || t("alerts.failedToUpdateCompletion"), "error");
       }
-
-      // await loadDailyEvaluationOnly(user?.id);
     } catch (err) {
       setTasks(previousTasks);
       console.error(err);
-      setAlert(t("alerts.error"), t("alerts.failedToUpdateCompletion"), "error");
+      notify(t("alerts.error"), t("alerts.failedToUpdateCompletion"), "error");
     }
   };
 
@@ -809,114 +672,76 @@ const onDeleteTask = (task) => {
   async function handleAttachFileToTask(taskId, file) {
     if (!taskId) throw new Error("Missing taskId");
     if (!file) throw new Error("Missing file");
-
     const form = new FormData();
     form.append("file", file);
-
     const res = await fetch(
       `${SERVER_URL}/uploads/task-attachment?taskId=${encodeURIComponent(taskId)}`,
-      {
-        method: "POST",
-        body: form,
-        credentials: "include",
-      }
+      { method: "POST", body: form, credentials: "include" }
     );
-
     const data = await res.json().catch(() => ({}));
-
-    if (!res.ok) {
-      throw new Error(data.error || "Upload failed");
-    }
-
-    if (data?.task) {
-      replaceTaskEverywhere(data.task);
-    } else {
-      await loadTasksOnly(user?.id);
-    }
-
+    if (!res.ok) throw new Error(data.error || "Upload failed");
+    if (data?.task) replaceTaskEverywhere(data.task);
+    else await loadTasksOnly(user?.id);
     return data;
   }
 
   async function handleDeleteFileFromTask(fileId) {
     if (!fileId) throw new Error("Missing fileId");
-
     const res = await fetch(
       `${SERVER_URL}/uploads/task-attachment?id=${encodeURIComponent(fileId)}`,
-      {
-        method: "DELETE",
-        credentials: "include",
-      }
+      { method: "DELETE", credentials: "include" }
     );
-
     const data = await res.json().catch(() => ({}));
-
-    if (!res.ok) {
-      throw new Error(data.error || "Failed to delete file");
-    }
-
-    if (data?.task) {
-      replaceTaskEverywhere(data.task);
-    } else {
-      await loadTasksOnly(user?.id);
-    }
-
+    if (!res.ok) throw new Error(data.error || "Failed to delete file");
+    if (data?.task) replaceTaskEverywhere(data.task);
+    else await loadTasksOnly(user?.id);
     return data;
   }
 
   // ---------------- Category CRUD ----------------
-  const onAddCategory = () => {
+  const onAddCategory = useCallback(() => {
     if (isUser) {
       setEditingCategory(null);
       setIsCategoryDialogOpen(true);
     } else {
-      setAlert(t("alerts.loginRequiredTitle"), t("alerts.pleaseSignInFirst"), "warning");
+      notify(t("alerts.loginRequiredTitle"), t("alerts.pleaseSignInFirst"), "warning");
     }
-  };
+  }, [isUser, notify, t]);
 
-  const openEditCategoryDialog = (category) => {
+  const openEditCategoryDialog = useCallback((category) => {
     setEditingCategory(category);
     setIsCategoryDialogOpen(true);
-  };
+  }, []);
 
-  const closeCategoryDialog = () => {
+  const closeCategoryDialog = useCallback(() => {
     setIsCategoryDialogOpen(false);
     setEditingCategory(null);
-  };
-
-  // const onDeleteCategory=(category)=>{
-
-  // }
+  }, []);
 
   const handleDeleteCategory = async (id) => {
     const previousCategories = categories;
     const previousTasks = tasks;
-
     setCategories((prev) => prev.filter((item) => item.id !== id));
     setTasks((prev) => prev.filter((task) => task.category_id !== id));
-
     try {
       const res = await fetch(`${SERVER_URL}/categories?id=${id}`, {
         method: "DELETE",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
       });
-
       const data = await res.json().catch(() => ({}));
-
       if (!res.ok) {
         setCategories(previousCategories);
         setTasks(previousTasks);
-        console.error("Delete category failed:", data);
-        setAlert(t("alerts.error"), data?.message || t("alerts.failedToDeleteCategory"), "error");
+        notify(t("alerts.error"), data?.message || t("alerts.failedToDeleteCategory"), "error");
         return;
       }
-
       await loadDailyEvaluationOnly(user?.id);
     } catch (err) {
       setCategories(previousCategories);
       setTasks(previousTasks);
       console.error(err);
-      setAlert(t("alerts.error"), t("alerts.failedToDeleteCategory"), "error");
+      notify(t("alerts.error"), t("alerts.failedToDeleteCategory"), "error");
     }
   };
 
@@ -929,24 +754,17 @@ const onDeleteTask = (task) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, color, user_id }),
       });
-
       const data = await res.json().catch(() => ({}));
-
       if (!res.ok) {
-        setAlert(t("alerts.error"), data?.message || t("alerts.failedToCreateCategory"), "error");
+        notify(t("alerts.error"), data?.message || t("alerts.failedToCreateCategory"), "error");
         return;
       }
-
-      if (data?.category) {
-        setCategories((prev) => [...prev, data.category]);
-      } else {
-        await loadCategoriesOnly(user?.id);
-      }
-
+      if (data?.category) setCategories((prev) => [...prev, data.category]);
+      else await loadCategoriesOnly(user?.id);
       setIsCategoryDialogOpen(false);
     } catch (err) {
       console.error(err);
-      setAlert(t("alerts.error"), t("alerts.failedToCreateCategory"), "error");
+      notify(t("alerts.error"), t("alerts.failedToCreateCategory"), "error");
     } finally {
       setDialogLoading(false);
     }
@@ -955,11 +773,7 @@ const onDeleteTask = (task) => {
   const handleEditCategory = async (initialCategory, name, color) => {
     const id = initialCategory.id;
     const previousCategories = categories;
-
-    setCategories((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, name, color } : item))
-    );
-
+    setCategories((prev) => prev.map((item) => (item.id === id ? { ...item, name, color } : item)));
     try {
       setDialogLoading(true);
       const res = await fetch(`${SERVER_URL}/categories?id=${id}`, {
@@ -968,29 +782,28 @@ const onDeleteTask = (task) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, color }),
       });
-
       const data = await res.json().catch(() => ({}));
-
       if (!res.ok) {
         setCategories(previousCategories);
-        setAlert(t("alerts.error"), data?.message || t("alerts.failedToUpdateCategory"), "error");
+        notify(t("alerts.error"), data?.message || t("alerts.failedToUpdateCategory"), "error");
         return;
       }
-
       if (data?.category) {
         setCategories((prev) => prev.map((item) => (item.id === id ? data.category : item)));
       }
-
       setIsCategoryDialogOpen(false);
       setEditingCategory(null);
     } catch (err) {
       setCategories(previousCategories);
       console.error(err);
-      setAlert(t("alerts.error"), t("alerts.failedToUpdateCategory"), "error");
+      notify(t("alerts.error"), t("alerts.failedToUpdateCategory"), "error");
     } finally {
       setDialogLoading(false);
     }
   };
+
+
+  
 
   // ---------------- Context values ----------------
   const sidebarCtx = useMemo(
@@ -1013,7 +826,20 @@ const onDeleteTask = (task) => {
         toYMDInTZ,
         userTimeZone,
         notify,
-      }, 
+      },
+
+      // ── Dialogs exposed to child pages ──────────────────────────────────────
+      dialogs: {
+        confirm: {
+          open: openConfirmDialog,
+          close: closeConfirmDialog,
+        },
+        options: {
+          open: openActionOptionsDialog,
+          close: closeActionOptionsDialog,
+        },
+      },
+
       categories: {
         values: {
           items: categories,
@@ -1067,74 +893,92 @@ const onDeleteTask = (task) => {
       },
     }),
     [
-      user,
-      isUser,
-      toYMDInTZ,
-      userTimeZone,
-      notify,
-      categories,
-      tasks,
-      dailyEvaluation,
-      categoryEvaluation,
-      onAddCategory,
-      openEditCategoryDialog,
-      handleAddCategory,
-      handleEditCategory,
-      handleDeleteCategory,
-      loadCategoriesOnly,
-      openAddTaskDialog,
-      openEditTaskDialog,
-      handleAddTask,
-      handleEditTask,
-      onDeleteTask,
-      toggleComplete,
-      updateTaskStatus,
-      loadTasksOnly,
-      handleAttachFileToTask,
-      handleDeleteFileFromTask,
-      handleAddSubTask,
-      handleEditSubTask,
-      handleDeleteSubTask,
-      toggleSubComplete,
+      user, isUser, toYMDInTZ, userTimeZone, notify,
+      openConfirmDialog, closeConfirmDialog,
+      openActionOptionsDialog, closeActionOptionsDialog,
+      categories, tasks, dailyEvaluation, categoryEvaluation,
+      onAddCategory, openEditCategoryDialog,
+      handleAddCategory, handleEditCategory, handleDeleteCategory, loadCategoriesOnly,
+      openAddTaskDialog, openEditTaskDialog,
+      handleAddTask, handleEditTask, onDeleteTask,
+      toggleComplete, updateTaskStatus, loadTasksOnly,
+      handleAttachFileToTask, handleDeleteFileFromTask,
+      handleAddSubTask, handleEditSubTask, handleDeleteSubTask, toggleSubComplete,
       loadDailyEvaluationOnly,
     ]
   );
 
   return (
     <div className="min-h-screen bg-background text-foreground overflow-hidden">
+
+      {/* ── Portals ─────────────────────────────────────────────────────────── */}
+      <PortalWrapper
+        isOpen={confirmState.open}
+        onClose={closeConfirmDialog}
+        closeOnBackdrop={!confirmLoading}
+        closeOnEsc={!confirmLoading}
+      >
+        <ConfirmActionDialog
+          onClose={closeConfirmDialog}
+          onConfirm={confirmState.onConfirm}
+          title={confirmState.title}
+          description={confirmState.description}
+          variant={confirmState.variant}
+          confirmLabel={confirmState.confirmLabel}
+          loading={confirmLoading}
+        />
+      </PortalWrapper>
+
+      <PortalWrapper
+        isOpen={actionOptionsDialog.open}
+        onClose={closeActionOptionsDialog}
+        closeOnBackdrop={!actionOptionsDialog.loading}
+        closeOnEsc={!actionOptionsDialog.loading}
+      >
+        <ConfirmOptionsDialog
+          onClose={closeActionOptionsDialog}
+          title={actionOptionsDialog.title}
+          description={actionOptionsDialog.description}
+          variant={actionOptionsDialog.variant}
+          options={actionOptionsDialog.options}
+          loading={actionOptionsDialog.loading}
+        />
+      </PortalWrapper>
+
+      <PortalWrapper
+        isOpen={animationState.playing}
+        onClose={()=>setAnimationState(a=> ({...a, playing:false }))}
+        // closeOnBackdrop={!actionOptionsDialog.loading}
+        // closeOnEsc={!actionOptionsDialog.loading}
+      >
+         <LottiePlayer 
+          animation={animationState}
+          onComplete={() => setAnimationState(a => ({ ...a, playing: false }))}
+        />
+      </PortalWrapper>
+
       {isEmailVerficationDialogOpen && (
         <VerificationEmailDialog
           user={user}
           onSubmit={handleVerifyEmail}
-          onClose={closeEmailVerficationDialog}
+          onClose={() => setIsEmailVerficationDialogOpen(false)}
           isOpen={isEmailVerficationDialogOpen}
           loading={dialogLoading}
         />
       )}
-      <ConfirmActionDialog
-              isOpen={confirmState.open}
-              onClose={closeConfirmDialog}
-              onConfirm={confirmState.onConfirm}
-              title={confirmState.title}
-              description={confirmState.description}
-              variant={confirmState.variant}
-              confirmLabel= {confirmState.confirmLabel}
 
-
-              loading={confirmLoading}
-      />
+      {/* ── Sidebar ─────────────────────────────────────────────────────────── */}
       <SidebarContext.Provider value={sidebarCtx}>
         <Sidebar />
       </SidebarContext.Provider>
 
+      {/* ── Main ────────────────────────────────────────────────────────────── */}
       <div
         id="main-div"
         className={[
           "min-h-screen flex flex-col relative z-10 transform transition-transform duration-300",
           isSidebarOpen
-            ? isRtl
-              ? "-translate-x-64"
-              : "translate-x-64"
+            ? isRtl ? "-translate-x-64" : "translate-x-64"
             : "translate-x-0",
         ].join(" ")}
       >
@@ -1148,10 +992,7 @@ const onDeleteTask = (task) => {
         <header className={`bg-background relative z-10 ${isRtl ? "pr-8" : "pl-8"}`}>
           <button
             className="p-2 hover:bg-accent rounded-circle transition-colors absolute"
-            style={{
-              top: "22px",
-              ...(isRtl ? { right: "10px" } : { left: "10px" }),
-            }}
+            style={{ top: "22px", ...(isRtl ? { right: "10px" } : { left: "10px" }) }}
             onClick={() => setIsSidebarOpen((v) => !v)}
             aria-label={t("dashboard.header.toggleSidebar")}
           >
@@ -1163,7 +1004,6 @@ const onDeleteTask = (task) => {
               <div className="inline-block text-[50px] w-fit h-[50px] align-top font-extrabold bg-gradient-to-r from-blue-600 to-purple-600 text-transparent bg-clip-text p-1">
                 <h1 className="inline-block h-[50px] align-top">{t("common.appName")}</h1>
               </div>
-
               <p className="text-muted-foreground mt-1">
                 {t("dashboard.header.subtitle")}
                 {user?.name ? (
@@ -1178,12 +1018,8 @@ const onDeleteTask = (task) => {
               {isUser ? <DailyStreak userStreak_current={user?.streak_current} /> : null}
               <LangSwitch />
               <ThemeSwitch />
-
               {isUser ? (
-                <button
-                  onClick={() => navigate("/profile")}
-                  aria-label={t("dashboard.header.openProfile")}
-                >
+                <button onClick={() => navigate("/profile")} aria-label={t("dashboard.header.openProfile")}>
                   {user?.avatar_url ? (
                     <img
                       src={user.avatar_url}
@@ -1197,9 +1033,7 @@ const onDeleteTask = (task) => {
               ) : (
                 <button
                   className="p-3 rounded-2 hover:bg-accent transition-colors"
-                  onClick={() =>
-                    setAlert(t("alerts.info"), t("alerts.pleaseLoginFirst"), "info")
-                  }
+                  onClick={() => notify(t("alerts.info"), t("alerts.pleaseLoginFirst"), "info")}
                 >
                   {t("dashboard.header.register")}
                 </button>
@@ -1215,6 +1049,7 @@ const onDeleteTask = (task) => {
         </main>
       </div>
 
+      {/* ── Other dialogs ───────────────────────────────────────────────────── */}
       <TaskDialog
         isOpen={isTaskDialogOpen}
         onClose={closeTaskDialog}
@@ -1235,6 +1070,7 @@ const onDeleteTask = (task) => {
         loading={dialogLoading}
       />
 
+      {/* ── Alert toast ─────────────────────────────────────────────────────── */}
       {isAlert && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[99999] w-[92%] max-w-xl">
           <Alert
