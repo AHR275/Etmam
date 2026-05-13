@@ -10,7 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import logo from "../assets/imgs/etmam_logo.png";
+import logo from "../../public/assets/imgs/etmam_logo.png";
 import IsAuth from "../middleware/Auth";
 import LangSwitch from "../components/langs/langSwitch";
 import ThemeSwitch from "../components/themeSwitch";

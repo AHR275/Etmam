@@ -1,3 +1,4 @@
+// import ENV from "../../middleware/config.js";
 import {
   useEffect,
   useRef,
@@ -64,7 +65,7 @@ const LottiePlayer = forwardRef(function LottiePlayer(
         source,
         `/src/assets/anim/${source.split('/').pop()}`,
         `/assets/anim/${source.split('/').pop()}`,
-        `${import.meta.env.BASE_URL}src/assets/anim/${source.split('/').pop()}`,
+        // `${ENV.VITE_API_URL}src/assets/anim/${source.split('/').pop()}`,
       ];
 
       const uniquePaths = [...new Set(pathsToTry)];

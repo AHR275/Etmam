@@ -15,7 +15,7 @@ import PortalWrapper from "../components/baseComps/portal-wrapper";
 
 
 import LottiePlayer from "../components/baseComps/lottie-player";
-import taskComplete from "../assets/anim/completeTask.json"
+// import taskComplete from "../assets/anim/completeTask.json"
 
 import { SERVER_URL } from "../middleware/config";
 import IsAuth from "../middleware/Auth";
@@ -32,7 +32,7 @@ import { SidebarContext, TasksContext } from "../contexts/dashboardContexts";
 import LangSwitch from "../components/langs/langSwitch";
 import ThemeSwitch from "../components/themeSwitch";
 
-import { taskSounds } from "../assets/sounds/effects";
+import { taskSounds } from "../../public/assets/sounds/effects";
 
 
 function DashboardSkeleton() {
