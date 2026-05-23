@@ -33,6 +33,27 @@ const incompleteStatuses = ['waiting', 'missed', 'delayed'];
 
 // --------------------- COUNTS ---------------------
 
+// -------------------- completion condition ------------ 
+const completionCondition = `
+  EXISTS (
+    SELECT 1 FROM task_status_history tc
+    WHERE tc.task_id = t.id
+      AND tc.date::date = $2::date
+      AND tc.status = ANY(ARRAY['${completedStatuses[0]}', '${completedStatuses[1]}', '${completedStatuses[2]}'])
+  )
+`;
+
+const incompletionCondition = `
+  EXISTS (
+    SELECT 1 FROM task_status_history tc
+    WHERE tc.task_id = t.id
+      AND tc.date::date = $2::date
+      AND tc.status = ANY(ARRAY['${incompleteStatuses[0]}', '${incompleteStatuses[1]}', '${incompleteStatuses[2]}'])
+  )
+`;
+
+
+
 async function OneTimeCounts(user, prevDate) {
   try {
     const doneRows = await pool.query(
@@ -42,14 +63,10 @@ async function OneTimeCounts(user, prevDate) {
       WHERE t.user_id = $1
         AND t.type = 'one_time'
         AND t.due_at::date = $2::date
-        AND EXISTS (
-          SELECT 1 FROM task_status_history tc
-          WHERE tc.task_id = t.id
-            AND tc.date::date = $2::date
-            AND tc.status = ANY($3)
-        );
+        AND ${completionCondition}
+            ;
       `,
-      [user.id, prevDate, completedStatuses]
+      [user.id, prevDate]
     );
 
     const missedRows = await pool.query(
@@ -59,20 +76,14 @@ async function OneTimeCounts(user, prevDate) {
       WHERE t.user_id = $1
         AND t.type = 'one_time'
         AND t.due_at::date = $2::date
-        AND NOT EXISTS (
-          SELECT 1 FROM task_status_history tc
-          WHERE tc.task_id = t.id
-            AND tc.date::date = $2::date
-            AND tc.status = ANY($3)
+        AND (
+          ${incompletionCondition}
+          OR NOT 
+          ${completionCondition}
         )
-        AND EXISTS (
-          SELECT 1 FROM task_status_history tc
-          WHERE tc.task_id = t.id
-            AND tc.date::date = $2::date
-            AND tc.status = ANY($4)
-        );
+          ;
       `,
-      [user.id, prevDate, completedStatuses, incompleteStatuses]
+      [user.id, prevDate]
     );
 
     return { doneTasks: doneRows.rows, missedTasks: missedRows.rows };
@@ -98,14 +109,9 @@ async function DailyCounts(user, prevDate) {
             % COALESCE(t.recurrence_interval, 1)
           ) = 0
         )
-        AND EXISTS (
-          SELECT 1 FROM task_status_history tc
-          WHERE tc.task_id = t.id
-            AND tc.date::date = $2::date
-            AND tc.status = ANY($3)
-        );
+        AND ${completionCondition};
       `,
-      [user.id, prevDate, completedStatuses]
+      [user.id, prevDate]
     );
 
     const missedRows = await pool.query(
@@ -122,20 +128,14 @@ async function DailyCounts(user, prevDate) {
             % COALESCE(t.recurrence_interval, 1)
           ) = 0
         )
-        AND NOT EXISTS (
-          SELECT 1 FROM task_status_history tc
-          WHERE tc.task_id = t.id
-            AND tc.date::date = $2::date
-            AND tc.status = ANY($3)
+        AND (
+          ${incompletionCondition}
+          OR NOT 
+          ${completionCondition}
         )
-        AND EXISTS (
-          SELECT 1 FROM task_status_history tc
-          WHERE tc.task_id = t.id
-            AND tc.date::date = $2::date
-            AND tc.status = ANY($4)
-        );
+          ;
       `,
-      [user.id, prevDate, completedStatuses, incompleteStatuses]
+      [user.id, prevDate]
     );
 
     return { doneTasks: doneRows.rows, missedTasks: missedRows.rows };
@@ -165,14 +165,9 @@ async function WeeklyCounts(user, prevDate) {
           ) = 0
         )
         AND $3 = ANY(t.recurrence_by_weekday)
-        AND EXISTS (
-          SELECT 1 FROM task_status_history tc
-          WHERE tc.task_id = t.id
-            AND tc.date::date = $2::date
-            AND tc.status = ANY($4)
-        );
+        AND ${completionCondition};
       `,
-      [user.id, prevDate, iso, completedStatuses]
+      [user.id, prevDate, iso]
     );
 
     const missedRows = await pool.query(
@@ -190,20 +185,14 @@ async function WeeklyCounts(user, prevDate) {
           ) = 0
         )
         AND $3 = ANY(t.recurrence_by_weekday)
-        AND NOT EXISTS (
-          SELECT 1 FROM task_status_history tc
-          WHERE tc.task_id = t.id
-            AND tc.date::date = $2::date
-            AND tc.status = ANY($4)
+        AND (
+          ${incompletionCondition}
+          OR NOT 
+          ${completionCondition}
         )
-        AND EXISTS (
-          SELECT 1 FROM task_status_history tc
-          WHERE tc.task_id = t.id
-            AND tc.date::date = $2::date
-            AND tc.status = ANY($5)
-        );
+            ;
       `,
-      [user.id, prevDate, iso, completedStatuses, incompleteStatuses]
+      [user.id, prevDate, iso]
     );
 
     return { doneTasks: doneRows.rows, missedTasks: missedRows.rows };
@@ -241,14 +230,9 @@ async function MonthlyCounts(user, prevDate) {
             EXTRACT(DAY FROM (date_trunc('month', $2::date) + INTERVAL '1 month - 1 day'))::int
           )
         )
-        AND EXISTS (
-          SELECT 1 FROM task_status_history tc
-          WHERE tc.task_id = t.id
-            AND tc.date::date = $2::date
-            AND tc.status = ANY($3)
-        );
+        AND ${completionCondition};
       `,
-      [user.id, prevDate, completedStatuses]
+      [user.id, prevDate]
     );
 
     const missedRows = await pool.query(
@@ -277,20 +261,14 @@ async function MonthlyCounts(user, prevDate) {
             EXTRACT(DAY FROM (date_trunc('month', $2::date) + INTERVAL '1 month - 1 day'))::int
           )
         )
-        AND NOT EXISTS (
-          SELECT 1 FROM task_status_history tc
-          WHERE tc.task_id = t.id
-            AND tc.date::date = $2::date
-            AND tc.status = ANY($3)
+        AND (
+          ${incompletionCondition}
+          OR NOT 
+          ${completionCondition}
         )
-        AND EXISTS (
-          SELECT 1 FROM task_status_history tc
-          WHERE tc.task_id = t.id
-            AND tc.date::date = $2::date
-            AND tc.status = ANY($4)
-        );
+          ;
       `,
-      [user.id, prevDate, completedStatuses, incompleteStatuses]
+      [user.id, prevDate]
     );
 
     return { doneTasks: doneRows.rows, missedTasks: missedRows.rows };
@@ -305,38 +283,26 @@ async function MonthlyCounts(user, prevDate) {
 async function StatusBasedCounts(user, prevDate) {
   try {
     // Done: has a completed-group status on prevDate
-    const doneRows = await pool.query(
-      `
-      SELECT DISTINCT t.id, t.category_id
-      FROM tasks t
-      INNER JOIN task_status_history tc
-        ON tc.task_id = t.id
-       AND tc.date::date = $2::date
-       AND tc.status = ANY($3)
-      WHERE t.user_id = $1;
-      `,
-      [user.id, prevDate, completedStatuses]
-    );
+      const doneRows = await pool.query(
+    `
+    SELECT DISTINCT t.id, t.category_id
+    FROM tasks t
+    WHERE t.user_id = $1
+      AND ${completionCondition};
+    `,
+    [user.id, prevDate]
+  );
 
     // Missed: has an incomplete-group status on prevDate AND no completed-group status
     const missedRows = await pool.query(
-      `
-      SELECT DISTINCT t.id, t.category_id
-      FROM tasks t
-      INNER JOIN task_status_history tc
-        ON tc.task_id = t.id
-       AND tc.date::date = $2::date
-       AND tc.status = ANY($3)
-      WHERE t.user_id = $1
-        AND NOT EXISTS (
-          SELECT 1 FROM task_status_history tc2
-          WHERE tc2.task_id = t.id
-            AND tc2.date::date = $2::date
-            AND tc2.status = ANY($4)
-        );
-      `,
-      [user.id, prevDate, incompleteStatuses, completedStatuses]
-    );
+  `
+  SELECT DISTINCT t.id, t.category_id
+  FROM tasks t
+  WHERE t.user_id = $1
+    AND ${incompletionCondition};
+  `,
+  [user.id, prevDate]
+);
 
     return { doneTasks: doneRows.rows, missedTasks: missedRows.rows };
   } catch (error) {
@@ -347,14 +313,44 @@ async function StatusBasedCounts(user, prevDate) {
 
 // --------------------- ENTRYPOINT ---------------------
 
+function removeDuplicateStatusTasks(baseBuckets, statusBased) {
+  const countedIds = new Set([
+    ...baseBuckets.one.doneTasks,
+    ...baseBuckets.one.missedTasks,
+
+    ...baseBuckets.daily.doneTasks,
+    ...baseBuckets.daily.missedTasks,
+
+    ...baseBuckets.weekly.doneTasks,
+    ...baseBuckets.weekly.missedTasks,
+
+    ...baseBuckets.monthly.doneTasks,
+    ...baseBuckets.monthly.missedTasks,
+  ].map(task => task.id));
+
+  return {
+    doneTasks: statusBased.doneTasks.filter(
+      task => !countedIds.has(task.id)
+    ),
+
+    missedTasks: statusBased.missedTasks.filter(
+      task => !countedIds.has(task.id)
+    ),
+  };
+}
 export async function GetTodayTasks(user, prevDate) {
-  const [one, daily, weekly, monthly, statusBased] = await Promise.all([
+  const [one, daily, weekly, monthly, rawStatusBased] = await Promise.all([
     OneTimeCounts(user, prevDate),
     DailyCounts(user, prevDate),
     WeeklyCounts(user, prevDate),
     MonthlyCounts(user, prevDate),
     StatusBasedCounts(user, prevDate),
   ]);
+
+  const statusBased = removeDuplicateStatusTasks(
+    { one, daily, weekly, monthly },
+    rawStatusBased
+  );
 
   return { one, daily, weekly, monthly, statusBased };
 }
