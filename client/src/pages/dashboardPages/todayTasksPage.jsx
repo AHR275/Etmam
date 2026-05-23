@@ -299,9 +299,27 @@ export default function TodayTasksPage() {
       return false;
     }
     if (task.statusHistory.some(history => history.status_date === dateStr)) {
+      if(dateStr==='2026-05-23'){
+        console.log(task.title);
+      }
       return true;
     }
-    if (task.type === "one_time") return normalizeCalendarDate(task.due_at, userTimeZone) === dateStr;
+    if (task.type === "one_time") {
+    const normalizedDueDate = normalizeCalendarDate(task.due_at, userTimeZone);
+    const isDue = normalizedDueDate === dateStr;
+    
+    // Debug logging
+    console.log("One-time task check:", {
+      taskTitle: task.title,
+      taskDueAt: task.due_at,
+      normalizedDueDate,
+      dateStr,
+      isDue,
+      userTimeZone
+    });
+    
+    return isDue;
+  }
     if (task.type !== "recurring") return false;
 
     const startDate = normalizeCalendarDate(task.recurrence_start_date, userTimeZone);

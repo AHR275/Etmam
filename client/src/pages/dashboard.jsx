@@ -100,6 +100,10 @@ export default function Dashboard() {
     variant = "danger",
     onConfirm,
   }) => {
+    if (!item || !onConfirm) {
+    console.warn("Confirm dialog requires both 'item' and 'onConfirm'");
+    return;
+  }
     setConfirmState({ open: true, item, title, description, confirmLabel, variant, onConfirm });
   }, []);
 
@@ -745,6 +749,23 @@ export default function Dashboard() {
     }
   };
 
+  const onDeleteCategory = useCallback((category) => {
+  // Validate category
+  if (!category || !category.id) {
+    console.error("Cannot delete category: invalid category", category);
+    return;
+  }
+  
+  openConfirmDialog({
+    item: category,
+    title: t("dialogs.deleteCategory.title", "Delete Category"),
+    description: t("dialogs.deleteCategory.description", `Are you sure you want to delete "${category.name}"? All tasks in this category will be moved to "Uncategorized".`),
+    confirmLabel: t("common.delete", "Delete"),
+    variant: "danger",
+    onConfirm: () => handleDeleteCategory(category.id),
+  });
+}, [openConfirmDialog, t, handleDeleteCategory]);
+
   const handleAddCategory = async (name, color, user_id) => {
     try {
       setDialogLoading(true);
@@ -812,7 +833,7 @@ export default function Dashboard() {
       setIsSidebarOpen,
       categories,
       onEditCategory: openEditCategoryDialog,
-      onDeleteCategory: handleDeleteCategory,
+      onDeleteCategory,
       onAddCategory,
     }),
     [isSidebarOpen, categories]
@@ -850,7 +871,7 @@ export default function Dashboard() {
           openEditDialog: openEditCategoryDialog,
           add: handleAddCategory,
           edit: handleEditCategory,
-          delete: handleDeleteCategory,
+          delete: onDeleteCategory,
           refresh: () => loadCategoriesOnly(user?.id),
         },
         tasks: {
@@ -913,7 +934,7 @@ export default function Dashboard() {
 
       {/* ── Portals ─────────────────────────────────────────────────────────── */}
       <PortalWrapper
-        isOpen={confirmState.open}
+        isOpen={confirmState.open && confirmState.item !== null}
         onClose={closeConfirmDialog}
         closeOnBackdrop={!confirmLoading}
         closeOnEsc={!confirmLoading}

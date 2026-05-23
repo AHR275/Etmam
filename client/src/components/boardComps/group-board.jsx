@@ -1,6 +1,5 @@
 import { useContext, useState } from "react";
 import GroupBoardCard from "./group-board-card";
-import { ConfirmActionDialog } from "../baseComps/confirm-actions-dialog";
 import { GroupBoardContext } from "../../contexts/dashboardContexts";
 import { Outlet } from "react-router-dom";
 
@@ -10,25 +9,17 @@ export default function GroupBoard({
   renderItems,
   onAddGroupItem,
   onEditGroup,
-  onDeleteGroup,
+  onDeleteGroup,  // This should now trigger the parent's confirm dialog
   addLabel = "New item",
   deleteLabel = "Delete",
   deleteTitle = "Delete category",
   deleteDescription,
- 
 }) {
   const [collapsedMap, setCollapsedMap] = useState({});
-  const [deleteState, setDeleteState] = useState({
-    open: false,
-    item: null,
-  });
-  const [deleteLoading, setDeleteLoading] = useState(false);
-
   
-
-  
-
-  
+  // Remove local delete state - we'll use parent's dialog
+  // const [deleteState, setDeleteState] = useState({...});
+  // const [deleteLoading, setDeleteLoading] = useState(false);
 
   const toggleCollapse = (groupId) => {
     setCollapsedMap((prev) => ({
@@ -37,53 +28,17 @@ export default function GroupBoard({
     }));
   };
 
-  const handleAskDelete = (group) => {
-    setDeleteState({
-      open: true,
-      item: group,
-    });
-  };
-
-  const handleCloseDelete = () => {
-    setDeleteState({
-      open: false,
-      item: null,
-    });
-  };
-
-  const handleConfirmDelete = async () => {
-    if (!deleteState.item || typeof onDeleteGroup !== "function") return;
-    try {
-      setDeleteLoading(true);
-      await onDeleteGroup(deleteState.item);
-      handleCloseDelete();
-    } finally {
-      setDeleteLoading(false);
-    }
-  };
-
-  const descriptionText =
-    typeof deleteDescription === "function"
-      ? deleteDescription(deleteState.item)
-      : deleteDescription ||
-        `Are you sure you want to delete "${deleteState.item?.title}" category? This action cannot be undone.`;
+  // Remove local dialog handlers - parent will handle
+  // const handleAskDelete = ...
+  // const handleCloseDelete = ...
+  // const handleConfirmDelete = ...
 
   return (
     <>
-    
-      <Outlet/>
-    
-      <ConfirmActionDialog
-        isOpen={deleteState.open}
-        onClose={handleCloseDelete}
-        onConfirm={handleConfirmDelete}
-        title={deleteTitle}
-        description={descriptionText}
-        confirmLabel={deleteLabel}
-        variant="danger"
-        loading={deleteLoading}
-      />
-
+      <Outlet />
+      
+      {/* Remove local ConfirmActionDialog - using parent's instead */}
+      
       <div
         className={`
           grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4
@@ -95,7 +50,6 @@ export default function GroupBoard({
           const collapsed = !!collapsedMap[String(group.id)];
 
           return (
-
             <GroupBoardCard
               key={group.id}
               id={group.id}
@@ -116,7 +70,7 @@ export default function GroupBoard({
               }
               onDelete={
                 typeof onDeleteGroup === "function"
-                  ? () => handleAskDelete(group)
+                  ? () => onDeleteGroup(group)  // Direct call - parent will show dialog
                   : undefined
               }
               addLabel={addLabel}
@@ -127,7 +81,6 @@ export default function GroupBoard({
           );
         })}
       </div>
-      
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { useContext, useMemo, useState } from "react";
+import { useContext, useMemo, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -29,9 +29,38 @@ export default function CategoriesTasks() {
   const isUser = ctx?.app?.isUser;
   const onEditCategory = ctx?.categories?.handles?.openEditDialog;
   const handleDeleteCategory = ctx?.categories?.handles?.delete;
+  
+  // Get the centralized confirm dialog from Dashboard context
+  const openConfirmDialog = ctx?.dialogs?.confirm?.open;
+  
   const taskListCtx = useMemo(() => createTaskListContextValue(ctx), [ctx]);
 
   if (!isUser) navigate("/dashboard");
+
+  // Create a wrapper that uses the Dashboard's confirm dialog
+  const handleDeleteCategoryWithConfirm = useCallback((category) => {
+    // Validate category
+    if (!category || !category.id) {
+      console.error("Cannot delete category: invalid category", category);
+      return;
+    }
+    
+    // Use Dashboard's centralized confirm dialog
+    if (openConfirmDialog) {
+      openConfirmDialog({
+        item: category,
+        title: t("dialogs.deleteCategory.title", "Delete Category"),
+        description: t("dialogs.deleteCategory.description", `Are you sure you want to delete "${category.title || category.name}"? Tasks in this category will become uncategorized.`),
+        confirmLabel: t("common.delete", "Delete"),
+        variant: "danger",
+        onConfirm: () => handleDeleteCategory(category.id),
+      });
+    } else {
+      // Fallback if confirm dialog not available (shouldn't happen)
+      console.warn("Confirm dialog not available, deleting directly");
+      handleDeleteCategory(category.id);
+    }
+  }, [openConfirmDialog, handleDeleteCategory, t]);
 
   const categoryGroups = useMemo(() => {
     const map = {};
@@ -72,26 +101,23 @@ export default function CategoriesTasks() {
 
         <div className="mt-5">
           <TaskListContext.Provider value={taskListCtx}>
-          
-          <GroupBoard
-            groups={categoryGroups}
-            addLabel={t("newItem", "New item")}
-            deleteLabel={t("delete", "Delete")}
-            onAddGroupItem={(group) => {
-              openAddTaskDialog?.({
-                category_id: group.id,
-              });
-            }}
-            onEditGroup={(group) => {
-              onEditCategory?.(group);
-            }}
-            onDeleteGroup={(group) => {
-              handleDeleteCategory?.(group.id);
-            }}
-            renderItems={(group) => (
-              <TaskList tasks={group.tasks} selectedDate={selectedDate} />
-            )}
-          />
+            <GroupBoard
+              groups={categoryGroups}
+              addLabel={t("newItem", "New item")}
+              deleteLabel={t("delete", "Delete")}
+              onAddGroupItem={(group) => {
+                openAddTaskDialog?.({
+                  category_id: group.id,
+                });
+              }}
+              onEditGroup={(group) => {
+                onEditCategory?.(group);
+              }}
+              onDeleteGroup={handleDeleteCategoryWithConfirm}  // Use wrapped handler
+              renderItems={(group) => (
+                <TaskList tasks={group.tasks} selectedDate={selectedDate} />
+              )}
+            />
           </TaskListContext.Provider>
         </div>
       </div>

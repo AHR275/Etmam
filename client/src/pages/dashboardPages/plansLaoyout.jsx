@@ -3,25 +3,13 @@ import {
   useEffect,
   useMemo,
   useState,
+  useContext
 } from "react";
 import { Outlet, useNavigate, useParams } from "react-router-dom";
 
-import { ConfirmActionDialog } from "../../components/baseComps/confirm-actions-dialog.jsx";
 import PlanDialog from "../../components/plans/plan-dialog.jsx";
 import { SERVER_URL } from "../../middleware/config.js";
-import { PlanPageContext } from "../../contexts/dashboardContexts.jsx";
-
-// const PlanPageContext = createContext(null);
-
-// export function usePlanPage() {
-//   const context = useContext(PlanPageContext);
-
-//   if (!context) {
-//     throw new Error("usePlanPage must be used inside PlanLayout");
-//   }
-
-//   return context;
-// }
+import { PlanPageContext ,TasksContext} from "../../contexts/dashboardContexts.jsx";
 
 function toYMDInTZ(dateLike, tz) {
   return new Intl.DateTimeFormat("en-CA", {
@@ -117,8 +105,18 @@ export default function PlanLayout() {
 
   const [isPlanDialogOpen, setIsPlanDialogOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState(null);
-  const [isDeletePlanDialogOpen, setIsDeletePlanDialogOpen] = useState(false);
-  const [planPendingDelete, setPlanPendingDelete] = useState(null);
+  
+  // Remove local delete dialog state - we'll use parent's confirm dialog
+  // const [isDeletePlanDialogOpen, setIsDeletePlanDialogOpen] = useState(false);
+  // const [planPendingDelete, setPlanPendingDelete] = useState(null);
+
+  const dashboardCtx = useContext(TasksContext); // Assuming this is available
+  const dashboardConfirmDialog = dashboardCtx?.dialogs?.confirm?.open;
+  
+  // ... rest of your state and functions
+  
+  // Create a function that uses Dashboard's confirm dialog
+  
 
   const fetchPlans = useCallback(async () => {
     try {
@@ -230,19 +228,20 @@ export default function PlanLayout() {
   }, []);
 
   const closeNoteDialog = useCallback(() => {
-  setIsNoteDialogOpen(false);
-  setEditingNote(null);
-}, []);
+    setIsNoteDialogOpen(false);
+    setEditingNote(null);
+  }, []);
 
   const closePlanDialog = useCallback(() => {
     setIsPlanDialogOpen(false);
     setEditingPlan(null);
   }, []);
 
-  const closeDeletePlanDialog = useCallback(() => {
-    setIsDeletePlanDialogOpen(false);
-    setPlanPendingDelete(null);
-  }, []);
+  // Remove local dialog close functions
+  // const closeDeletePlanDialog = useCallback(() => {
+  //   setIsDeletePlanDialogOpen(false);
+  //   setPlanPendingDelete(null);
+  // }, []);
 
   const openAddPlanDialog = useCallback(() => {
     setEditingPlan(null);
@@ -254,10 +253,26 @@ export default function PlanLayout() {
     setIsPlanDialogOpen(true);
   }, []);
 
-  const openDeletePlanDialog = useCallback((nextPlan) => {
-    setPlanPendingDelete(nextPlan);
-    setIsDeletePlanDialogOpen(true);
+  // Update to use the parent's confirm dialog
+  // We'll receive openConfirmDialog from the parent Dashboard via context
+  // For now, we'll create a callback that will be called by the parent
+  const onDeletePlanRequest = useCallback((nextPlan, openConfirmDialogFn) => {
+    if (!openConfirmDialogFn) {
+      console.error("Confirm dialog function not provided");
+      return;
+    }
+    
+    openConfirmDialogFn({
+      item: nextPlan,
+      title: "Delete plan",
+      description: `Are you sure you want to delete "${nextPlan.title}"? This action cannot be undone.`,
+      confirmLabel: "Delete",
+      variant: "danger",
+      onConfirm: () => deletePlan(nextPlan.id),
+    });
   }, []);
+
+  
 
   const openAddNoteDialog = useCallback(() => {
     setEditingNote(null);
@@ -380,13 +395,13 @@ export default function PlanLayout() {
     [closePlanDialog]
   );
 
-  const deletePlan = useCallback(async () => {
-    if (!planPendingDelete?.id) return false;
+  const deletePlan = useCallback(async (planIdToDelete) => {
+    if (!planIdToDelete) return false;
 
     try {
       setActionLoading(true);
 
-      const res = await fetch(`${SERVER_URL}/plans/${planPendingDelete.id}`, {
+      const res = await fetch(`${SERVER_URL}/plans/${planIdToDelete}`, {
         method: "DELETE",
         credentials: "include",
       });
@@ -399,14 +414,13 @@ export default function PlanLayout() {
       }
 
       setPlans((prev) =>
-        prev.filter((item) => item.id !== planPendingDelete.id)
+        prev.filter((item) => item.id !== planIdToDelete)
       );
 
-      if (String(planId) === String(planPendingDelete.id)) {
+      if (String(planId) === String(planIdToDelete)) {
         navigate("/dashboard/plans");
       }
 
-      closeDeletePlanDialog();
       await fetchPlans();
       return true;
     } catch (error) {
@@ -415,135 +429,152 @@ export default function PlanLayout() {
     } finally {
       setActionLoading(false);
     }
-  }, [closeDeletePlanDialog, navigate, planId, planPendingDelete]);
+  }, [navigate, planId, fetchPlans]);
+
+  const openDeletePlanDialog = useCallback((planToDelete) => {
+    if (!dashboardConfirmDialog) {
+      console.error("Confirm dialog not available from Dashboard");
+      return;
+    }
+    
+    dashboardConfirmDialog({
+      item: planToDelete,
+      title: "Delete plan",
+      description: `Are you sure you want to delete "${planToDelete.title}"? This action cannot be undone.`,
+      confirmLabel: "Delete",
+      variant: "danger",
+      onConfirm: () => deletePlan(planToDelete.id),
+    });
+  }, [dashboardConfirmDialog, deletePlan]);
 
   const addNote = useCallback(
-  async (payload) => {
-    const content = (payload?.content || "").trim();
-    const title = (payload?.title || "").trim();
+    async (payload) => {
+      const content = (payload?.content || "").trim();
+      const title = (payload?.title || "").trim();
 
-    if (!content) return false;
+      if (!content) return false;
 
-    try {
-      setActionLoading(true);
+      try {
+        setActionLoading(true);
 
-      const res = await fetch(`${SERVER_URL}/plans/${planId}/notes`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title,
-          content,
-        }),
-      });
+        const res = await fetch(`${SERVER_URL}/plans/${planId}/notes`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title,
+            content,
+          }),
+        });
 
-      const data = await res.json();
+        const data = await res.json();
 
-      if (!data.ok) {
-        console.error(data.error || "Failed to create note");
+        if (!data.ok) {
+          console.error(data.error || "Failed to create note");
+          return false;
+        }
+
+        setNotes((prev) => [...prev, data.note]);
+        setNoteText("");
+        closeNoteDialog();
+
+        setPlan((prev) =>
+          prev
+            ? {
+                ...prev,
+                updated_at:
+                  data.note?.updated_at ||
+                  data.note?.created_at ||
+                  prev.updated_at,
+              }
+            : prev
+        );
+
+        await fetchPlans();
+        return true;
+      } catch (error) {
+        console.error("addNote error:", error);
         return false;
+      } finally {
+        setActionLoading(false);
       }
+    },
+    [planId, closeNoteDialog, fetchPlans]
+  );
 
-      setNotes((prev) => [...prev, data.note]);
-      setNoteText("");
-      closeNoteDialog();
+  const editNote = useCallback(
+    async (note) => {
+      const content = (note?.content || "").trim();
+      const title = (note?.title || "").trim();
 
-      setPlan((prev) =>
-        prev
-          ? {
-              ...prev,
-              updated_at:
-                data.note?.updated_at ||
-                data.note?.created_at ||
-                prev.updated_at,
-            }
-          : prev
-      );
+      if (!note?.id || !content) return false;
 
-      await fetchPlans();
-      return true;
-    } catch (error) {
-      console.error("addNote error:", error);
-      return false;
-    } finally {
-      setActionLoading(false);
-    }
-  },
-  [planId, closeNoteDialog, fetchPlans]
-);
+      try {
+        setActionLoading(true);
 
-const editNote = useCallback(
-  async (note) => {
-    const content = (note?.content || "").trim();
-    const title = (note?.title || "").trim();
+        const res = await fetch(`${SERVER_URL}/plans/${planId}/notes?id=${note.id}`, {
+          method: "PATCH",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title,
+            content,
+          }),
+        });
 
-    if (!note?.id || !content) return false;
+        const data = await res.json().catch(() => ({}));
 
-    try {
-      setActionLoading(true);
+        if (!res.ok) {
+          console.error(data.error || "Failed to update note");
+          return false;
+        }
 
-      const res = await fetch(`${SERVER_URL}/plans/${planId}/notes?id=${note.id}`, {
-        method: "PATCH",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title,
-          content,
-        }),
-      });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        console.error(data.error || "Failed to update note");
+        closeNoteDialog();
+        await fetchPlan();
+        await fetchPlans();
+        return true;
+      } catch (error) {
+        console.error("editNote error:", error);
         return false;
+      } finally {
+        setActionLoading(false);
       }
+    },
+    [planId, fetchPlan, closeNoteDialog, fetchPlans]
+  );
 
-      closeNoteDialog();
-      await fetchPlan();
-      await fetchPlans();
-      return true;
-    } catch (error) {
-      console.error("editNote error:", error);
-      return false;
-    } finally {
-      setActionLoading(false);
-    }
-  },
-  [planId, fetchPlan, closeNoteDialog, fetchPlans]
-);
+  const deleteNote = useCallback(
+    async (noteId) => {
+      if (!noteId) return false;
 
-const deleteNote = useCallback(
-  async (noteId) => {
-    if (!noteId) return false;
+      try {
+        setActionLoading(true);
 
-    try {
-      setActionLoading(true);
+        const res = await fetch(`${SERVER_URL}/plans/${planId}/notes?id=${noteId}`, {
+          method: "DELETE",
+          credentials: "include",
+        });
 
-      const res = await fetch(`${SERVER_URL}/plans/${planId}/notes?id=${noteId}`, {
-        method: "DELETE",
-        credentials: "include",
-      });
+        const data = await res.json().catch(() => ({}));
 
-      const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          console.error(data.error || "Failed to delete note");
+          return false;
+        }
 
-      if (!res.ok) {
-        console.error(data.error || "Failed to delete note");
+        await fetchPlan();
+        await fetchPlans();
+        return true;
+      } catch (error) {
+        console.error("deleteNote error:", error);
         return false;
+      } finally {
+        setActionLoading(false);
       }
+    },
+    [planId, fetchPlan, fetchPlans]
+  );
 
-      await fetchPlan();
-      await fetchPlans();
-      return true;
-    } catch (error) {
-      console.error("deleteNote error:", error);
-      return false;
-    } finally {
-      setActionLoading(false);
-    }
-  },
-  [planId, fetchPlan, fetchPlans]
-);
   const addPlanTask = useCallback(
     async (task) => {
       try {
@@ -944,7 +975,7 @@ const deleteNote = useCallback(
           method: "PATCH",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, color ,planId}),
+          body: JSON.stringify({ name, color, planId }),
         });
 
         const data = await res.json();
@@ -1112,24 +1143,22 @@ const deleteNote = useCallback(
           setItems: setPlans,
           setCurrent: setPlan,
           editing: editingPlan,
-          pendingDelete: planPendingDelete,
         },
         dialogs: {
           isEditOpen: isPlanDialogOpen,
           setIsEditOpen: setIsPlanDialogOpen,
-          isDeleteOpen: isDeletePlanDialogOpen,
-          setIsDeleteOpen: setIsDeletePlanDialogOpen,
         },
         handles: {
           fetch: fetchPlans,
           openAddDialog: openAddPlanDialog,
           openEditDialog: openEditPlanDialog,
-          openDeleteDialog: openDeletePlanDialog,
           closeDialog: closePlanDialog,
-          closeDeleteDialog: closeDeletePlanDialog,
           create: createPlan,
           edit: editPlan,
-          delete: deletePlan,
+           delete: deletePlan,
+        // Add this: a function that triggers delete with confirm dialog
+        openDeleteDialog: openDeletePlanDialog,
+        onDeleteRequest: onDeletePlanRequest, // This is the new pattern
         },
       },
       notes: {
@@ -1229,18 +1258,15 @@ const deleteNote = useCallback(
       plans,
       plan,
       editingPlan,
-      planPendingDelete,
       isPlanDialogOpen,
-      isDeletePlanDialogOpen,
       fetchPlans,
       openAddPlanDialog,
       openEditPlanDialog,
-      openDeletePlanDialog,
       closePlanDialog,
-      closeDeletePlanDialog,
       createPlan,
       editPlan,
       deletePlan,
+      onDeletePlanRequest,
       notes,
       noteText,
       editingNote,
@@ -1297,20 +1323,7 @@ const deleteNote = useCallback(
         loading={actionLoading}
       />
 
-      <ConfirmActionDialog
-        isOpen={isDeletePlanDialogOpen}
-        onClose={closeDeletePlanDialog}
-        onConfirm={deletePlan}
-        title="Delete plan"
-        description={
-          planPendingDelete
-            ? `Are you sure you want to delete "${planPendingDelete.title}"? This action cannot be undone.`
-            : ""
-        }
-        confirmLabel="Delete"
-        variant="danger"
-        loading={actionLoading}
-      />
+      {/* Remove the local ConfirmActionDialog - it will be handled by Dashboard */}
     </PlanPageContext.Provider>
   );
 }
