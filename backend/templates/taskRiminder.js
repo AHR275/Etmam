@@ -159,3 +159,33 @@ export function renderTaskReminderHtml({
     return key === "openAppUrl" ? String(value) : escapeHtml(value);
   });
 }
+
+
+export function renderTaskReminderWhatsapp({
+  username,
+  taskTitle,
+  taskDescription,
+  dueAt,
+  categoryName,
+  importance,
+  difficulty,
+  openAppUrl,
+}) {
+  return `
+🔔 *Task Reminder*
+
+Hi ${username},
+
+📌 *${taskTitle}*
+
+📝 ${taskDescription || "No description"}
+
+🕒 Due: ${dueAt}
+📂 Category: ${categoryName || "General"}
+
+⚡ Importance: ${importance}
+🎯 Difficulty: ${difficulty}
+
+🔗 ${openAppUrl}
+`.trim();
+}
