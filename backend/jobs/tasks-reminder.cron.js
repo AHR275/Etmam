@@ -2,7 +2,10 @@ import ENV from "../shared/config.js";
 import pool from "../shared/databases/db.js";
 import sendEmail from "../shared/resend.js";
 import sendWhatsApp from "../shared/whatsapp.js";
-
+// import { createNotification } from "../shared/notification.js";
+// import { NotificationTypes } from "../shared/notification.js";
+import { createNotification } from "./notifications.js";
+import { NotificationTypes } from "./notifications.js";
 import { renderTaskReminderHtml ,  renderTaskReminderWhatsapp } from "../templates/taskRiminder.js";
 
 const WINDOW_MINUTES = 12;
@@ -631,10 +634,13 @@ async function tasksReminder() {
                     break;
   
                   case "whatsapp":
-                    await sendWhatsApp({
-                      to: contact.contact_value,
-                      message,
-                    });
+                    // await sendWhatsApp({
+                    //   to: contact.contact_value,
+                    //   message,
+                    // });
+
+
+
                     break;
                 }
               }catch (channelError) {
@@ -647,6 +653,17 @@ async function tasksReminder() {
               // console.log(
               //   `Reminder sent to ${contact.contact_type}: ${contact.contact_value}`
               // );
+
+              createNotification(
+                {
+                  userId:user.id, 
+                  notificationType: NotificationTypes.TASK_DUE_SOON , 
+                  title: "Task Reminder", 
+                  message: message
+                }
+              );
+
+
 
             }
 
