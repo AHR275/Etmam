@@ -12,6 +12,7 @@ import VerificationEmailDialog from "../components/verificationEmail-dialog";
 import ConfirmActionDialog from "../components/baseComps/confirm-actions-dialog";
 import ConfirmOptionsDialog from "../components/baseComps/confirm-option-dialog";
 import PortalWrapper from "../components/baseComps/portal-wrapper";
+import NotificationBell from "../components/notificationBell";
 
 
 import LottiePlayer from "../components/baseComps/lottie-player";
@@ -25,6 +26,7 @@ import {
   getDailyEvaluation,
   getTasks,
   updateUserData,
+  getNotifications
 } from "../middleware/userData";
 
 import DailyStreak from "../components/evaluations/dailyStreak";
@@ -165,6 +167,7 @@ export default function Dashboard() {
   const [tasks, setTasks] = useState([]);
   const [dailyEvaluation, setDailyEvaluation] = useState([]);
   const [categoryEvaluation, setCategoryEvaluation] = useState([]);
+  const [notifications, setNotifications] = useState([]);
 
 
   const [animationState, setAnimationState] = useState({
@@ -271,6 +274,14 @@ export default function Dashboard() {
     setDailyEvaluation(dailyInfo ?? []);
   }, [from, to]);
 
+  const loadNotificationsOnly = useCallback(async (userId) => {
+    if (!userId) return;
+    const NotfiInfo = await getNotifications();
+    setDailyEvaluation(NotfiInfo ?? []);
+  }, []);
+
+ 
+
   // ---------------- Auth ----------------
   useEffect(() => {
     (async () => {
@@ -297,6 +308,8 @@ export default function Dashboard() {
       setTasks(dashboardData?.tasks ?? []);
       setDailyEvaluation(dashboardData?.evaluations?.daily ?? []);
       setCategoryEvaluation(dashboardData?.evaluations?.category ?? []);
+      setNotifications(dashboardData?.notifications ?? []);
+      console.log("dashboard :" , dashboardData);
     } catch (err) {
       console.error("load dashboard error:", err);
       notify(t("alerts.error"), t("alerts.failedToLoadDashboardData"), "error");
@@ -343,6 +356,24 @@ export default function Dashboard() {
     setIsTaskDialogOpen(false);
     setEditingTask(null);
   }, []);
+
+  const markNotificationAsRead = useCallback(async (notificationId) => {
+  try {
+    const res = await fetch(`${SERVER_URL}/notifications/${notificationId}/read`, {
+      method: "PATCH",
+      credentials: "include",
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data?.message || "Failed to mark notification as read");
+
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === notificationId ? { ...n, read: true } : n))
+    );
+  } catch (err) {
+    console.error(err);
+    notify(t("alerts.error"), t("alerts.failedToUpdateNotification"), "error");
+  }
+}, [notify, t]);
 
   // ---------------- Email verification ----------------
   const handleVerifyEmail = async (e, email) => {
@@ -912,6 +943,7 @@ export default function Dashboard() {
           refreshDaily: () => loadDailyEvaluationOnly(user?.id),
         },
       },
+      
     }),
     [
       user, isUser, toYMDInTZ, userTimeZone, notify,
@@ -1036,7 +1068,24 @@ export default function Dashboard() {
             </div>
 
             <div className="flex flex-row items-end md:items-center md:gap-3 px-2 py-1 md:px-6">
-              {isUser ? <DailyStreak userStreak_current={user?.streak_current} /> : null}
+              {isUser ? 
+              <>
+                <DailyStreak userStreak_current={user?.streak_current} />   
+                <NotificationBell notifications={ 
+                    {
+                      values: {
+                        items: notifications,
+                        setItems: setNotifications,
+                      },
+                      handles: {
+                        get: loadNotificationsOnly,
+                        markAsRead: markNotificationAsRead,
+                      },
+                    }
+                  }
+                />
+              </>
+              : null}
               <LangSwitch />
               <ThemeSwitch />
               {isUser ? (

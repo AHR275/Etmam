@@ -4,7 +4,7 @@ import {
   getNotificationsController,
   markAsReadController,
   getUnreadCountController,
-} from "../controllers/notifications.controller.js";
+} from "../controllers/notification.controller.js";
 
 const NotificationsRoutes = express.Router();
 

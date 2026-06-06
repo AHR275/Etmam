@@ -21,7 +21,7 @@ export async function getDashboardBootstrapData({ userId, from, to }) {
     getCategoryEvaluationByUser(userId),
     getNotificationsByUser(userId)
   ]);
-
+  // console.log("notifians : " , notifications);
   return {
     tasks,
     categories,

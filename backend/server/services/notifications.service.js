@@ -1,5 +1,5 @@
 // import pool from "./databases/db";
-import pool from "../../shared/databases/db";
+import pool from "../../shared/databases/db.js";
 
 
 // notification.types.js

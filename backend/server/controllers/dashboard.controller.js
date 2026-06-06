@@ -36,6 +36,8 @@ export async function getDashboardBootstrap(req, res) {
       to,
     });
 
+    // console.log("notfiacngs again : ", dashboardData.notifications);
+
     return res.json({
       ok: true,
       ...dashboardData,
