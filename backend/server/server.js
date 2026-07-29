@@ -20,6 +20,7 @@ import UplaodsRoutes from "./routes/uploads.routes.js";
 import PlansRoutes from "./routes/plans.routes.js"
 import DashboardRoutes from "./routes/dashboard.routes.js";
 import NotificationsRoutes from "./routes/notifications.routes.js";
+import TeamsRoutes from "./routes/teams.routes.js"
 // import { ensureTaskStatusSchema } from "./startup/ensureTaskStatusSchema.js";
 
 
@@ -94,7 +95,8 @@ app.use("/verifications", verificationsRoutes);
 app.use("/uploads", UplaodsRoutes);
 app.use("/plans", PlansRoutes);
 app.use("/dashboard", DashboardRoutes);
-app.use("/dashboard", NotificationsRoutes);
+app.use("/notifications", NotificationsRoutes);
+app.use("/teams", TeamsRoutes);
 
 
 

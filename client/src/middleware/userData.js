@@ -251,20 +251,41 @@ export async function getCategoryEvaluation() {
   }
 }
 
-export async function getNotifications() {
-  try {
-    const res = await fetch(`${SERVER_URL}/notifications`, {
-      credentials: "include",
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data?.message || "Failed to fetch notifications");
-    setNotifications(data.notifications ?? []);
-  } catch (err) {
-    console.error(err);
-    notify(t("alerts.error"), t("alerts.failedToLoadNotifications"), "error");
-  }
-}
 
+export async function getNotifications() {
+
+  try {
+
+    const res = await fetch(
+      `${SERVER_URL}/notifications`,
+      {
+        credentials:"include"
+      }
+    );
+
+
+    const data = await res.json();
+
+
+    if(!res.ok){
+      throw new Error(
+        data?.message || "Failed"
+      );
+    }
+
+
+    return data.notifications ?? [];
+
+
+  }catch(error){
+
+    console.error(error);
+
+    return [];
+
+  }
+
+}
 // Update user data
 export async function updateUserData({ timezone, username }) {
   const body = {

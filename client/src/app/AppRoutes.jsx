@@ -15,11 +15,17 @@ import MonthlyTasks from "../pages/dashboardPages/monthlyTasksPage";
 import CategoryTasks from "../pages/dashboardPages/categoryTasksPage";
 import CategoriesTasks from "../pages/dashboardPages/CategoriesTasksPage";
 import Index from "../pages/dashboardPages";
+// import Teams from "../pages/dashboardPages/teamsPages/teams";
+import TeamDashboard from "../pages/dashboardPages/teamsPages/teamDashboard";
+import TeamsLayout from "../pages/dashboardPages/teamsPages/teamsLayout";
+import TeamsList from "../pages/dashboardPages/teamsPages/teamsList";
+// import TeamLayout from "../components/teams/teamDashboard/TeamLayout";
 
 import PlansPage from "../pages/dashboardPages/plansPages";
 import PlanLayout from "../pages/dashboardPages/plansLaoyout";
 import PlanDetailsPage from "../pages/dashboardPages/plansPages/planDetailPage";
 import PlanWhiteboardPage from "../pages/dashboardPages/plansPages/plan-whiteboard";
+
 
 export default function AppRoutes() {
   return (
@@ -37,6 +43,11 @@ export default function AppRoutes() {
           <Route path="monthly" element={<MonthlyTasks />} />
           <Route path="category" element={<CategoryTasks />} />
           <Route path="categories" element={<CategoriesTasks />} />
+
+          <Route path="teams" element={<TeamsLayout />} >
+            <Route index element={<TeamsList/>}/>
+            <Route path="team/:id" element={<TeamDashboard/>}/>
+          </Route>
 
           <Route path="plans" element={<PlanLayout />}>
             <Route index element={<PlansPage />} />
