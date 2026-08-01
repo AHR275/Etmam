@@ -18,7 +18,7 @@ export default function InviteMemberModal({
 
 
     const {
-        inviteMember
+        inviteMember,team
     } = useContext(TeamContext);
 
 
@@ -56,7 +56,7 @@ export default function InviteMemberModal({
 
 
 
-            await inviteMember(email);
+            await inviteMember(email,team.id);
 
 
 

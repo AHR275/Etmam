@@ -18,13 +18,14 @@ import Index from "../pages/dashboardPages";
 // import Teams from "../pages/dashboardPages/teamsPages/teams";
 import TeamDashboard from "../pages/dashboardPages/teamsPages/teamDashboard";
 import TeamsLayout from "../pages/dashboardPages/teamsPages/teamsLayout";
-import TeamsList from "../pages/dashboardPages/teamsPages/teamsList";
+import Teams from "../pages/dashboardPages/teamsPages/teams";
 // import TeamLayout from "../components/teams/teamDashboard/TeamLayout";
 
 import PlansPage from "../pages/dashboardPages/plansPages";
 import PlanLayout from "../pages/dashboardPages/plansLaoyout";
 import PlanDetailsPage from "../pages/dashboardPages/plansPages/planDetailPage";
 import PlanWhiteboardPage from "../pages/dashboardPages/plansPages/plan-whiteboard";
+import InvitationPage from "../pages/dashboardPages/teamsPages/invitationPage";
 
 
 export default function AppRoutes() {
@@ -45,8 +46,9 @@ export default function AppRoutes() {
           <Route path="categories" element={<CategoriesTasks />} />
 
           <Route path="teams" element={<TeamsLayout />} >
-            <Route index element={<TeamsList/>}/>
+            <Route index element={<Teams/>}/>
             <Route path="team/:id" element={<TeamDashboard/>}/>
+            <Route path="invitations/:token" element={<InvitationPage/>}/>
           </Route>
 
           <Route path="plans" element={<PlanLayout />}>

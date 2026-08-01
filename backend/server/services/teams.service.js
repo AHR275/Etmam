@@ -145,7 +145,7 @@ export async function getTeamsByUser(userId) {
 // =====================================
 
 export async function getTeamById(teamId) {
-
+    console.log("team id : " , teamId);
 
   const teamResult = await pool.query(
     `
@@ -535,7 +535,8 @@ export async function acceptInvitation({
 
 
 
-
+    console.log(" invi : ", invitation)
+    console.log(userId)
     if(
         invitation.invitee_id !== userId
     ){
@@ -569,7 +570,7 @@ export async function acceptInvitation({
         `,
 
         [
-            invitation.team_id,
+            invitation.team.id,
             userId
         ]
 
@@ -600,19 +601,21 @@ export async function acceptInvitation({
         (
             team_id,
             user_id,
-            role
+            role,
+            label
         )
 
         VALUES
         (
             $1,
             $2,
+            'member', 
             'member'
         )
         `,
 
         [
-            invitation.team_id,
+            invitation.team.id,
             userId
         ]
 

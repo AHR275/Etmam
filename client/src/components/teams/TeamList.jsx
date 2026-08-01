@@ -7,7 +7,7 @@ export default function TeamList({
 }) {
 
 
-    if(!teams.length){
+    if(!teams?.length){
 
         return (
 

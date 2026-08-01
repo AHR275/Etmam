@@ -307,11 +307,12 @@ export async function createInvitation({
             team_id,
             inviter_id,
             email,
-            expires_at
+            expires_at,
+            invitee_id
         )
 
         VALUES
-        ($1,$2,$3,$4)
+        ($1,$2,$3,$4,$5)
 
         RETURNING *
         `,
@@ -320,7 +321,8 @@ export async function createInvitation({
             teamId,
             inviterId,
             email,
-            expiresAt
+            expiresAt, 
+            user.id
         ]
 
     );
@@ -340,18 +342,73 @@ export async function getInvitationByToken(token){
         await pool.query(
 
         `
-        SELECT
-            id,
-            team_id,
-            inviter_id,
-            invitee_id,
-            email,
-            status,
-            expires_at
+        
+         SELECT
 
-        FROM team_invitations
+            ti.id,
+
+            ti.token,
+            ti.invitee_id, 
+            ti.status,
+
+            ti.expires_at,
+
+            ti.created_at,
+
+
+            json_build_object(
+
+                'id',
+                t.id,
+
+                'name',
+                t.name,
+
+                'description',
+                t.description
+
+            ) AS team,
+
+
+
+            json_build_object(
+
+                'id',
+                u.id,
+
+                'name',
+                u.name
+
+            ) AS inviter
+
+
+
+        FROM team_invitations ti
+
+
+
+        JOIN teams t
+
+        ON ti.team_id = t.id
+
+
+
+        JOIN users u
+
+        ON ti.inviter_id = u.id
+
+
 
         WHERE token = $1
+
+
+       
+
+
+
+      
+
+        
 
         LIMIT 1
         `,

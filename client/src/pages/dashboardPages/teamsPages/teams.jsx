@@ -1,6 +1,8 @@
 import {
     useEffect,
-    useState
+    useState,
+    useMemo,
+    useContext
 } from "react";
 
 
@@ -24,17 +26,21 @@ import TeamList from "../../../components/teams/TeamList";
 import CreateTeamButton from "../../../components/teams/CreateTeamButton";
 
 import CreateTeamModal from "../../../components/teams/CreateTeamModal";
+import InvitationPanel from "../../../components/teams/invitationPanel";
+import { TeamContext } from "../../../contexts/TeamContext";
 
 
 
-export default function TeamsList(){
+
+export default function Teams(){
 
 
     return (
 
-        
 
-            <TeamsContent />
+                    <TeamsContent />
+
+           
 
         
 
@@ -48,203 +54,10 @@ export default function TeamsList(){
 
 
 function TeamsContent(){
+        const [showCreate,setShowCreate] = useState(false);
 
-
-    const [teams,setTeams] = useState([]);
-
-
-    const [loading,setLoading] = useState(true);
-
-
-    const [error,setError] = useState(null);
-
-
-    const [showCreate,setShowCreate] = useState(false);
-
-
-
-
-
-
-    async function loadTeams(){
-
-
-        try{
-
-
-            setLoading(true);
-
-
-
-            const res = await fetch(
-
-                `${SERVER_URL}/teams`,
-
-                {
-                    method:"GET",
-
-                    credentials:"include"
-                }
-
-            );
-
-
-
-            if(!res.ok){
-
-                throw new Error(
-                    "Failed to fetch teams"
-                );
-
-            }
-
-
-
-
-            const data =
-                await res.json();
-
-
-
-
-            setTeams(data);
-
-
-
-        }catch(error){
-
-
-            console.error(
-                error
-            );
-
-
-            setError(
-                error.message
-            );
-
-
-
-        }finally{
-
-
-            setLoading(false);
-
-
-        }
-
-
-    }
-
-
-
-
-
-
-    useEffect(()=>{
-
-
-        loadTeams();
-
-
-    },[]);
-
-
-
-
-
-
-
-
-
-    async function createTeam(data){
-
-
-        try{
-
-
-            const res = await fetch(
-
-                `${SERVER_URL}/teams`,
-
-                {
-                    method:"POST",
-
-                    credentials:"include",
-
-                    headers:{
-
-                        "Content-Type":
-                            "application/json"
-
-                    },
-
-                    body:
-                        JSON.stringify(data)
-
-                }
-
-            );
-
-
-
-
-            if(!res.ok){
-
-                throw new Error(
-                    "Failed to create team"
-                );
-
-            }
-
-
-
-
-
-            const newTeam =
-                await res.json();
-
-
-
-
-            setTeams(prev=>[
-
-                ...prev,
-
-                newTeam
-
-            ]);
-
-
-
-            setShowCreate(false);
-
-
-
-        }catch(error){
-
-
-            console.error(
-                error
-            );
-
-
-            setError(
-                error.message
-            );
-
-
-        }
-
-
-    }
-
-
-
-
-
-
-
+    const {loading ,createTeam,loadTeams,invitations,teams,error}= useContext(TeamContext);
+    console.log(teams);
 
     if(loading){
 
@@ -373,6 +186,7 @@ function TeamsContent(){
                 teams={teams}
 
             />
+            <InvitationPanel invitations={invitations}/>
 
 
 

@@ -1,4 +1,4 @@
-import { Calendar, CalendarDays, CalendarRange, X, Tags ,Home,HomeIcon,Map} from "lucide-react";
+import { Calendar, CalendarDays, CalendarRange, X, Tags ,Home,HomeIcon,Map, UsersRound} from "lucide-react";
 import { useContext } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -21,6 +21,7 @@ export function Sidebar() {
     { to: "/dashboard/evaluation", name: t("sidebar.sections.evaluation"), icon: CalendarRange },
     { to: "/dashboard/categories", name: t("sidebar.sections.categories"), icon: Tags },
     { to: "/dashboard/plans", name: t("sidebar.sections.plans"), icon: Map },
+    { to: "/dashboard/teams", name: 'Teams', icon: UsersRound },
   ];
 
   const { isSidebarOpen, setIsSidebarOpen } = useContext(SidebarContext);

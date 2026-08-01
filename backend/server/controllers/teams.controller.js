@@ -1,4 +1,4 @@
-import { getUserByEmail } from "../helpers/teams.helper.js";
+import { getInvitationByToken, getUserByEmail } from "../helpers/teams.helper.js";
 import {
   createTeam,
   getTeamsByUser,
@@ -12,6 +12,7 @@ import {
   getTeamsBootstrap
 
 } from "../services/teams.service.js";
+import { getProfile } from "./users.controller.js";
 
 
 
@@ -455,7 +456,7 @@ export async function inviteMember(req,res){
           teamId,
           (await getTeamById(teamId)).name, 
           user.userId,
-          (await getUserByEmail(email)).id,
+          user?.name,
           email
         );
 
@@ -708,6 +709,53 @@ export async function getUserInvitationsController(req,res){
 
 
 
+export async function getInvitationByTokenCrtl(req,res){
+
+
+    try{
+
+
+        const userId =
+            req.user.userId;
+        const {token} = req.params; 
+
+
+
+        const invitation =
+            await getInvitationByToken(token);
+
+
+
+        return res.json(
+            invitation
+        );
+
+
+
+    }catch(error){
+
+
+        console.error(
+            "GET INVITATIONS ERROR:",
+            error
+        );
+
+
+
+        return res.status(500).json({
+
+            error:
+                "Server error"
+
+        });
+
+    }
+
+}
+
+
+
+
 
 
 export async function getTeamsBootstrapCrtl(req,res){
@@ -737,6 +785,8 @@ export async function getTeamsBootstrapCrtl(req,res){
 
         const data =
             await getTeamsBootstrap(userId);
+
+        console.log("data : ",  data);
 
 
 

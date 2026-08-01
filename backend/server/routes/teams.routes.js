@@ -11,13 +11,15 @@ import {
   inviteMember, 
   acceptInvitationController,
   getUserInvitationsController,
-  getTeamsBootstrapCrtl
+  getTeamsBootstrapCrtl,
+  getInvitationByTokenCrtl
 
 } from "../controllers/teams.controller.js";
 // import { getTeamTasks } from "../controllers/teamTasks.controller.js";
 
 
 import { requireAuth } from "../middleware/checkAuth.js";
+import { getInvitationByToken } from "../helpers/teams.helper.js";
 
 
 
@@ -46,6 +48,13 @@ TeamsRoutes.get(
 
 
 // get single team
+TeamsRoutes.get(
+
+    "/bootstrap",
+    requireAuth,
+    getTeamsBootstrapCrtl
+
+);
 
 TeamsRoutes.get(
   "/:id",
@@ -85,14 +94,21 @@ TeamsRoutes.get(
 
 TeamsRoutes.get(
 
-    "/teams/invitations",
+    "/invitations",
     requireAuth,
     getUserInvitationsController
 
 );
+TeamsRoutes.get(
+
+    "/invitations/:token",
+    requireAuth,
+    getInvitationByTokenCrtl
+
+);
 
 TeamsRoutes.post(
-  "/:teamId/invitations",
+  "/team/:teamId/invitations",
   requireAuth, 
   inviteMember
 )
@@ -105,13 +121,7 @@ TeamsRoutes.post(
 
 );
 
-TeamsRoutes.get(
 
-    "/teams/bootstrap",
-    requireAuth,
-    getTeamsBootstrapCrtl
-
-);
 
 
 

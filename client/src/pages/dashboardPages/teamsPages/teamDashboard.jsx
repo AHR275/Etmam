@@ -1,7 +1,8 @@
 import {
     useEffect,
     useMemo,
-    useState
+    useState,
+    useContext
 } from "react";
 
 
@@ -33,131 +34,10 @@ export default function TeamDashboard(){
 
 
 
-    const [team,setTeam] =
-        useState(null);
+   const {loadTeam,loading,error } = useContext(TeamContext)
 
 
-    const [loading,setLoading] =
-        useState(true);
 
-
-    const [error,setError] =
-        useState(null);
-
-
-
-
-
-    async function loadTeam(){
-
-
-        try{
-
-
-            setLoading(true);
-
-
-
-            const response =
-                await fetch(
-
-                    `${SERVER_URL}/teams/${id}`,
-
-                    {
-                        credentials:"include"
-                    }
-
-                );
-
-
-
-            if(!response.ok){
-
-                throw new Error(
-                    "Failed to load team"
-                );
-
-            }
-
-
-
-            const data =
-                await response.json();
-
-
-
-            setTeam(
-                data.team
-            );
-
-
-        }catch(error){
-
-
-            setError(
-                error.message
-            );
-
-
-        }finally{
-
-
-            setLoading(false);
-
-        }
-
-
-    }
-
-
-
-
-
-
-    async function inviteMember(email){
-
-
-        const response =
-            await fetch(
-
-                `${SERVER_URL}/teams/${id}/invitations`,
-
-                {
-
-                    method:"POST",
-
-                    credentials:"include",
-
-                    headers:{
-                        "Content-Type":
-                            "application/json"
-                    },
-
-                    body:
-                        JSON.stringify({
-                            email
-                        })
-
-                }
-
-            );
-
-
-
-
-        if(!response.ok){
-
-            throw new Error(
-                "Failed to send invitation"
-            );
-
-        }
-
-
-
-        return await response.json();
-
-    }
 
 
 
@@ -169,56 +49,12 @@ export default function TeamDashboard(){
 
         if(id){
 
-            loadTeam();
+            loadTeam(id);
 
         }
 
 
     },[id]);
-
-
-
-
-
-
-
-    const teamCtx =
-        useMemo(()=>({
-
-
-            team,
-
-
-            setTeam,
-
-
-            loading,
-
-
-            error,
-
-
-
-            refreshTeam:
-                loadTeam,
-
-
-
-            inviteMember
-
-
-
-        }),[
-
-            team,
-            loading,
-            error
-
-        ]);
-
-
-
-
 
 
     if(loading){
@@ -248,11 +84,11 @@ export default function TeamDashboard(){
 
     return (
 
-        <TeamContext.Provider value={teamCtx}>
+        
 
             <TeamLayout/>
 
-        </TeamContext.Provider>
+       
 
     );
 
