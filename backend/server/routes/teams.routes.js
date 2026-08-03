@@ -3,27 +3,43 @@ import express from "express";
 import {
 
   createTeamController,
-  getTeams,
-  getTeamTasks,
-  getTeam,
   updateTeamController,
   deleteTeamController, 
+
+  getTeams,
+  getTeam,
+  getTeamsBootstrapCrtl,
+  getTeamDashboardController,
+
   inviteMember, 
   acceptInvitationController,
   getUserInvitationsController,
-  getTeamsBootstrapCrtl,
-  getInvitationByTokenCrtl
+  getInvitationByTokenCrtl, 
+  
+  updateMemberLabelController, 
+  getTeamMembersController, 
+  removeTeamMemberController, 
+  updateMemberRoleController, 
+  updateMemberLabelController, 
+  leaveTeamController,
 
-} from "../controllers/teams.controller.js";
+  getTeamTasks, 
+  assignTaskController, 
+  updateAssignmentStatusController, 
+  removeTaskAssignmentController,
+  
+} from "../controllers/teams/team_index.js";
 // import { getTeamTasks } from "../controllers/teamTasks.controller.js";
 
 
 import { requireAuth } from "../middleware/checkAuth.js";
 import { getInvitationByToken } from "../helpers/teams.helper.js";
+import { requireTeamRole } from "../middleware/permisson.middleware.js";
 
 
 
-const TeamsRoutes = express.Router();
+
+const TeamsRoutes = express.TeamsRoutes();
 
 
 
@@ -47,7 +63,7 @@ TeamsRoutes.get(
 
 
 
-// get single team
+
 TeamsRoutes.get(
 
     "/bootstrap",
@@ -59,7 +75,7 @@ TeamsRoutes.get(
 TeamsRoutes.get(
   "/:id",
   requireAuth,
-  getTeam
+  getTeamDashboardController
 );
 
 
@@ -67,7 +83,7 @@ TeamsRoutes.get(
 // update
 
 TeamsRoutes.patch(
-  "/:id",
+  "team/:id",
   requireAuth,
   updateTeamController
 );
@@ -77,18 +93,13 @@ TeamsRoutes.patch(
 // soft delete
 
 TeamsRoutes.delete(
-  "/:id",
+  "team/:id",
   requireAuth,
   deleteTeamController
 );
 
 
-// get tasks 
-TeamsRoutes.get(
-    "/:teamId/tasks",
-    requireAuth,
-    getTeamTasks
-);
+
 
 
 
@@ -119,6 +130,74 @@ TeamsRoutes.post(
     requireAuth,
     acceptInvitationController
 
+);
+
+
+
+TeamsRoutes.get(
+    "/team/:teamId/members",
+    requireAuth,
+    getTeamMembersController
+);
+
+
+TeamsRoutes.delete(
+    "/team/:teamId/members/:userId",
+    requireAuth,
+    requireTeamRole,
+    removeTeamMemberController
+);
+
+
+TeamsRoutes.patch(
+    "/team/:teamId/members/:userId/role",
+    requireAuth,
+    requireTeamRole,
+    updateMemberRoleController
+);
+
+
+TeamsRoutes.patch(
+    "/team/:teamId/members/:userId/label",
+    requireAuth,
+    requireTeamRole(['leader','co-leader']),
+    updateMemberLabelController
+);
+
+
+TeamsRoutes.delete(
+    "/team/:teamId/members/me",
+    requireAuth,
+    leaveTeamController
+);
+
+
+// get tasks 
+TeamsRoutes.get(
+    "/team/:teamId/tasks",
+    requireAuth,
+    getTeamTasks
+);
+
+
+TeamsRoutes.post(
+    "/team/:teamId/tasks/assign",
+    requireAuth,
+    assignTaskController
+);
+
+
+TeamsRoutes.patch(
+    "/team/task-assignments/:assignmentId",
+    requireAuth,
+    updateAssignmentStatusController
+);
+
+
+TeamsRoutes.delete(
+    "/teams/task-assignments/:assignmentId",
+    requireAuth,
+    removeTaskAssignmentController
 );
 
 
