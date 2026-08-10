@@ -34,27 +34,27 @@ export default function TeamDashboard(){
 
 
 
-   const {loadTeam,loading,error } = useContext(TeamContext)
+   const {loadTeam,loading,error,team } = useContext(TeamContext);
+    
 
 
 
 
 
 
+useEffect(() => {
 
+    async function load(){
 
-
-    useEffect(()=>{
-
-
-        if(id){
-
-            loadTeam(id);
-
+        if(id && !team){
+            await loadTeam(id);
         }
 
+    }
 
-    },[id]);
+    load();
+
+}, [id]);
 
 
     if(loading){

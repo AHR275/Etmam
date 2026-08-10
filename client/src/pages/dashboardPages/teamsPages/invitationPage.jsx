@@ -37,16 +37,20 @@ export default function InvitationPage(){
 
 
 
-
     useEffect(()=>{
 
+        console.log("invi : ", invitation , "\n token : ", token)
+        async function load(){
 
-        if(token){
+            if(token && invitation.token !== token ){
 
-            loadInvitation(token);
+                await loadInvitation(token);
+
+            }
 
         }
 
+        load();
 
     },[token]);
 
@@ -144,13 +148,13 @@ export default function InvitationPage(){
                 <p>
 
                     <b>
-                        {invitation.inviter.name}
+                        {invitation.inviter?.name}
                     </b>
 
                     {" invited you to join "}
 
                     <b>
-                        {invitation.team.name}
+                        {invitation.team?.name}
                     </b>
 
                 </p>
@@ -160,7 +164,7 @@ export default function InvitationPage(){
 
 
                 {
-                    invitation.team.description && (
+                    invitation.team?.description && (
 
                         <p
                             className="
@@ -169,7 +173,7 @@ export default function InvitationPage(){
                             "
                         >
 
-                            {invitation.team.description}
+                            {invitation.team?.description}
 
                         </p>
 

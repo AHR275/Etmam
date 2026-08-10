@@ -1,10 +1,15 @@
 import { useContext, useState } from "react";
 import { TaskCard } from "./task-card";
-import { TaskListContext } from "../../contexts/dashboardContexts";
+import { TaskListContext, TasksContext } from "../../contexts/dashboardContexts";
 import { ConfirmActionDialog } from "../baseComps/confirm-actions-dialog";
 
 export function TaskList({ tasks = [], selectedDate }) {
-  const { openAddTaskDialog,deleteTask , openEditTaskDialog } = useContext(TaskListContext);
+  const ctx = useContext(TasksContext);
+  const taskHandles = ctx?.categories?.tasks?.handles; 
+  const {  openAddDialog , openEditDialog} = taskHandles; 
+  const deleteTask = taskHandles?.delete; 
+
+
 
 
 
@@ -18,7 +23,7 @@ export function TaskList({ tasks = [], selectedDate }) {
         <div className="text-center py-12 text-muted-foreground bg-card border border-border rounded-lg">
           <p>No tasks in this section yet.</p>
           <button
-            onClick={openAddTaskDialog}
+            onClick={openAddDialog}
             className="mt-4 text-primary hover:underline"
           >
             Add your first task
@@ -31,12 +36,9 @@ export function TaskList({ tasks = [], selectedDate }) {
             task={task}
             selectedDate={selectedDate}
             onDelete={() =>
-              setDeleteState({
-                open: true,
-                item: task,
-              })
+              deleteTask(task)
             }
-            openEditTaskDialog={openEditTaskDialog}
+            openEditTaskDialog={openEditDialog}
           />
         ))
       )}

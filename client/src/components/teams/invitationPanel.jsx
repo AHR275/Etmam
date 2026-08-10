@@ -1,4 +1,6 @@
+import { useContext } from "react";
 import { useNavigate } from "react-router-dom";
+import { TeamContext } from "../../contexts/TeamContext";
 export default function InvitationPanel({
 
     invitations
@@ -8,6 +10,8 @@ export default function InvitationPanel({
 
     const navigate =
         useNavigate();
+
+    const {setInvitation}= useContext(TeamContext);
 
 
 
@@ -58,7 +62,7 @@ export default function InvitationPanel({
                         key={invitation.id}
 
                         onClick={()=>{
-
+                            setInvitation(invitation);
                             navigate(
                                 `/dashboard/teams/invitations/${invitation.token}`
                             );

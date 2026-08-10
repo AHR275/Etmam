@@ -217,8 +217,8 @@ export function TodayCalendarSection({
                           key={`all-day-${dateStr}-${task.id}`}
                           task={task}
                           occurrenceDate={dateStr}
-                          categoryColor={categoryColorMap[task.category_id]}
-                          categoryName={categoryNameMap[task.category_id]}
+                          categoryColor={categoryColorMap[task.category.id]}
+                          categoryName={categoryNameMap[task.category.id]}
                           compact
                           selected={task.id === selectedTaskId}
                           dragging={movingTaskId === task.id}
@@ -320,8 +320,8 @@ export function TodayCalendarSection({
                           <CalendarTaskCard
                             task={task}
                             occurrenceDate={dateStr}
-                            categoryColor={categoryColorMap[task.category_id]}
-                            categoryName={categoryNameMap[task.category_id]}
+                            categoryColor={categoryColorMap[task.category.id]}
+                            categoryName={categoryNameMap[task.category.id]}
                             compact={layout.height < 110}
                             selected={task.id === selectedTaskId}
                             dragging={movingTaskId === task.id}

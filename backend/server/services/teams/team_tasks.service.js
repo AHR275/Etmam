@@ -1,5 +1,4 @@
 import pool from "../../../shared/databases/db.js";
-
 export async function getTasksByTeam(teamId){
 
 
@@ -10,32 +9,103 @@ export async function getTasksByTeam(teamId){
 
             t.*,
 
-            ta.assigned_by,
-            ta.assigned_to,
-            ta.status AS assignment_status,
 
-            u.name AS assigned_to_name
+            json_build_object(
+                'id',
+                c.id,
+
+                'color',
+                c.color
+
+            ) AS category,
 
 
-        FROM task_assignments ta
+
+            json_build_object(
+
+                'type',
+                'team',
+
+                'id',
+                tm.id,
+
+                'name',
+                tm.name,
+
+                'assignment',
+                json_build_object(
+
+                    'assignedTo',
+                    json_build_object(
+                        'id',
+                        assigned_user.id,
+
+                        'name',
+                        assigned_user.name,
+
+                        'avatar_url',
+                        assigned_user.avatar_url
+                    ),
+
+
+                    'assignedBy',
+                    json_build_object(
+                        'id',
+                        assigned_by_user.id,
+
+                        'name',
+                        assigned_by_user.name
+                    ),
+
+
+                    'status',
+                    tt.status
+                )
+
+            ) AS scope
+
+
+
+        FROM task_assignments tt
+
 
 
         JOIN tasks t
 
-            ON t.id = ta.task_id
+            ON t.id = tt.task_id
 
 
-        LEFT JOIN users u
 
-            ON u.id = ta.assigned_to
+        LEFT JOIN categories c
 
-
-        WHERE ta.team_id = $1
-
-        AND ta.is_active = true
+            ON c.id = t.category_id
 
 
-        ORDER BY ta.assigned_at DESC
+
+        LEFT JOIN teams tm
+
+            ON tm.id = tt.team_id
+
+
+
+        LEFT JOIN users assigned_user
+
+            ON assigned_user.id = tt.assigned_to
+
+
+
+  LEFT JOIN users assigned_by_user
+    ON assigned_by_user.id = tt.assigned_by 
+
+
+
+        WHERE tt.team_id = $1
+
+        AND tt.is_active = true
+
+
+
+        ORDER BY tt.assigned_at DESC
 
         `,
 

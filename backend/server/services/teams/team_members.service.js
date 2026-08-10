@@ -1,4 +1,4 @@
-import pool from "../../shared/databases/db.js";
+import pool from "../../../shared/databases/db.js";
 
 
 // =====================================
@@ -170,7 +170,8 @@ export async function updateMemberRole({
 
 }){
 
-
+    if(role === "co-leader")
+        role="co_leader";
     const result =
         await pool.query(
 
@@ -197,7 +198,7 @@ export async function updateMemberRole({
         ]
 
     );
-
+    console.log("all done : " , result.rows[0]);
 
     return result.rows[0] ?? null;
 

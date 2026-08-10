@@ -6,7 +6,7 @@ import {
   getTaskStatusRecordForDate,
   isValidTaskStatus,
   normalizeTaskStatusHistory,
-} from "../services/taskStatus.service.js";
+} from "../helpers/tasks.helper.js";
 
 async function getOwnedTask(taskId, userId) {
   const result = await pool.query(

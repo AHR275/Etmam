@@ -13,7 +13,7 @@ function isAuthFlowRequest(req) {
 
 export const oneMinuteLimiter = rateLimit({
   windowMs: 1 * 60 * 1000, // 1 minute
-  max: 10, // max 10 requests per IP per minute
+  max: 20, // max 10 requests per IP per minute
   skip: (req) => req.method === "OPTIONS" || isAuthFlowRequest(req),
   message: {
     ok: false,

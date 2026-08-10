@@ -28,7 +28,10 @@ export async function getTeamsBootstrapCrtl(req,res){
         const data =
             await getTeamsBootstrap(userId);
 
-        console.log("data : ",  data);
+        console.log(
+    "data:",
+    JSON.stringify(data, null, 2)
+);
 
 
 

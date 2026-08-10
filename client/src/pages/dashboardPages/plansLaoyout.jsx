@@ -112,6 +112,11 @@ export default function PlanLayout() {
 
   const dashboardCtx = useContext(TasksContext); // Assuming this is available
   const dashboardConfirmDialog = dashboardCtx?.dialogs?.confirm?.open;
+  const subTaskHanddles = dashboardCtx?.categories?.tasks?.subTasks?.handles; 
+  const taskAttachments = dashboardCtx?.categories?.tasks?.attachments;
+  const categoryHandles = dashboardCtx?.categories?.handles; 
+
+
   
   // ... rest of your state and functions
   
@@ -579,12 +584,16 @@ export default function PlanLayout() {
     async (task) => {
       try {
         const payload = { ...task };
+        payload.scope = { 
+          type : 'plan', 
+          id: planId, 
+        }
 
         if (payload.due_at) {
           payload.due_at = new Date(payload.due_at).toISOString();
         }
 
-        const res = await fetch(`${SERVER_URL}/plans/${planId}/tasks`, {
+        const res = await fetch(`${SERVER_URL}/tasks`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
@@ -619,7 +628,7 @@ export default function PlanLayout() {
           payload.due_at = new Date(payload.due_at).toISOString();
         }
 
-        const res = await fetch(`${SERVER_URL}/plans/${planId}/tasks?id=${task.id}`, {
+        const res = await fetch(`${SERVER_URL}/tasks/${task.id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
@@ -648,7 +657,7 @@ export default function PlanLayout() {
   const deletePlanTask = useCallback(
     async (task) => {
       try {
-        const res = await fetch(`${SERVER_URL}/plans/${planId}/tasks?id=${task.id}`, {
+        const res = await fetch(`${SERVER_URL}/tasks/${task.id}`, {
           method: "DELETE",
           credentials: "include",
         });
@@ -1195,15 +1204,7 @@ export default function PlanLayout() {
           isOpen: isCategoryDialogOpen,
           setIsOpen: setIsCategoryDialogOpen,
         },
-        handles: {
-          openAddDialog: openAddCategoryDialog,
-          openEditDialog: openEditCategoryDialog,
-          closeDialog: closeCategoryDialog,
-          add: addCategory,
-          edit: editCategory,
-          delete: deleteCategory,
-          refresh: fetchPlan,
-        },
+        handles: categoryHandles,
         tasks: {
           values: {
             items: tasks,
@@ -1227,17 +1228,10 @@ export default function PlanLayout() {
             edit: editPlanTask,
             delete: deletePlanTask,
             refresh: fetchPlan,
-            attachments: {
-              attachFile: attachFileToPlanTask,
-              deleteFile: deleteFileFromPlanTask,
-            },
+            attachments: taskAttachments,
           },
           subTasks: {
-            handles: {
-              add: addPlanSubTask,
-              edit: editPlanSubTask,
-              delete: deletePlanSubTask,
-            },
+            handles: subTaskHanddles,
           },
         },
       },

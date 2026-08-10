@@ -405,6 +405,8 @@ export default function Dashboard() {
       setDialogLoading(true);
       const payload = { ...task };
       if (payload.due_at) payload.due_at = new Date(payload.due_at).toISOString();
+      if(payload.scope===undefined)
+        payload.scope={type:'personal'};
       const res = await fetch(`${SERVER_URL}/tasks`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -420,6 +422,7 @@ export default function Dashboard() {
       if (data?.task) setTasks((prev) => [data.task, ...prev]);
       else await loadTasksOnly(user?.id);
       notify(t("alerts.success"), t("alerts.taskCreated"), "success");
+      return data?.task?.id 
     } catch (err) {
       console.error(err);
       notify(t("alerts.error"), t("alerts.failedToCreateTask"), "error");
@@ -436,7 +439,7 @@ export default function Dashboard() {
     setTasks((prev) => prev.map((item) => (item.id === id ? { ...item, ...payload } : item)));
     try {
       setDialogLoading(true);
-      const res = await fetch(`${SERVER_URL}/tasks?id=${id}`, {
+      const res = await fetch(`${SERVER_URL}/tasks/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -467,7 +470,7 @@ export default function Dashboard() {
     setTasks((prev) => prev.filter((item) => item.id !== id));
     try {
       setConfirmLoading(true);
-      const res = await fetch(`${SERVER_URL}/tasks?id=${id}`, {
+      const res = await fetch(`${SERVER_URL}/tasks/${id}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

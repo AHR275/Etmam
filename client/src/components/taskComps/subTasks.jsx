@@ -1,13 +1,19 @@
 import { useContext, useState } from "react";
-import {  TaskListContext } from "../../contexts/dashboardContexts";
+import {  TaskListContext, TasksContext } from "../../contexts/dashboardContexts";
 import { Circle, CheckCircle2, Edit,Plus ,Trash2, Edit2 ,XCircle  } from "lucide-react";
+import Dashboard from "../../pages/dashboard";
 
 
 
 
 export default function SubTasks({subTasks,selectedDate,task_id}){
-    const {toggleSubComplete ,handleAddSubTask,
-      handleDeleteSubTask ,handleEditSubTask }=useContext(TaskListContext)
+  const subTaskHandles = useContext(TasksContext).categories?.tasks?.subTasks?.handles; 
+    // const {toggleSubComplete:toggleComplete ,handleAddSubTask: add ,
+    //    }=subTaskHandles;
+      const toggleSubComplete = subTaskHandles.toggleComplete;
+      const handleAddSubTask = subTaskHandles.add ; 
+      const handleDeleteSubTask= subTaskHandles.delete; 
+      const handleEditSubTask = subTaskHandles.edit; 
 
     const [title,setTitle]=useState('');
     // const [description,setDescription]=useState('');

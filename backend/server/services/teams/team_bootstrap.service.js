@@ -1,5 +1,5 @@
 import { getTeamsByUser , getTeamById} from "./team.service.js";
-import { getUserInvitations } from "./team_invitations.service";
+import { getUserInvitations } from "./team_invitations.service.js";
 import { getTeamMembers } from "./team_members.service.js";
 import { getTasksByTeam } from "./team_tasks.service.js";
 

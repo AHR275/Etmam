@@ -6,6 +6,8 @@ import { useMemo,useContext,useState,useEffect } from "react";
 
 import { TeamContext } from "../../../contexts/TeamContext";
 import { SERVER_URL } from "../../../middleware/config";
+import { TasksContext } from "../../../contexts/dashboardContexts";
+
 
 
 export default function TeamsLayout(){
@@ -22,6 +24,11 @@ export default function TeamsLayout(){
     
         const [error,setError] = useState(null);
         const [accepting,setAccepting] = useState(false);
+
+
+        const taskCtx = useContext(TasksContext);
+        const user = taskCtx?.app; 
+        const taskHandles = taskCtx?.categories?.tasks?.handles; 
     
         const navigate = useNavigate();
     
@@ -78,7 +85,7 @@ export default function TeamsLayout(){
             setInvitations(
                 data.invitations
             );
-            console.log("invitations : ", data.invitations);
+
     
     
     
@@ -223,7 +230,7 @@ export default function TeamsLayout(){
                     const response =
                         await fetch(
         
-                            `${SERVER_URL}/teams/${id}`,
+                            `${SERVER_URL}/teams/team/${id}`,
         
                             {
                                 credentials:"include"
@@ -246,7 +253,7 @@ export default function TeamsLayout(){
                     const data =
                         await response.json();
         
-        
+                   
         
                     setTeam(
                         data.team
@@ -323,22 +330,7 @@ export default function TeamsLayout(){
         
         
         
-        
-        
-        
-           
-        
-        
-        
-        
-        
-        
-        
-    
-    
-    
-    
-    
+  
     
     
         async function loadInvitation(token){
@@ -408,10 +400,7 @@ export default function TeamsLayout(){
     
         }
     
-    
-    
-    
-    
+
     
     
         async function acceptInvitation(token){
@@ -461,7 +450,7 @@ export default function TeamsLayout(){
     
     
                 navigate(
-                    `/dashboard/teams/team/${data.teamId}`
+                    `/dashboard/teams/${data.id}`
                 );
     
     
@@ -486,10 +475,575 @@ export default function TeamsLayout(){
     
     
         }
+
+
+// =======================
+// MEMBER MANAGEMENT
+// =======================
+
+
+async function removeMember(userId){
+
+    try{
+
+        const response =
+            await fetch(
+
+                `${SERVER_URL}/teams/team/${team.id}/members/${userId}`,
+
+                {
+                    method:"DELETE",
+
+                    credentials:"include"
+                }
+
+            );
+
+
+
+        if(!response.ok){
+
+            const data =
+                await response.json();
+
+
+            throw new Error(
+                data.error ||
+                "Failed to remove member"
+            );
+
+        }
+
+
+
+        setTeam(prev=>({
+
+            ...prev,
+
+            members:
+                prev.members.filter(
+                    member =>
+                        member.id !== userId
+                )
+
+        }));
+
+
+        return true;
+
+
+
+    }catch(error){
+
+        console.error(
+            "REMOVE MEMBER ERROR:",
+            error
+        );
+
+
+        throw error;
+
+    }
+
+}
+
+
+
+
+
+
+async function updateMemberRole(
+
+    userId,
+
+    role
+
+){
+
+
+    try{
+
+
+        const response =
+            await fetch(
+
+                `${SERVER_URL}/teams/team/${team.id}/members/${userId}/role`,
+
+                {
+
+                    method:"PATCH",
+
+                    credentials:"include",
+
+                    headers:{
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+
+                    body:
+                        JSON.stringify({
+
+                            role
+
+                        })
+
+                }
+
+            );
+
+
+
+
+        if(!response.ok){
+
+
+            const data =
+                await response.json();
+
+
+            
+            throw new Error(
+
+                data.error ||
+                "Failed to update role"
+
+            );
+
+
+        }
+
+
+
+
+
+        const updatedMember =
+            await response.json();
+
+
+
+
+
+        setTeam(prev=>({
+
+
+            ...prev,
+
+
+            members:
+
+                prev.members.map(member=>
+
+                    member.id === userId
+
+                    ?
+
+                    {
+
+                        ...member,
+
+                        role:
+                            updatedMember.role
+
+                    }
+
+                    :
+
+                    member
+
+                )
+
+        }));
+
+
+
+
+        return updatedMember;
+
+
+
+
+    }catch(error){
+
+
+        console.error(
+
+            "UPDATE MEMBER ROLE ERROR:",
+            error
+
+        );
+
+
+        throw error;
+
+
+    }
+
+
+}
+
+
+
+
+
+
+
+
+async function updateMemberLabel(
+
+    userId,
+
+    label
+
+){
+
+
+    try{
+
+
+        const response =
+            await fetch(
+
+                `${SERVER_URL}/teams/team/${team.id}/members/${userId}/label`,
+
+                {
+
+                    method:"PATCH",
+
+                    credentials:"include",
+
+                    headers:{
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+
+                    body:
+                        JSON.stringify({
+
+                            label
+
+                        })
+
+                }
+
+            );
+
+
+
+
+
+        if(!response.ok){
+
+
+            const data =
+                await response.json();
+
+
+            throw new Error(
+
+                data.error ||
+                "Failed to update label"
+
+            );
+
+
+        }
+
+
+
+
+        const updatedMember =
+            await response.json();
+
+
+
+
+
+        setTeam(prev=>({
+
+
+            ...prev,
+
+
+            members:
+
+                prev.members.map(member=>
+
+                    member.id === userId
+
+                    ?
+
+                    {
+
+                        ...member,
+
+                        label:
+                            updatedMember.label
+
+                    }
+
+                    :
+
+                    member
+
+                )
+
+        }));
+
+
+
+
+        return updatedMember;
+
+
+
+
+    }catch(error){
+
+
+        console.error(
+
+            "UPDATE MEMBER LABEL ERROR:",
+            error
+
+        );
+
+
+        throw error;
+
+
+    }
+
+
+}
+
     
+async function loadTeamTasks(teamId){
+
+    try{
+
+        const response =
+            await fetch(
+                `${SERVER_URL}/teams/team/${teamId}/tasks`,
+                {
+                    credentials:"include"
+                }
+            );
+
+
+        if(!response.ok){
+
+            throw new Error(
+                "Failed to load tasks"
+            );
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        setTeam(prev=>({
+
+            ...prev,
+
+            tasks:data
+
+        }));
+
+
+    }catch(error){
+
+        console.error(error);
+
+        setError(error.message);
+
+    }
+
+}
+
+async function assignTask({
+    teamId,
+    taskId,
+    assignedTo
+}){
+
+
+    const response =
+        await fetch(
+
+            `${SERVER_URL}/teams/team/${teamId}/tasks/assign`,
+
+            {
+
+                method:"POST",
+
+                credentials:"include",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                body:JSON.stringify({
+
+                    taskId,
+
+                    assignedTo
+
+                })
+
+            }
+
+        );
+
+
+
+    if(!response.ok){
+
+        throw new Error(
+            "Failed to assign task"
+        );
+
+    }
+
+
+
+    await loadTeamTasks(teamId);
+
+}
+
+
+async function updateAssignmentStatus(
+    assignmentId,
+    status
+){
+
+    try{
+
+        const response =
+            await fetch(
+
+                `${SERVER_URL}/teams/team/task-assignments/${assignmentId}`,
+
+                {
+                    method:"PATCH",
+
+                    credentials:"include",
+
+                    headers:{
+                        "Content-Type":"application/json"
+                    },
+
+                    body:JSON.stringify({
+                        status
+                    })
+
+                }
+
+            );
+
+
+
+        if(!response.ok){
+
+            const data =
+                await response.json();
+
+            throw new Error(
+                data.error ||
+                "Failed to update assignment status"
+            );
+
+        }
+
+
+
+        const data =
+            await response.json();
+
+
+
+        return data;
+
+
+    }catch(error){
+
+        console.error(
+            "UPDATE ASSIGNMENT ERROR:",
+            error
+        );
+
+        throw error;
+
+    }
+
+}
     
-    
-    
+
+async function removeTaskAssignment(
+    assignmentId
+){
+
+    try{
+
+
+        const response =
+            await fetch(
+
+                `${SERVER_URL}/teams/team/task-assignments/${assignmentId}`,
+
+                {
+                    method:"DELETE",
+
+                    credentials:"include"
+                }
+
+            );
+
+
+
+        if(!response.ok){
+
+            const data =
+                await response.json();
+
+
+            throw new Error(
+                data.error ||
+                "Failed to remove assignment"
+            );
+
+        }
+
+
+
+        const data =
+            await response.json();
+
+
+
+        return data;
+
+
+    }catch(error){
+
+        console.error(
+            "REMOVE ASSIGNMENT ERROR:",
+            error
+        );
+
+
+        throw error;
+
+    }
+
+}
     
     
     
@@ -501,22 +1055,39 @@ export default function TeamsLayout(){
                     invitations,
                     loading,
                     error,
+                    user, 
                
                     setLoading,
                     setError, 
                     setTeam,
                     loadTeam,
                     loadTeams,
+                    createTeam,
+
                     inviteMember,
                     acceptInvitation,
                     loadInvitation, 
-                    createTeam
+                    setInvitation, 
+
+                    // member management 
+                    removeMember, 
+                    updateMemberLabel, 
+                    updateMemberRole, 
+
+                    // task assignment 
+                    loadTeamTasks, 
+                    assignTask,
+                    updateAssignmentStatus,
+                    removeTaskAssignment, 
+
+                    taskHandles, 
         
         
         
                 }),[
         
-                    
+                    team,
+                    teams, 
                     loading,
                     error
         

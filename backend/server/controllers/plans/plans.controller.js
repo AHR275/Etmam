@@ -1,6 +1,10 @@
 
 import pool from "../../../shared/databases/db.js";
 import {asText ,isUuid,getOwnedPlan,getPatchAssignments} from "../../helpers/plans.helper.js"
+import { 
+  hydrateSingleTask, hydrateTasks
+
+} from "../../helpers/tasks.helper.js";
 export async function createPlan(req, res) {
   const client = await pool.connect();
 
@@ -77,6 +81,7 @@ export async function getPlans(req, res) {
     client.release();
   }
 }
+
 export async function getPlanById(req, res) {
   const client = await pool.connect();
 
@@ -85,181 +90,126 @@ export async function getPlanById(req, res) {
     const { planId } = req.params;
 
     if (!userId) {
-      return res.status(401).json({ ok: false, error: "Unauthorized" });
+      return res.status(401).json({
+        ok: false,
+        error: "Unauthorized",
+      });
     }
 
     if (!isUuid(planId)) {
-      return res.status(400).json({ ok: false, error: "Invalid planId" });
+      return res.status(400).json({
+        ok: false,
+        error: "Invalid planId",
+      });
     }
 
-    const plan = await getOwnedPlan(client, planId, userId);
+
+    const plan = await getOwnedPlan(
+      client,
+      planId,
+      userId
+    );
+
 
     if (!plan) {
-      return res.status(404).json({ ok: false, error: "Plan not found" });
+      return res.status(404).json({
+        ok: false,
+        error: "Plan not found",
+      });
     }
+
 
     const [
       notesResult,
       tasksResult,
-      subTasksResult,
       categoriesResult,
-      attachmentsResult,
-      taskCompletionsResult,
-      subTaskCompletionsResult,
-    ] =
-      await Promise.all([
-        client.query(
-          `
-          SELECT *
-          FROM plan_notes
-          WHERE plan_id = $1
-          ORDER BY created_at ASC
-          `,
-          [planId]
-        ),
-        client.query(
-          `
-          SELECT *
-          FROM plan_tasks
-          WHERE plan_id = $1
-          ORDER BY position ASC, created_at ASC
-          `,
-          [planId]
-        ),
-        client.query(
-          `
-          SELECT pst.*
-          FROM plan_sub_tasks pst
-          JOIN plan_tasks pt ON pt.id = pst.plan_task_id
-          WHERE pt.plan_id = $1
-          ORDER BY pst.created_at ASC
-          `,
-          [planId]
-        ),
-        client.query(
-          `
-          SELECT *
-          FROM plan_categories
-          WHERE plan_id = $1
-          ORDER BY created_at ASC
-          `,
-          [planId]
-        ),
-        client.query(
-          `
-          SELECT
-            ptf.id,
-            ptf.plan_task_id,
-            ptf.object_key,
-            ptf.file_name,
-            ptf.mime_type,
-            ptf.file_size,
-            ptf.public_url,
-            ptf.created_at
-          FROM plan_tasks_files ptf
-          JOIN plan_tasks pt ON pt.id = ptf.plan_task_id
-          WHERE pt.plan_id = $1
-          ORDER BY ptf.created_at ASC
-          `,
-          [planId]
-        ),
-        client.query(
-          `
-          SELECT
-            ptc.task_id,
-            ptc.completed_on::text AS completed_on,
-            ptc.completed_at
-          FROM plan_task_completions ptc
-          JOIN plan_tasks pt ON pt.id = ptc.task_id
-          WHERE pt.plan_id = $1
-          ORDER BY ptc.completed_on ASC
-          `,
-          [planId]
-        ),
-        client.query(
-          `
-          SELECT
-            pstc.sub_task_id,
-            pstc.completed_on::text AS completed_on,
-            pstc.completed_at
-          FROM plan_sub_task_completions pstc
-          JOIN plan_sub_tasks pst ON pst.id = pstc.sub_task_id
-          JOIN plan_tasks pt ON pt.id = pst.plan_task_id
-          WHERE pt.plan_id = $1
-          ORDER BY pstc.completed_on ASC
-          `,
-          [planId]
-        ),
-      ]);
+    ] = await Promise.all([
 
-    const taskCompletionsByTaskId = new Map();
-    for (const row of taskCompletionsResult.rows) {
-      if (!taskCompletionsByTaskId.has(row.task_id)) {
-        taskCompletionsByTaskId.set(row.task_id, []);
-      }
 
-      taskCompletionsByTaskId.get(row.task_id).push({
-        completed_on: row.completed_on,
-        completed_at: row.completed_at,
-      });
-    }
+      client.query(
+        `
+        SELECT *
+        FROM plan_notes
+        WHERE plan_id = $1
+        ORDER BY created_at ASC
+        `,
+        [planId]
+      ),
 
-    const subTaskCompletionsBySubTaskId = new Map();
-    for (const row of subTaskCompletionsResult.rows) {
-      if (!subTaskCompletionsBySubTaskId.has(row.sub_task_id)) {
-        subTaskCompletionsBySubTaskId.set(row.sub_task_id, []);
-      }
 
-      subTaskCompletionsBySubTaskId.get(row.sub_task_id).push({
-        completed_on: row.completed_on,
-        completed_at: row.completed_at,
-      });
-    }
+      client.query(
+        `
+        SELECT
+          t.*,
+          pt.id AS plan_task_id,
+          pt.created_at AS added_at
 
-    const attachmentsByTaskId = new Map();
-    for (const row of attachmentsResult.rows) {
-      const file = {
-        id: row.id,
-        plan_task_id: row.plan_task_id,
-        object_key: row.object_key,
-        file_name: row.file_name,
-        mime_type: row.mime_type,
-        file_size: row.file_size,
-        public_url: row.public_url,
-        created_at: row.created_at,
-      };
+        FROM plan_tasks pt
 
-      if (!attachmentsByTaskId.has(row.plan_task_id)) {
-        attachmentsByTaskId.set(row.plan_task_id, []);
-      }
+        JOIN tasks t
+          ON t.id = pt.task_id
 
-      attachmentsByTaskId.get(row.plan_task_id).push(file);
-    }
+        WHERE pt.plan_id = $1
 
-    const subTasksWithCompletions = subTasksResult.rows.map((subTask) => ({
-      ...subTask,
-      completedDates: subTaskCompletionsBySubTaskId.get(subTask.id) ?? [],
-    }));
+        ORDER BY pt.created_at ASC
+        `,
+        [planId]
+      ),
 
-    const tasksWithAttachments = tasksResult.rows.map((task) => ({
-      ...task,
-      completedDates: taskCompletionsByTaskId.get(task.id) ?? [],
-      attachments: attachmentsByTaskId.get(task.id) ?? [],
-    }));
+
+      client.query(
+        `
+        SELECT *
+        FROM categories
+        
+        where 
+        user_id = $1
+
+        ORDER BY created_at ASC
+        `,
+        [userId]
+      ),
+
+    ]);
+
+
+
+    const tasks = await hydrateTasks(
+      userId,
+      tasksResult.rows
+    );
+
+
 
     return res.json({
       ok: true,
+
       plan,
+
       notes: notesResult.rows,
-      tasks: tasksWithAttachments,
-      sub_tasks: subTasksWithCompletions,
+
+      tasks,
+
       categories: categoriesResult.rows,
     });
+
+
   } catch (error) {
-    console.error("getPlanById error:", error);
-    return res.status(500).json({ ok: false, error: "Failed to fetch plan" });
+
+    console.error(
+      "getPlanById error:",
+      error
+    );
+
+    return res.status(500).json({
+      ok: false,
+      error: "Failed to fetch plan",
+    });
+
   } finally {
+
     client.release();
+
   }
 }
 

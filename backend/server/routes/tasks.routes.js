@@ -18,10 +18,11 @@ const TasksRoutes = express.Router();
 TasksRoutes.post("/", requireAuth, createTask);
 TasksRoutes.get("/", requireAuth, getTasks);
 TasksRoutes.get("/:id", requireAuth, getTaskById);
+TasksRoutes.patch("/:id", requireAuth, updateTask);
+TasksRoutes.delete("/:id", requireAuth, deleteTask);
+
 TasksRoutes.post("/:id/status-history", requireAuth, createTaskStatusHistoryEntry);
 TasksRoutes.get("/:id/status-history", requireAuth, getTaskStatusHistory);
 TasksRoutes.get("/:id/latest-status", requireAuth, getTaskLatestStatus);
-TasksRoutes.patch("/", requireAuth, updateTask);
-TasksRoutes.delete("/", requireAuth, deleteTask);
 
 export default TasksRoutes;

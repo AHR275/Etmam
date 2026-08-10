@@ -128,15 +128,11 @@ function weekdayLabelFromDbValue(dbDay) {
 }
 
 export function TaskCard({ task, selectedDate, onDelete, openEditTaskDialog }) {
-  const {
-    
-    toggleComplete,
-    categories,
-  } = useContext(TaskListContext);
+
 
   const [open, setOpen] = useState(false);
 
-  const category = categories.find((c) => c.id === task.category_id);
+  const category = task.category; 
   const isRtl = localStorage.getItem("lang") === "ar";
 
   const normalizedSelectedDate =
@@ -268,7 +264,7 @@ export function TaskCard({ task, selectedDate, onDelete, openEditTaskDialog }) {
       <div className="flex items-start gap-2 md:gap-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-start gap-3 mb-2">
-            <button
+            {/* <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
@@ -282,7 +278,7 @@ export function TaskCard({ task, selectedDate, onDelete, openEditTaskDialog }) {
               ) : (
                 <Circle className="w-6 h-6" />
               )}
-            </button>
+            </button> */}
 
             <button
               className="flex-1 min-w-0"

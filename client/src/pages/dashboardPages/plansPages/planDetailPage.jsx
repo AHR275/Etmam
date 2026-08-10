@@ -63,7 +63,7 @@ export default function PlanDetailsPage() {
   const closeTaskDialog = ctx?.categories?.tasks?.handles?.closeDialog;
   const tasksContextValue = ctx?.tasksContextValue;
   const taskListCtx = useMemo(
-    () => createTaskListContextValue(tasksContextValue),
+    () => createTaskListContextValue(ctx),
     [tasksContextValue]
   );
   const applyPlanMutemItems = useCallback(
@@ -223,7 +223,7 @@ export default function PlanDetailsPage() {
                 addLabel={t("newItem", "New item")}
                 deleteLabel={t("delete", "Delete")}
                 onDeleteGroup={async (group) => {
-                  await deleteCategory(group.id);
+                  await deleteCategory(group);
                 }}
                 onEditGroup={(group) => {
                   openEditCategoryDialog(group);

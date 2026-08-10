@@ -1,18 +1,18 @@
 import pool from "../../shared/databases/db.js";
+import { createTaskTeamRelation, createTaskPlanRelation , 
+  hydrateSingleTask, hydrateTasks, 
 
-import {
-  DEFAULT_TASK_STATUS,
+    DEFAULT_TASK_STATUS,
   getCompletedDatesFromStatusHistory,
   getLatestTaskStatusRecord,
   isValidTaskStatus,
   normalizeTaskStatusHistory,
-} from "./taskStatus.service.js";
+  parsePositiveInteger, 
+  
 
-function parsePositiveInteger(value, fallback) {
-  const parsed = Number(value);
+} from "../helpers/tasks.helper.js";
 
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
-}
+
 
 function createServiceError(message, statusCode = 500, code = null) {
   const error = new Error(message);
@@ -21,264 +21,6 @@ function createServiceError(message, statusCode = 500, code = null) {
   return error;
 }
 
-export function mapTaskRow(row) {
-  return {
-    id: row.id,
-    user_id: row.user_id,
-    category_id: row.category_id,
-    title: row.title,
-    description: row.description,
-    difficulty: row.difficulty,
-    importance: row.importance,
-    type: row.type,
-    due_at: row.due_at,
-    time_of_day: row.time_of_day,
-    recurrence_frequency: row.recurrence_frequency,
-    recurrence_interval: row.recurrence_interval,
-    recurrence_by_weekday: row.recurrence_by_weekday,
-    recurrence_by_monthday: row.recurrence_by_monthday,
-    recurrence_start_date: row.recurrence_start_date,
-    recurrence_end_date: row.recurrence_end_date,
-    recurrence_anchor_date: row.recurrence_anchor_date,
-    reminder_enabled: row.reminder_enabled,
-    reminder_before_minutes: row.reminder_before_minutes,
-    created_at: row.created_at,
-    updated_at: row.updated_at,
-  };
-}
-
-export async function getTaskStatusHistoryMap(taskIds = []) {
-  if (!Array.isArray(taskIds) || taskIds.length === 0) {
-    return new Map();
-  }
-
-  const result = await pool.query(
-    `
-    SELECT
-      tsh.task_id,
-      tsh.status,
-      tsh.date::text AS status_date,
-      tsh.compensation_date::text AS "compensationDate"
-    FROM task_status_history tsh
-    WHERE tsh.task_id = ANY($1::uuid[])
-    ORDER BY tsh.date DESC
-    `,
-    [taskIds]
-  );
-
-  const statusHistoryMap = new Map();
-
-  for (const row of result.rows) {
-    if (!statusHistoryMap.has(row.task_id)) {
-      statusHistoryMap.set(row.task_id, []);
-    }
-
-    statusHistoryMap.get(row.task_id).push({
-      status: row.status,
-      status_date: row.status_date,
-      compensationDate: row.compensationDate,
-    });
-  }
-
-  return statusHistoryMap;
-}
-
-export async function getTaskSubTasks(userId, taskIds = []) {
-  if (!userId || !Array.isArray(taskIds) || taskIds.length === 0) {
-    return new Map();
-  }
-
-  const [subTasksResult, subTaskCompletionsResult] = await Promise.all([
-    pool.query(
-      `
-      SELECT
-        st.id,
-        st.title,
-        st.description,
-        st.task_id,
-        st.created_at
-      FROM sub_tasks st
-      JOIN tasks t ON t.id = st.task_id
-      WHERE t.user_id = $1
-        AND st.task_id = ANY($2::uuid[])
-      ORDER BY st.created_at ASC
-      `,
-      [userId, taskIds]
-    ),
-
-    pool.query(
-      `
-      SELECT
-        stc.sub_task_id,
-        stc.completed_on::text AS completed_on,
-        stc.completed_at
-      FROM sub_task_completions stc
-      JOIN sub_tasks st ON st.id = stc.sub_task_id
-      JOIN tasks t ON t.id = st.task_id
-      WHERE t.user_id = $1
-        AND st.task_id = ANY($2::uuid[])
-      ORDER BY stc.completed_on ASC
-      `,
-      [userId, taskIds]
-    ),
-  ]);
-
-  const completionsBySubTaskId = new Map();
-
-  for (const row of subTaskCompletionsResult.rows) {
-    if (!completionsBySubTaskId.has(row.sub_task_id)) {
-      completionsBySubTaskId.set(row.sub_task_id, []);
-    }
-
-    completionsBySubTaskId.get(row.sub_task_id).push({
-      completed_on: row.completed_on,
-      completed_at: row.completed_at,
-    });
-  }
-
-  const subTasksByTaskId = new Map();
-
-  for (const row of subTasksResult.rows) {
-    if (!subTasksByTaskId.has(row.task_id)) {
-      subTasksByTaskId.set(row.task_id, []);
-    }
-
-    subTasksByTaskId.get(row.task_id).push({
-      id: row.id,
-      title: row.title,
-      description: row.description,
-      task_id: row.task_id,
-      completedDates: completionsBySubTaskId.get(row.id) ?? [],
-    });
-  }
-
-  return subTasksByTaskId;
-}
-
-export async function getTaskAttachments(userId, taskIds = []) {
-  if (!userId || !Array.isArray(taskIds) || taskIds.length === 0) {
-    return new Map();
-  }
-
-  const result = await pool.query(
-    `
-    SELECT
-      tf.id,
-      tf.task_id,
-      tf.object_key,
-      tf.file_name,
-      tf.mime_type,
-      tf.file_size,
-      tf.public_url,
-      tf.created_at
-    FROM tasks_files tf
-    JOIN tasks t ON t.id = tf.task_id
-    WHERE t.user_id = $1
-      AND tf.task_id = ANY($2::uuid[])
-    ORDER BY tf.created_at ASC
-    `,
-    [userId, taskIds]
-  );
-
-  const attachmentsByTaskId = new Map();
-
-  for (const row of result.rows) {
-    if (!attachmentsByTaskId.has(row.task_id)) {
-      attachmentsByTaskId.set(row.task_id, []);
-    }
-
-    attachmentsByTaskId.get(row.task_id).push({
-      id: row.id,
-      task_id: row.task_id,
-      object_key: row.object_key,
-      file_name: row.file_name,
-      mime_type: row.mime_type,
-      file_size: row.file_size,
-      public_url: row.public_url,
-      created_at: row.created_at,
-    });
-  }
-
-  return attachmentsByTaskId;
-}
-
-export async function hydrateTasks(userId, taskRows = []) {
-  if (!userId || !Array.isArray(taskRows) || taskRows.length === 0) {
-    return [];
-  }
-
-  const taskIds = taskRows.map((task) => task.id);
-
-  const [statusHistoryMap, subTasksByTaskId, attachmentsByTaskId] =
-    await Promise.all([
-      getTaskStatusHistoryMap(taskIds),
-      getTaskSubTasks(userId, taskIds),
-      getTaskAttachments(userId, taskIds),
-    ]);
-
-  return taskRows.map((task) => {
-    const statusHistory = normalizeTaskStatusHistory(
-      statusHistoryMap.get(task.id) ?? []
-    );
-
-    const latestStatus =
-      getLatestTaskStatusRecord(statusHistory) ?? {
-        status: DEFAULT_TASK_STATUS,
-        status_date: null,
-        compensationDate: null,
-      };
-
-    return {
-      ...mapTaskRow(task),
-      latestStatus,
-      statusHistory,
-      completedDates: getCompletedDatesFromStatusHistory(statusHistory),
-      subTasks: subTasksByTaskId.get(task.id) ?? [],
-      attachments: attachmentsByTaskId.get(task.id) ?? [],
-    };
-  });
-}
-
-export async function hydrateSingleTask(userId, taskId) {
-  if (!userId || !taskId) return null;
-
-  const result = await pool.query(
-    `
-    SELECT
-      id,
-      user_id,
-      category_id,
-      title,
-      description,
-      difficulty,
-      importance,
-      type,
-      due_at,
-      time_of_day,
-      recurrence_frequency,
-      recurrence_interval,
-      recurrence_by_weekday,
-      recurrence_by_monthday,
-      recurrence_start_date,
-      recurrence_end_date,
-      recurrence_anchor_date,
-      reminder_enabled,
-      reminder_before_minutes,
-      created_at,
-      updated_at
-    FROM tasks
-    WHERE id = $1
-      AND user_id = $2
-    LIMIT 1
-    `,
-    [taskId, userId]
-  );
-
-  if (!result.rows.length) return null;
-
-  const [task] = await hydrateTasks(userId, result.rows);
-  return task;
-}
 
 export async function createTaskForUser(userId, data) {
   if (!userId) {
@@ -303,6 +45,7 @@ export async function createTaskForUser(userId, data) {
     recurrence_anchor_date,
     reminder,
     initial_status,
+    scope
   } = data;
 
   if (!title || !String(title).trim()) {
@@ -310,6 +53,7 @@ export async function createTaskForUser(userId, data) {
   }
 
   if (initial_status && !isValidTaskStatus(initial_status)) {
+    console.log("inital not found : ",initial_status);
     throw createServiceError("Invalid initial task status", 400);
   }
 
@@ -338,11 +82,12 @@ export async function createTaskForUser(userId, data) {
         recurrence_end_date,
         recurrence_anchor_date,
         reminder_enabled,
-        reminder_before_minutes
+        reminder_before_minutes,
+        scope
       )
       VALUES (
         $1,$2,$3,$4,$5,$6,$7,$8,$9,
-        $10,$11,$12,$13,$14,$15,$16,$17,$18
+        $10,$11,$12,$13,$14,$15,$16,$17,$18,$19
       )
       RETURNING id
       `,
@@ -365,10 +110,31 @@ export async function createTaskForUser(userId, data) {
         recurrence_anchor_date ?? null,
         reminder?.enabled ?? false,
         reminder?.enabled ? Number(reminder.before_minutes) : null,
+        scope?.type || 'personal', 
       ]
     );
 
     const createdTaskId = result.rows[0].id;
+
+    if (scope?.type === "plan") {
+  await createTaskPlanRelation(
+    client,
+    createdTaskId,
+    scope.id
+  );
+}
+
+
+if (scope?.type === "team") {
+
+  await createTaskTeamRelation(
+    client,
+    createdTaskId,
+    scope.id,
+    userId, 
+    scope.assignTo
+  );
+}
 
     await client.query(
       `
@@ -398,6 +164,8 @@ export async function getTasksForUser({
   ownerFilter = "",
   page,
   perPage,
+  planId, 
+  teamId, 
 }) {
   if (!userId) {
     throw createServiceError("Unauthorized", 401);
@@ -421,6 +189,14 @@ export async function getTasksForUser({
 
   const params = [userId];
   const conditions = ["t.user_id = $1"];
+
+  if(teamId){
+    params.push(teamId);
+    conditions.push(`tm.id = $${params.length} `);
+
+    
+    conditions.push(`tt.assigned_to = $1`)
+  }
 
   if (cleanOwnerFilter) {
     params.push(cleanOwnerFilter);
@@ -475,36 +251,144 @@ export async function getTasksForUser({
   }
 
   const tasksResult = await pool.query(
-    `
-    SELECT
-      t.id,
-      t.user_id,
+  `
+  SELECT
+    t.id,
+    t.user_id,
+    t.title,
+    t.description,
+    t.difficulty,
+    t.importance,
+    t.type,
+    t.scope,
+    t.due_at,
+    t.time_of_day,
+    t.recurrence_frequency,
+    t.recurrence_interval,
+    t.recurrence_by_weekday,
+    t.recurrence_by_monthday,
+    t.recurrence_start_date,
+    t.recurrence_end_date,
+    t.recurrence_anchor_date,
+    t.reminder_enabled,
+    t.reminder_before_minutes,
+    t.created_at,
+    t.updated_at,
+    json_build_object(
+      'id',
       t.category_id,
-      t.title,
-      t.description,
-      t.difficulty,
-      t.importance,
-      t.type,
-      t.due_at,
-      t.time_of_day,
-      t.recurrence_frequency,
-      t.recurrence_interval,
-      t.recurrence_by_weekday,
-      t.recurrence_by_monthday,
-      t.recurrence_start_date,
-      t.recurrence_end_date,
-      t.recurrence_anchor_date,
-      t.reminder_enabled,
-      t.reminder_before_minutes,
-      t.created_at,
-      t.updated_at
-    FROM tasks t
-    WHERE ${whereClause}
-    ORDER BY t.time_of_day NULLS LAST, t.created_at ASC
-    ${paginationClause}
-    `,
-    rowsParams
-  );
+      'color', 
+      c.color
+
+    ) AS category , 
+
+
+   CASE
+
+WHEN t.scope = 'team' THEN
+
+json_build_object(
+
+    'type','team',
+
+    'id',tm.id,
+
+    'name',tm.name,
+
+
+    'assignment',
+    json_build_object(
+
+        'assignedTo',
+        json_build_object(
+            'id',
+            assigned_user.id,
+
+            'name',
+            assigned_user.name,
+
+            'avatar_url',
+            assigned_user.avatar_url
+        ),
+
+
+        'assignedBy',
+        json_build_object(
+            'id',
+            assigned_by_user.id,
+
+            'name',
+            assigned_by_user.name
+        ),
+
+
+        'status',
+        tt.status
+    )
+
+)
+
+
+
+WHEN t.scope = 'plan' THEN
+
+json_build_object(
+
+    'type','plan',
+
+    'id',p.id,
+
+    'name',p.title
+
+)
+
+
+
+ELSE
+
+json_build_object(
+
+    'type','personal'
+
+)
+
+END AS scope
+
+  FROM tasks t
+
+  LEFT JOIN categories c 
+    ON  t.category_id = c.id 
+
+  LEFT JOIN task_assignments tt
+    ON tt.task_id = t.id
+    AND t.scope = 'team'
+
+  LEFT JOIN teams tm
+    ON tm.id = tt.team_id
+
+  LEFT JOIN plan_tasks pt
+    ON pt.task_id = t.id
+    AND t.scope = 'plan'
+
+  LEFT JOIN plans p
+    ON p.id = pt.plan_id
+
+  LEFT JOIN users assigned_user
+    ON assigned_user.id = tt.assigned_to
+
+
+LEFT JOIN users assigned_by_user
+    ON assigned_by_user.id = tt.assigned_by 
+
+
+  WHERE ${whereClause}
+
+  ORDER BY t.time_of_day NULLS LAST, t.created_at ASC
+
+  ${paginationClause}
+  `,
+  rowsParams
+);
 
   const items = await hydrateTasks(userId, tasksResult.rows);
 

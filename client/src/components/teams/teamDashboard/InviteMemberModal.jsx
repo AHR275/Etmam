@@ -1,12 +1,17 @@
 import {
-    useState
+    useState,
+    useContext
 } from "react";
+
+
+import {
+    X
+} from "lucide-react";
 
 
 import {
     TeamContext
 } from "../../../contexts/TeamContext";
-import { useContext } from "react";
 
 
 
@@ -18,7 +23,8 @@ export default function InviteMemberModal({
 
 
     const {
-        inviteMember,team
+        inviteMember,
+        team
     } = useContext(TeamContext);
 
 
@@ -40,11 +46,10 @@ export default function InviteMemberModal({
 
 
 
+
     async function handleSubmit(e){
 
-
         e.preventDefault();
-
 
 
         try{
@@ -56,7 +61,10 @@ export default function InviteMemberModal({
 
 
 
-            await inviteMember(email,team.id);
+            await inviteMember(
+                email,
+                team.id
+            );
 
 
 
@@ -89,6 +97,7 @@ export default function InviteMemberModal({
 
 
 
+
     return (
 
         <div
@@ -96,40 +105,128 @@ export default function InviteMemberModal({
             className="
                 fixed
                 inset-0
-                bg-black/40
+                z-50
                 flex
                 items-center
                 justify-center
+                bg-black/40
+                backdrop-blur-sm
+                p-4
             "
 
         >
 
 
+
             <div
 
                 className="
-                    bg-white
-                    rounded-lg
+                    w-full
+                    max-w-md
+                    rounded-2xl
+                    bg-background
                     p-6
-                    w-96
+                    ring-2
+                    ring-gray-700
+                    shadow-xl
                 "
 
             >
 
 
-                <h2
+
+
+                {/* Header */}
+
+                <div
 
                     className="
-                        text-lg
-                        font-bold
-                        mb-4
+                        flex
+                        items-center
+                        justify-between
+                        mb-5
                     "
 
                 >
 
-                    Invite Member
+                    <div>
 
-                </h2>
+                        <h2
+
+                            className="
+                                text-xl
+                                font-black
+                                text-foreground
+                            "
+
+                        >
+
+                            Invite Member
+
+                        </h2>
+
+
+
+                        <p
+
+                            className="
+                                mt-1
+                                text-xs
+                                font-semibold
+                                uppercase
+                                tracking-[0.14em]
+                                text-muted-foreground
+                            "
+
+                        >
+
+                            Add someone to your team
+
+                        </p>
+
+
+                    </div>
+
+
+
+
+
+                    <button
+
+                        type="button"
+
+                        onClick={onClose}
+
+                        disabled={loading}
+
+                        className="
+                            inline-flex
+                            h-9
+                            w-9
+                            items-center
+                            justify-center
+                            rounded-xl
+                            transition
+                            hover:bg-muted
+                        "
+
+                    >
+
+                        <X
+                            className="
+                                h-5
+                                w-5
+                            "
+                        />
+
+                    </button>
+
+
+                </div>
+
+
+
+
 
 
 
@@ -137,22 +234,30 @@ export default function InviteMemberModal({
                 {
                     error && (
 
-                        <p
+                        <div
 
                             className="
-                                text-red-500
+                                mb-4
+                                rounded-xl
+                                bg-destructive/10
+                                px-3
+                                py-2
                                 text-sm
-                                mb-3
+                                font-medium
+                                text-destructive
                             "
 
                         >
 
                             {error}
 
-                        </p>
+                        </div>
 
                     )
                 }
+
+
+
 
 
 
@@ -161,36 +266,79 @@ export default function InviteMemberModal({
 
                     onSubmit={handleSubmit}
 
+                    className="
+                        space-y-5
+                    "
+
                 >
 
 
 
-                    <input
 
-                        type="email"
+                    <div>
 
-                        required
 
-                        value={email}
+                        <label
 
-                        onChange={
-                            e =>
-                            setEmail(
-                                e.target.value
-                            )
-                        }
+                            className="
+                                mb-2
+                                block
+                                text-sm
+                                font-bold
+                                text-foreground
+                            "
 
-                        placeholder="Enter email address"
+                        >
 
-                        className="
-                            w-full
-                            border
-                            rounded
-                            p-2
-                            mb-4
-                        "
+                            Email address
 
-                    />
+                        </label>
+
+
+
+                        <input
+
+
+                            type="email"
+
+                            required
+
+                            value={email}
+
+                            onChange={
+                                e =>
+                                setEmail(
+                                    e.target.value
+                                )
+                            }
+
+
+                            placeholder="member@example.com"
+
+
+                            className="
+                                h-11
+                                w-full
+                                rounded-xl
+                                bg-transparent
+                                px-4
+                                text-sm
+                                outline-none
+                                ring-2
+                                ring-gray-700
+                                transition
+                                focus:ring-[var(--primary0)]
+                            "
+
+
+                        />
+
+
+                    </div>
+
+
+
+
 
 
 
@@ -201,7 +349,7 @@ export default function InviteMemberModal({
                         className="
                             flex
                             justify-end
-                            gap-2
+                            gap-3
                         "
 
                     >
@@ -216,11 +364,17 @@ export default function InviteMemberModal({
 
                             disabled={loading}
 
+
                             className="
-                                px-3
-                                py-2
-                                border
-                                rounded
+                                h-10
+                                rounded-xl
+                                px-4
+                                text-sm
+                                font-bold
+                                ring-2
+                                ring-gray-700
+                                transition
+                                hover:bg-muted
                             "
 
                         >
@@ -233,18 +387,25 @@ export default function InviteMemberModal({
 
 
 
+
                         <button
 
                             type="submit"
 
                             disabled={loading}
 
+
                             className="
-                                px-3
-                                py-2
-                                bg-blue-500
-                                text-white
-                                rounded
+                                h-10
+                                rounded-xl
+                                bg-[var(--primary0)]
+                                px-5
+                                text-sm
+                                font-bold
+                                text-[var(--primary0-foreground)]
+                                transition
+                                hover:opacity-90
+                                disabled:opacity-50
                             "
 
                         >
@@ -267,11 +428,13 @@ export default function InviteMemberModal({
 
 
 
+
                 </form>
 
 
 
             </div>
+
 
 
         </div>

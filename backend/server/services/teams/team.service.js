@@ -1,5 +1,5 @@
-import ENV from "../../../shared/config";
-import pool from "../../shared/databases/db.js";
+import ENV from "../../../shared/config.js";
+import pool from "../../../shared/databases/db.js";
 import { getUserInvitations } from "./team_invitations.service.js";
 
 // =====================================
@@ -142,48 +142,42 @@ export async function getTeamsByUser(userId) {
 // =====================================
 
 export async function getTeamById(teamId) {
-    console.log("team id : " , teamId);
 
-  const team = await pool.query(
-    `
-    SELECT
-
-      id,
-      name,
-      description,
-      created_by,
-      created_at
+    console.log("team id:", teamId);
 
 
-    FROM teams
+    const result = await pool.query(
+        `
+        SELECT
+            id,
+            name,
+            description,
+            created_by,
+            created_at
+
+        FROM teams
+
+        WHERE id = $1
+
+        AND deleted_at IS NULL
+        `,
+        [
+            teamId
+        ]
+    );
 
 
-    WHERE id = $1
+    if(result.rows.length === 0){
 
-    AND deleted_at IS NULL
+        return null;
 
-    `,
-    [
-      teamId
-    ]
-  );
-
-
-  if(team.rows.length === 0){
-
-    return null;
-
-  }
+    }
 
 
 
-  return {
-    team
-  };
+    return result.rows[0];
 
 }
-
-
 
 // =====================================
 // UPDATE TEAM

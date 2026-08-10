@@ -10,7 +10,7 @@ import {
 
     leaveTeam
 
-} from "../services/teams/team_index.js";
+} from "../../services/teams/team_index.js";
 
 
 
@@ -162,7 +162,7 @@ export async function updateMemberRoleController(req,res){
 
 
 
-
+        console.log(teamId,userId)
         if(!role){
 
 

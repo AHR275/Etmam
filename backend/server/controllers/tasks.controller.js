@@ -23,8 +23,9 @@ function handleControllerError(res, error, fallbackMessage) {
 export async function createTask(req, res) {
   try {
     const userId = req.user?.userId;
+    console.log("trying crateing task : ", req.body.task)
 
-    const task = await createTaskForUser(userId, req.body);
+    const task = await createTaskForUser(userId, req.body.task);
 
     return res.status(201).json({
       task,
@@ -79,7 +80,7 @@ export async function getTaskById(req, res) {
 export async function updateTask(req, res) {
   try {
     const userId = req.user?.userId;
-    const { id } = req.query;
+    const { id } = req.params;
 
     const task = await updateTaskForUser({
       userId,
@@ -104,7 +105,7 @@ export async function updateTask(req, res) {
 export async function deleteTask(req, res) {
   try {
     const userId = req.user?.userId;
-    const { id } = req.query;
+    const { id } = req.params;
 
     const task = await deleteTaskForUser({
       userId,

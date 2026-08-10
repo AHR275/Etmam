@@ -74,6 +74,7 @@ function buildTaskMovePayload(task, sourceDateISO, targetDateISO, userTimeZone) 
     difficulty: task.difficulty,
     importance: task.importance,
     type: task.type,
+    scope: task?.scope?.type,  
     due_at: task.due_at,
     time_of_day: task.time_of_day,
     recurrence_frequency: task.recurrence_frequency,

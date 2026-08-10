@@ -1,7 +1,7 @@
 import pool from "../../../shared/databases/db.js";
 import ENV from "../../../shared/config.js";
-import sendEmail from "../../shared/resend.js"; 
-import { createInvitation , getInvitationByToken} from "../helpers/teams.helper.js";
+import sendEmail from "../../../shared/resend.js"; 
+import { createInvitation , getInvitationByToken} from "../../helpers/teams.helper.js";
 import { addTeamMember } from "./team_members.service.js";
 
 
@@ -258,7 +258,7 @@ export async function acceptInvitation({
 
 
 
-    return true;
+    return invitation.team;
 
 }
 
@@ -281,7 +281,7 @@ export async function getUserInvitations(userId){
             ti.expires_at,
 
             ti.created_at,
-
+            
 
             json_build_object(
 

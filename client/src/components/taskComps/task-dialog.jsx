@@ -558,7 +558,7 @@ const handleNext = () => {
                       required
                     >
                       <option value="">{t("dialogs.task.categoryPlaceholder")}</option>
-                      {categories.map((cat) => (
+                      {categories?.map((cat) => (
                         <option key={cat.id} value={cat.id}>
                           {cat.name}
                         </option>
