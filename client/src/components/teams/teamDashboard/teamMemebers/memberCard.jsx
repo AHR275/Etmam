@@ -34,14 +34,14 @@ export default function MemberCard({
         useState(false);
 
 
-
+    // console.log(user)
     const currentMember =
         team.members.find(
             m => m.id === user.id
         );
 
-
-
+    // console.log("members : " , team.members)
+    // console.log(currentMember);
     const canManage =
         [
             "leader",

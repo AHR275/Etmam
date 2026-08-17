@@ -390,7 +390,7 @@ LEFT JOIN users assigned_by_user
   rowsParams
 );
 
-  const items = await hydrateTasks(userId, tasksResult.rows);
+  const items = await hydrateTasks( tasksResult.rows);
 
   if (!shouldPaginate) {
     return items;

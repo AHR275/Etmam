@@ -14,7 +14,11 @@ export default function TaskPanel(){
     const {
         team,
         loadTeamTasks,
-        assignTask
+        assignTask, 
+        changeTaskAssignee,
+
+        setAssignDialog, 
+        assignDialog, 
 
     } = useContext(TeamContext);
     const ctx = useContext(TasksContext); 
@@ -35,6 +39,8 @@ export default function TaskPanel(){
     const [showTaskDialog,setShowTaskDialog] =
         useState(false);
 
+    
+
 
     /*
         Stores:
@@ -44,8 +50,6 @@ export default function TaskPanel(){
         }
 
     */
-    const [assignDialog,setAssignDialog] =
-        useState(null);
 
 
 
@@ -112,10 +116,10 @@ export default function TaskPanel(){
         setShowTaskDialog(false);
 
 
-        setAssignDialog({
-
-            task: taskPayload
-
+       setAssignDialog({
+            mode:"create",
+            task:taskPayload,
+            open:true
         });
 
     }
@@ -129,26 +133,43 @@ export default function TaskPanel(){
     async function handleAssign(memberId){
 
         const task = assignDialog?.task ; 
-        if(!task ){
+        const taskId = assignDialog?.taskId;
+        console.log("task and task id : " , task , taskId  )
+        if(!task && !taskId ){
             return;
         }
+        if(task){
 
-        task.scope={
-            type:'team', 
-            id:team.id, 
-            assignTo: memberId
+            task.scope={
+                type:'team', 
+                id:team.id, 
+                assignTo: memberId
+            }
         }
 
-        
+        console.log("should be changing ")
         try{
 
+            if(assignDialog.mode==="change"){
+                console.log("mode is chanign ")
+                await changeTaskAssignee({teamId: team.id, assignedTo:memberId, taskId: assignDialog.taskId});
 
-            await TaskHandles.add({
-                task
-            });
+            }else{
+
+                
+                await TaskHandles.add({
+                    task
+                });
+                // setAssignDialog({mode:'create',taskId:null,task:null,open:false})
+
+            }
 
 
-            setAssignDialog(null);
+            
+
+
+            setAssignDialog({mode:'create',taskId:null,task:null,open:false})
+            
 
 
 
@@ -364,7 +385,7 @@ export default function TaskPanel(){
             <AssignTaskDialog
 
                 isOpen={
-                    !!assignDialog
+                    assignDialog?.open
                 }
 
 
@@ -374,7 +395,13 @@ export default function TaskPanel(){
 
 
                 onClose={()=>
-                    setAssignDialog(null)
+                    setAssignDialog({ 
+                        taskId:null , 
+                        task:null, 
+                        open:false 
+                    }
+
+                    )
                 }
 
 

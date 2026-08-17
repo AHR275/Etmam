@@ -17,6 +17,7 @@ export default function TeamsLayout(){
 
         const [invitations,setInvitations] = useState([]);
         const [invitation,setInvitation] = useState([]);
+        const [assignDialog, setAssignDialog]= useState({mode:'create', taskId:null,task:null,  open:false })
         
     
         const [loading,setLoading] = useState(true);
@@ -27,7 +28,7 @@ export default function TeamsLayout(){
 
 
         const taskCtx = useContext(TasksContext);
-        const user = taskCtx?.app; 
+        const {user} = taskCtx?.app; 
         const taskHandles = taskCtx?.categories?.tasks?.handles; 
     
         const navigate = useNavigate();
@@ -984,6 +985,70 @@ async function updateAssignmentStatus(
     }
 
 }
+
+async function changeTaskAssignee({
+    teamId,
+    taskId,
+    assignedTo
+}){
+
+    console.log("assign to : " , assignedTo)
+    console.log("front end calling backend ")
+    const response =
+        await fetch(
+            `${SERVER_URL}/teams/team/${teamId}/tasks/${taskId}/assign`,
+            {
+                method:"PATCH",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                credentials:"include",
+
+                body:JSON.stringify({
+                    assignedTo
+                })
+            }
+        );
+
+
+    if(!response.ok){
+        throw new Error(
+            "Failed to change assignee"
+        );
+    }
+
+
+    const data =
+        await response.json();
+
+
+    setTeam(prev=>({
+
+        ...prev,
+
+        tasks:
+        prev.tasks.map(task=>{
+
+            if(task.id !== taskId)
+                return task;
+
+
+            return {
+
+                ...task,
+
+                assignment:
+                data.assignment
+
+            };
+
+        })
+
+    }));
+
+}
     
 
 async function removeTaskAssignment(
@@ -1055,7 +1120,9 @@ async function removeTaskAssignment(
                     invitations,
                     loading,
                     error,
-                    user, 
+                    user,
+                    assignDialog,
+                    setAssignDialog,  
                
                     setLoading,
                     setError, 
@@ -1079,6 +1146,7 @@ async function removeTaskAssignment(
                     assignTask,
                     updateAssignmentStatus,
                     removeTaskAssignment, 
+                    changeTaskAssignee,
 
                     taskHandles, 
         
@@ -1089,7 +1157,31 @@ async function removeTaskAssignment(
                     team,
                     teams, 
                     loading,
-                    error
+                    error, 
+                    setAssignDialog, 
+                    setLoading,
+                    setError, 
+                    setTeam,
+                    loadTeam,
+                    loadTeams,
+                    createTeam,
+
+                    inviteMember,
+                    acceptInvitation,
+                    loadInvitation, 
+                    setInvitation, 
+
+                    // member management 
+                    removeMember, 
+                    updateMemberLabel, 
+                    updateMemberRole, 
+
+                    // task assignment 
+                    loadTeamTasks, 
+                    assignTask,
+                    updateAssignmentStatus,
+                    removeTaskAssignment, 
+                    changeTaskAssignee,
         
                 ]);
         

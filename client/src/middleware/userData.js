@@ -112,6 +112,8 @@ export async function getDashboardBootstrap({ from, to, force = false } = {}) {
 
     const data = await res.json();
 
+    console.log("dashboard data : ", data )
+
     const normalized = {
       ok: Boolean(data.ok),
       categories: Array.isArray(data.categories) ? data.categories : [],

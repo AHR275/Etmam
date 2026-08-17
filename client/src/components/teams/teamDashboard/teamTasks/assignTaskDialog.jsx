@@ -41,7 +41,7 @@ export default function AssignTaskDialog({
 
 
     function handleAssign(){
-
+        console.log("seelected mdmber : ", selectedMember )
 
         if(!selectedMember){
             return;
@@ -54,6 +54,8 @@ export default function AssignTaskDialog({
             onSubmit(
                 selectedMember.id
             );
+
+            console.log("submittied ")
 
         }
 

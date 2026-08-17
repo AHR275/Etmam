@@ -125,8 +125,8 @@ export async function getTaskStatusHistoryMap(taskIds = []) {
   return statusHistoryMap;
 }
 
-export async function getTaskSubTasks(userId, taskIds = []) {
-  if (!userId || !Array.isArray(taskIds) || taskIds.length === 0) {
+export async function getTaskSubTasks( taskIds = []) {
+  if ( !Array.isArray(taskIds) || taskIds.length === 0) {
     return new Map();
   }
 
@@ -141,11 +141,11 @@ export async function getTaskSubTasks(userId, taskIds = []) {
         st.created_at
       FROM sub_tasks st
       JOIN tasks t ON t.id = st.task_id
-      WHERE t.user_id = $1
-        AND st.task_id = ANY($2::uuid[])
+      
+        WHERE st.task_id = ANY($1::uuid[])
       ORDER BY st.created_at ASC
       `,
-      [userId, taskIds]
+      [ taskIds]
     ),
 
     pool.query(
@@ -157,11 +157,11 @@ export async function getTaskSubTasks(userId, taskIds = []) {
       FROM sub_task_completions stc
       JOIN sub_tasks st ON st.id = stc.sub_task_id
       JOIN tasks t ON t.id = st.task_id
-      WHERE t.user_id = $1
-        AND st.task_id = ANY($2::uuid[])
+      
+        WHERE st.task_id = ANY($1::uuid[])
       ORDER BY stc.completed_on ASC
       `,
-      [userId, taskIds]
+      [ taskIds]
     ),
   ]);
 
@@ -197,8 +197,8 @@ export async function getTaskSubTasks(userId, taskIds = []) {
   return subTasksByTaskId;
 }
 
-export async function getTaskAttachments(userId, taskIds = []) {
-  if (!userId || !Array.isArray(taskIds) || taskIds.length === 0) {
+export async function getTaskAttachments( taskIds = []) {
+  if ( !Array.isArray(taskIds) || taskIds.length === 0) {
     return new Map();
   }
 
@@ -215,11 +215,11 @@ export async function getTaskAttachments(userId, taskIds = []) {
       tf.created_at
     FROM tasks_files tf
     JOIN tasks t ON t.id = tf.task_id
-    WHERE t.user_id = $1
-      AND tf.task_id = ANY($2::uuid[])
+    
+      WHERE tf.task_id = ANY($1::uuid[])
     ORDER BY tf.created_at ASC
     `,
-    [userId, taskIds]
+    [ taskIds]
   );
 
   const attachmentsByTaskId = new Map();
@@ -244,8 +244,8 @@ export async function getTaskAttachments(userId, taskIds = []) {
   return attachmentsByTaskId;
 }
 
-export async function hydrateTasks(userId, taskRows = []) {
-  if (!userId || !Array.isArray(taskRows) || taskRows.length === 0) {
+export async function hydrateTasks( taskRows = []) {
+  if ( !Array.isArray(taskRows) || taskRows.length === 0) {
     return [];
   }
 
@@ -254,8 +254,8 @@ export async function hydrateTasks(userId, taskRows = []) {
   const [statusHistoryMap, subTasksByTaskId, attachmentsByTaskId] =
     await Promise.all([
       getTaskStatusHistoryMap(taskIds),
-      getTaskSubTasks(userId, taskIds),
-      getTaskAttachments(userId, taskIds),
+      getTaskSubTasks( taskIds),
+      getTaskAttachments( taskIds),
     ]);
 
   return taskRows.map((task) => {

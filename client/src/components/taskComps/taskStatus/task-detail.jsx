@@ -1,6 +1,6 @@
 import { Bell, Calendar, Clock3, FileText , Edit2 , Trash2 } from "lucide-react";
 import { TaskStatusBadge } from "./task-status-badge";
-import { StatusHistoryTable } from "./status-history-table";
+import { StatusHistoryPanel } from "./status-history-panel";
 import TaskDetailsPanels from "../taskDetailsPanels";
 import { TasksContext } from "../../../contexts/dashboardContexts";
 import { useContext } from "react";
@@ -177,12 +177,12 @@ export function TaskDetail({
 
       <TaskDetailsPanels task={task} normalizedSelectedDate={normalizedSelectedDate} />
 
-      <div>
+      {/* <div>
         <h3 className="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-muted-foreground">
           Status history
         </h3>
-        <StatusHistoryTable history={task.statusHistory || []} loading={loading} />
-      </div>
+        <StatusHistoryPanel history={task.statusHistory || []} loading={loading} />
+      </div> */}
     </div>
   );
 }

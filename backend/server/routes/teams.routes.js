@@ -26,6 +26,7 @@ import {
   assignTaskController, 
   updateAssignmentStatusController, 
   removeTaskAssignmentController,
+  changeTaskAssignee, 
   
 } from "../controllers/teams/team_index.js";
 // import { getTeamTasks } from "../controllers/teamTasks.controller.js";
@@ -184,6 +185,13 @@ TeamsRoutes.post(
     requireAuth,
     requireTeamRole(['leader','co-leader']),
     assignTaskController
+);
+
+TeamsRoutes.patch(
+    "/team/:teamId/tasks/:taskId/assign",
+    requireAuth,
+    requireTeamRole(['leader','co-leader']),
+    changeTaskAssignee
 );
 
 

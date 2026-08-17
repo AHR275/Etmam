@@ -1,8 +1,11 @@
+import sendEmail from "../../../shared/resend.js";
 import { getTasksByTeam ,
      assignTask,
     removeTaskAssignment,
-    updateAssignmentStatus
+    updateAssignmentStatus, 
+    changeTaskAssigneeService
 } from "../../services/teams/team_index.js";
+import { getProfile } from "../users.controller.js";
 
 export async function getTeamTasks(req,res){
 
@@ -14,10 +17,14 @@ export async function getTeamTasks(req,res){
             teamId
         } = req.params;
 
+        const {
+            userId
+        }= req.user
+
 
 
         const tasks =
-            await getTasksByTeam(teamId);
+            await getTasksByTeam(teamId,userId);
 
 
 
@@ -358,3 +365,111 @@ export async function updateAssignmentStatusController(
 
 }
 
+
+
+export async function changeTaskAssignee(req, res) {
+    console.log("changing asignee");
+    try {
+
+        const userId = req.user?.userId;
+
+        const {
+            teamId,
+            taskId
+        } = req.params;
+
+
+        const {
+            assignedTo
+        } = req.body;
+
+        console.log("body : " , req.body)
+
+
+        console.log( "checking valid data : " , teamId, taskId,userId , assignedTo)
+        if(!userId){
+
+            return res.status(401).json({
+                ok:false,
+                error:"Unauthorized"
+            });
+
+        }
+
+
+
+        if(!teamId || !taskId){
+
+            return res.status(400).json({
+                ok:false,
+                error:"Missing taskId or teamId"
+            });
+
+        }
+
+
+
+        if(!assignedTo){
+
+            return res.status(400).json({
+                ok:false,
+                error:"assignedTo is required"
+            });
+
+        }
+
+
+
+
+        const assignment =
+            await changeTaskAssigneeService({
+
+                taskId,
+
+                teamId,
+
+                assignedTo,
+
+                assignedBy:userId
+
+            });
+
+        
+        const userData = await getProfile()
+
+
+
+        return res.json({
+
+            ok:true,
+
+            assignment
+
+        });
+
+
+
+    }catch(error){
+
+
+        console.error(
+            "CHANGE TASK ASSIGNEE ERROR:",
+            error
+        );
+
+
+        return res.status(
+            error.status || 500
+        ).json({
+
+            ok:false,
+
+            error:
+                error.message ||
+                "Failed to change task assignee"
+
+        });
+
+    }
+
+}

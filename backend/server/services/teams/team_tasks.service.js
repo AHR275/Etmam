@@ -1,5 +1,8 @@
 import pool from "../../../shared/databases/db.js";
-export async function getTasksByTeam(teamId){
+import { hydrateTasks } from "../../helpers/tasks.helper.js";
+export async function getTasksByTeam(teamId, userId){
+
+    console.log("userDI : " , userId)
 
 
     const result = await pool.query(
@@ -115,8 +118,10 @@ export async function getTasksByTeam(teamId){
 
     );
 
+    const items = await hydrateTasks( result.rows);
 
-    return result.rows;
+    console.log("items : " , items );
+    return items;
 
 }
 
@@ -224,6 +229,54 @@ export async function updateAssignmentStatus({
             assignmentId
         ]
     );
+
+
+    return result.rows[0];
+
+}
+
+export async function changeTaskAssigneeService(
+    
+    {
+        taskId,
+        teamId,
+        assignedTo,
+        assignedBy
+    }
+){
+
+    const result = await pool.query(
+        `
+        UPDATE task_assignments
+        SET
+            assigned_to = $1,
+            assigned_by = $2,
+            status = 'pending'
+            
+
+        WHERE task_id = $3
+        AND team_id = $4
+        AND is_active = true
+
+        RETURNING *
+        `,
+        [
+            assignedTo,
+            assignedBy,
+            taskId,
+            teamId
+        ]
+    );
+
+
+    if(!result.rows.length){
+
+        throw createServiceError(
+            "Task assignment not found",
+            404
+        );
+
+    }
 
 
     return result.rows[0];

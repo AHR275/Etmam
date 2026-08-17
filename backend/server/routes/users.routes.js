@@ -4,17 +4,21 @@ import { validateSignup } from "../middleware/validateSignup.js";
 import { validateSignin } from "../middleware/validateSignin.js";
 import { requireAuth } from "../middleware/checkAuth.js";
 import {
-  signUp,
-  signIn,
-  signInWithFirebase,
+
   getProfile,
   updateProfile,
   updatePassword,
-  logout,
   deleteUser,
   updateUserData,
   updateSettings,
 } from "../controllers/users.controller.js";
+
+import {
+    signUp,
+  signIn,
+  signInWithFirebase,
+  logout,
+} from "../controllers/auth.controller.js"
 import { uploadAvatar } from "../controllers/uploads.controller.js";
 import { limiters } from "../middleware/rateLimits.js";
 

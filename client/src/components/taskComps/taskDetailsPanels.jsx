@@ -1,21 +1,83 @@
 import { useState, useContext } from "react";
-import { ListTodo, Paperclip, Users } from "lucide-react";
+import { ListTodo, Paperclip, Users, FileClock } from "lucide-react";
+
 import { TaskListContext } from "../../contexts/dashboardContexts";
+import { StatusHistoryPanel } from "./taskStatus/status-history-panel";
 import TaskAttachments from "./taskAttachments";
 import TaskAssignments from "./taskAssignments";
 import SubTasks from "./subTasks";
+
+
+function TabButton({
+  active,
+  onClick,
+  icon: Icon
+}) {
+
+  return (
+
+    <button
+      type="button"
+      onClick={onClick}
+
+      className={`
+        flex-1
+        min-w-0
+        flex
+        items-center
+        justify-center
+
+        rounded-2
+
+        px-2
+        sm:px-3
+        py-2
+
+        text-sm
+        font-medium
+
+        transition-colors
+
+        ${
+          active
+          ?
+          "bg-[var(--primary0)] text-[var(--primary0-foreground)]"
+          :
+          "text-muted-foreground hover:text-foreground"
+        }
+      `}
+    >
+
+      <Icon
+        className="
+          h-4
+          w-4
+        "
+      />
+
+    </button>
+
+  );
+
+}
+
+
+
+
 
 export default function TaskDetailsPanels({
   task,
   normalizedSelectedDate,
 }) {
-  console.log("scope : " , task)
+
+
   const hasAssignment =
     task?.scope?.type === "team";
 
 
-  const [mobileTab, setMobileTab] =
+  const [mobileTab,setMobileTab] =
     useState("subtasks");
+
 
 
   const taskListContext =
@@ -31,68 +93,89 @@ export default function TaskDetailsPanels({
 
 
 
+  const tabs = [
+
+    {
+      id:"subtasks",
+      icon:ListTodo
+    },
+
+
+    {
+      id:"attachments",
+      icon:Paperclip
+    },
+
+
+    {
+      id:"status",
+      icon:FileClock
+    }
+
+  ];
+
+
+
+  if(hasAssignment){
+
+    tabs.push({
+      id:"assignments",
+      icon:Users
+    });
+
+  }
+
+
+
+
+
   return (
-    <div className="flex flex-col md:gap-3">
 
-
-      <div className="
-        mb-3
-        w-fit
-        mx-auto
+    <div
+      className="
         flex
-        rounded-2
-        bg-secondary
-        p-1
-      ">
+        flex-col
+        md:gap-3
+      "
+    >
 
 
-        <button
-          type="button"
-          onClick={() => setMobileTab("subtasks")}
-          className={`rounded-2 px-6 py-2 text-sm font-medium transition-colors ${
-            mobileTab === "subtasks"
-              ? "bg-[var(--primary0)] text-[var(--primary0-foreground)]"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <ListTodo className="h-4 w-4" />
-        </button>
+      <div
+        className="
+          mb-3
+          w-full
+          max-w-sm
+          mx-auto
 
+          flex
+          gap-1
 
-
-
-        <button
-          type="button"
-          onClick={() => setMobileTab("attachments")}
-          className={`rounded-2 px-6 py-2 text-sm font-medium transition-colors ${
-            mobileTab === "attachments"
-              ? "bg-[var(--primary0)] text-[var(--primary0-foreground)]"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <Paperclip className="h-4 w-4" />
-        </button>
-
-
-
-
+          rounded-2
+          bg-secondary
+          p-1
+        "
+      >
 
         {
-          hasAssignment && (
+          tabs.map(tab=>(
 
-            <button
-              type="button"
-              onClick={() => setMobileTab("assignments")}
-              className={`rounded-2 px-6 py-2 text-sm font-medium transition-colors ${
-                mobileTab === "assignments"
-                  ? "bg-[var(--primary0)] text-[var(--primary0-foreground)]"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Users className="h-4 w-4" />
-            </button>
+            <TabButton
 
-          )
+              key={tab.id}
+
+              active={
+                mobileTab === tab.id
+              }
+
+              onClick={()=>
+                setMobileTab(tab.id)
+              }
+
+              icon={tab.icon}
+
+            />
+
+          ))
         }
 
 
@@ -103,11 +186,12 @@ export default function TaskDetailsPanels({
 
 
       <div
-        className={`min-w-0 flex-1 ${
-          mobileTab === "subtasks"
-            ? "block"
-            : "hidden"
-        }`}
+        className={`
+          ${mobileTab==="subtasks"
+            ?"block"
+            :"hidden"
+          }
+        `}
       >
 
         <SubTasks
@@ -122,13 +206,13 @@ export default function TaskDetailsPanels({
 
 
 
-
       <div
-        className={`min-w-0 flex-1 ${
-          mobileTab === "attachments"
-            ? "block"
-            : "hidden"
-        }`}
+        className={`
+          ${mobileTab==="attachments"
+            ?"block"
+            :"hidden"
+          }
+        `}
       >
 
         <TaskAttachments
@@ -144,29 +228,49 @@ export default function TaskDetailsPanels({
 
 
 
+      <div
+        className={`
+          ${mobileTab==="status"
+            ?"block"
+            :"hidden"
+          }
+        `}
+      >
+
+        <StatusHistoryPanel
+          history={task?.statusHistory}
+        />
+
+      </div>
+
+
+
 
 
       {
-        hasAssignment && (
+        hasAssignment &&
 
-          <div
-            className={`min-w-0 flex-1 ${
-              mobileTab === "assignments"
-                ? "block"
-                : "hidden"
-            }`}
-          >
+        <div
+          className={`
+            ${mobileTab==="assignments"
+              ?"block"
+              :"hidden"
+            }
+          `}
+        >
 
-            <TaskAssignments
-              scope={task.scope}
-            />
+          <TaskAssignments
+            scope={task.scope}
+            taskId={task.id}
+          />
 
-          </div>
+        </div>
 
-        )
       }
 
 
     </div>
+
   );
+
 }
