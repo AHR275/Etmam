@@ -296,29 +296,19 @@ export default function TodayTasksPage() {
     if (task.statusHistory.some(history => history.status_date === dateStr 
       && history.status === 'moved_from'
     ) ) {
-      console.log("movedFrom : " , task.title ," : ", dateStr);
+      // console.log("movedFrom : " , task.title ," : ", dateStr);
       return false;
     }
     if (task.statusHistory.some(history => history.status_date === dateStr)) {
       if(dateStr==='2026-05-23'){
-        console.log(task.title);
+        // console.log(task.title);
       }
       return true;
     }
     if (task.type === "one_time") {
     const normalizedDueDate = normalizeCalendarDate(task.due_at, userTimeZone);
     const isDue = normalizedDueDate === dateStr;
-    
-    // Debug logging
-    console.log("One-time task check:", {
-      taskTitle: task.title,
-      taskDueAt: task.due_at,
-      normalizedDueDate,
-      dateStr,
-      isDue,
-      userTimeZone
-    });
-    
+
     return isDue;
   }
     if (task.type !== "recurring") return false;
@@ -363,7 +353,7 @@ export default function TodayTasksPage() {
     () =>
       weekDays.reduce((acc, dateStr) => {
         const items = tasks
-          .filter((task) => task.user_id === user?.id)
+          .filter((task) => task.user_id === user?.id || task?.scope?.assignment?.assignedTo?.id === user?.id)
           .filter((task) => isTaskDueOnDate(task, dateStr))
           .sort((a, b) => taskTimeSortValue(a) - taskTimeSortValue(b));
 

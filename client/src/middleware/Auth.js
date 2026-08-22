@@ -34,6 +34,7 @@ export default async function IsAuth({ force = false } = {}) {
 
         // Cache the profile data for 60 seconds
         setCache(AUTH_CACHE_KEY, result, 60_000);
+        // console.log("user data : ", user )
 
         return result;
       })

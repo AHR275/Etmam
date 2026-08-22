@@ -14,7 +14,7 @@ import { createTaskTeamRelation, createTaskPlanRelation ,
 
 
 
-function createServiceError(message, statusCode = 500, code = null) {
+export function createServiceError(message, statusCode = 500, code = null) {
   const error = new Error(message);
   error.statusCode = statusCode;
   error.code = code;
@@ -127,13 +127,15 @@ export async function createTaskForUser(userId, data) {
 
 if (scope?.type === "team") {
 
-  await createTaskTeamRelation(
-    client,
-    createdTaskId,
-    scope.id,
-    userId, 
-    scope.assignTo
-  );
+  // await createTaskTeamRelation(
+  //   client,
+  //   createdTaskId,
+  //   scope.id,
+  //   userId, 
+  //   scope.assignTo
+  // );
+  await assignTask({taskId:createdTaskId,teamId:scope.id,assignedBy:userId,assignedTo:scope.assignTo});
+
 }
 
     await client.query(
@@ -188,7 +190,14 @@ export async function getTasksForUser({
   }
 
   const params = [userId];
-  const conditions = ["t.user_id = $1"];
+  const conditions = [
+    `
+    (
+        t.user_id = $1
+        OR tt.assigned_to = $1
+    )
+    `
+    ];
 
   if(teamId){
     params.push(teamId);
@@ -230,7 +239,13 @@ export async function getTasksForUser({
       `
       SELECT COUNT(*)::int AS total
       FROM tasks t
-      WHERE ${whereClause}
+      LEFT JOIN task_assignments tt
+    ON tt.task_id = t.id
+    AND t.scope = 'team'
+LEFT JOIN teams tm
+    ON tm.id = tt.team_id
+WHERE ${whereClause}
+
       `,
       params
     );
@@ -278,7 +293,10 @@ export async function getTasksForUser({
       'id',
       t.category_id,
       'color', 
-      c.color
+      c.color, 
+      'name', 
+      c.name
+
 
     ) AS category , 
 
@@ -408,15 +426,25 @@ LEFT JOIN users assigned_by_user
 }
 
 export async function getTaskByIdForUser({ userId, taskId }) {
-  if (!userId) {
-    throw createServiceError("Unauthorized", 401);
-  }
+  
 
   if (!taskId) {
     throw createServiceError("Task id is required", 400);
   }
 
   return await hydrateSingleTask(userId, taskId);
+}
+
+export async function getTaskById({taskId}) {
+    const result = await pool.query(
+      `
+      SELECT * FROM tasks 
+      WHERE id = $1 ; 
+      `
+      ,[taskId]
+    );
+
+    return result.rows[0];
 }
 
 export async function updateTaskForUser({ userId, taskId, data }) {
@@ -473,7 +501,7 @@ export async function updateTaskForUser({ userId, taskId, data }) {
       recurrence_end_date = $17,
       updated_at = NOW()
     WHERE id = $18
-      AND user_id = $19
+      
     RETURNING id
     `,
     [
@@ -495,7 +523,7 @@ export async function updateTaskForUser({ userId, taskId, data }) {
       category_id ?? null,
       recurrence_end_date ?? null,
       taskId,
-      userId,
+      
     ]
   );
 

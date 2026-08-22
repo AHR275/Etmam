@@ -1,5 +1,6 @@
 import pool from "../../shared/databases/db.js";
 import ENV from "../../shared/config.js";
+import jwt from "jsonwebtoken"
 import { verifyFirebaseToken, getOrCreateFirebaseUser ,linkFirebaseProvider,
         signupUser, signinUser
  } from "../services/auth.service.js";

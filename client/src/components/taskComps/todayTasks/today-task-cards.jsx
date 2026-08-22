@@ -134,8 +134,7 @@ function StatusDropdownInline({
 }
 function SharedTodayTaskCard({
   task,
-  categoryColor,
-  categoryName,
+
   status,
   selected = false,
   dragging = false,
@@ -149,7 +148,8 @@ function SharedTodayTaskCard({
   compeletionTaskSlot= null , 
 }) {
 
-  
+  const categoryColor = task?.category?.color; 
+  const categoryName = task?.category?.name ;  
   const pillBackground = categoryColor
     ? hexToRgba(categoryColor, 0.1)
     : undefined;

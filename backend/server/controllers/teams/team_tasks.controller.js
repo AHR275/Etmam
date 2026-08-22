@@ -435,7 +435,7 @@ export async function changeTaskAssignee(req, res) {
             });
 
         
-        const userData = await getProfile()
+        
 
 
 

@@ -1,5 +1,11 @@
 import pool from "../../../shared/databases/db.js";
+import sendEmail from "../../../shared/resend.js";
+import { taskAssignedEmailTemplate } from "../../../templates/assignTask.temp.js";
 import { hydrateTasks } from "../../helpers/tasks.helper.js";
+import { getTaskById, getTaskByIdForUser } from "../task.service.js";
+import { getUserProfile } from "../users.service.js";
+import { getTeamById } from "./team.service.js";
+import ENV from "../../../shared/config.js";
 export async function getTasksByTeam(teamId, userId){
 
     console.log("userDI : " , userId)
@@ -169,7 +175,28 @@ export async function assignTask({
         ]
     );
 
+    const  user  = (await getUserProfile(assignedTo));
+    const contacts = user.contacts; 
+    const eamilContact = contacts.find(c=> c.contact_type ==='email');
+    const email = eamilContact.contact_value; 
+    const task = await getTaskById({taskId});
+    const team = await getTeamById(teamId);
 
+    sendEmail({
+        to: email, 
+        subject: "A task Has been assigned to you" , 
+        html: taskAssignedEmailTemplate({
+            userName: user.username , 
+            taskTitle : task.title , 
+            taskDescription: task.description, 
+            assignedBy, 
+            teamName: team.name ,
+            dueDate : task?.due_at , 
+            taskUrl: ENV.VITE_API_URL
+
+        })
+
+    })
     return result.rows[0];
 
 }
@@ -231,6 +258,8 @@ export async function updateAssignmentStatus({
     );
 
 
+
+
     return result.rows[0];
 
 }
@@ -267,6 +296,32 @@ export async function changeTaskAssigneeService(
             teamId
         ]
     );
+
+    const  user  = (await getUserProfile(assignedTo));
+    console.log("user : ", user );
+    const contacts = user.contacts; 
+    console.log("contacts : ", contacts);
+    const eamilContact = contacts.find(c=> c.type ==='email');
+    const email = eamilContact.value; 
+    const task = await getTaskById({taskId});
+    const team = await getTeamById(teamId);
+
+    sendEmail({
+        to: email, 
+        subject: "A task Has been assigned to you" , 
+        html: taskAssignedEmailTemplate({
+            userName: user.username , 
+            taskTitle : task.title , 
+            taskDescription: task.description, 
+            assignedBy, 
+            teamName: team.name ,
+            dueDate : task?.due_at , 
+            taskUrl: ENV.VITE_API_URL
+
+        })
+
+    })
+
 
 
     if(!result.rows.length){

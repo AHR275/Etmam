@@ -424,3 +424,44 @@ export async function getInvitationByToken(token){
     return result.rows[0] || null;
 
 }
+
+
+export async function checkTeamMembership(
+    client,
+    teamId,
+    userId
+){
+
+    const result =
+    await client.query(
+    `
+    SELECT 1
+
+    FROM team_members
+
+    WHERE
+        team_id=$1
+        AND user_id=$2
+
+    LIMIT 1
+    `,
+    [
+        teamId,
+        userId
+    ]
+    );
+
+
+    if(result.rowCount===0){
+
+        const error =
+            new Error(
+                "You are not a member of this team"
+            );
+
+        error.status=403;
+
+        throw error;
+    }
+
+}

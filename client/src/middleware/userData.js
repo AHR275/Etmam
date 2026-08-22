@@ -112,7 +112,7 @@ export async function getDashboardBootstrap({ from, to, force = false } = {}) {
 
     const data = await res.json();
 
-    console.log("dashboard data : ", data )
+    console.log("dashboard data : ", data.tasks );
 
     const normalized = {
       ok: Boolean(data.ok),
@@ -192,6 +192,7 @@ export async function getTasks() {
     }
 
     const tasks = await res.json();
+
     return normalizeTasks(tasks);
   } catch (error) {
     console.error(error.message);

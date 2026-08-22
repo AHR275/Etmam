@@ -1,4 +1,5 @@
 import pool from "../../shared/databases/db.js";
+import { assignTask } from "../services/teams/team_tasks.service.js";
 
 
 export function parsePositiveInteger(value, fallback) {
@@ -64,26 +65,27 @@ export async function createTaskTeamRelation(client, taskId, teamId , assign_by 
     throw createServiceError("Task ID and Team ID are required", 400);
   }
 
-  await client.query(
-    `
-    INSERT INTO task_assignments (
-      task_id,
-      team_id, 
-      assigned_by , 
-      assigned_to 
-    )
-    VALUES ($1, $2, $3, $4)
-    ON CONFLICT (task_id, team_id)
-    DO NOTHING
-    `,
-    [
-      taskId,
-      teamId, 
-      assign_by, 
-      assign_to 
+  // await client.query(
+  //   `
+  //   INSERT INTO task_assignments (
+  //     task_id,
+  //     team_id, 
+  //     assigned_by , 
+  //     assigned_to 
+  //   )
+  //   VALUES ($1, $2, $3, $4)
+  //   ON CONFLICT (task_id, team_id)
+  //   DO NOTHING
+  //   `,
+  //   [
+  //     taskId,
+  //     teamId, 
+  //     assign_by, 
+  //     assign_to 
 
-    ]
-  );
+  //   ]
+  // );
+
 }
 
 

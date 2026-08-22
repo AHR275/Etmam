@@ -285,10 +285,10 @@ export async function signinUser(data){
 
 
 
-        await linkFirebaseProvider(
-            client,
-            user
-        );
+        // await linkFirebaseProvider(
+        //     client,
+        //     user
+        // );
 
 
 

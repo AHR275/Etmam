@@ -5,7 +5,7 @@ import {
   createTeamController,
   updateTeamController,
   deleteTeamController, 
-
+ 
   getTeams,
   getTeam,
   getTeamsBootstrapCrtl,
@@ -27,6 +27,12 @@ import {
   updateAssignmentStatusController, 
   removeTaskAssignmentController,
   changeTaskAssignee, 
+
+  createChannel,
+  getTeamChannels, 
+
+  createMessage, 
+  getMessages, 
   
 } from "../controllers/teams/team_index.js";
 // import { getTeamTasks } from "../controllers/teamTasks.controller.js";
@@ -34,7 +40,7 @@ import {
 
 import { requireAuth } from "../middleware/checkAuth.js";
 import { getInvitationByToken } from "../helpers/teams.helper.js";
-import { requireTeamRole } from "../middleware/permisson.middleware.js";
+import { requireTeamRole, requireMemeberPass } from "../middleware/permisson.middleware.js";
 
 
 
@@ -75,6 +81,7 @@ TeamsRoutes.get(
 TeamsRoutes.get(
   "/team/:id",
   requireAuth,
+  requireMemeberPass, 
   getTeamDashboardController
 );
 
@@ -85,6 +92,7 @@ TeamsRoutes.get(
 TeamsRoutes.patch(
   "/team/:id",
   requireAuth,
+  requireMemeberPass,
   updateTeamController
 );
 
@@ -95,6 +103,7 @@ TeamsRoutes.patch(
 TeamsRoutes.delete(
   "/team/:id",
   requireAuth,
+  requireMemeberPass,
   deleteTeamController
 );
 
@@ -107,6 +116,7 @@ TeamsRoutes.get(
 
     "/invitations",
     requireAuth,
+    requireMemeberPass,
     getUserInvitationsController
 
 );
@@ -114,13 +124,15 @@ TeamsRoutes.get(
 
     "/invitations/:token",
     requireAuth,
+    requireMemeberPass,
     getInvitationByTokenCrtl
 
 );
 
 TeamsRoutes.post(
   "/team/:teamId/invitations",
-  requireAuth, 
+  requireAuth,
+  requireMemeberPass, 
   inviteMember
 )
 
@@ -137,6 +149,7 @@ TeamsRoutes.post(
 TeamsRoutes.get(
     "/team/:teamId/members",
     requireAuth,
+    requireMemeberPass,
     getTeamMembersController
 );
 
@@ -144,6 +157,7 @@ TeamsRoutes.get(
 TeamsRoutes.delete(
     "/team/:teamId/members/:userId",
     requireAuth,
+    
     requireTeamRole(['leader','co-leader']),
     removeTeamMemberController
 );
@@ -168,6 +182,7 @@ TeamsRoutes.patch(
 TeamsRoutes.delete(
     "/team/:teamId/members/me",
     requireAuth,
+    requireMemeberPass,
     leaveTeamController
 );
 
@@ -176,6 +191,7 @@ TeamsRoutes.delete(
 TeamsRoutes.get(
     "/team/:teamId/tasks",
     requireAuth,
+    requireMemeberPass,
     getTeamTasks
 );
 
@@ -198,6 +214,7 @@ TeamsRoutes.patch(
 TeamsRoutes.patch(
     "/team/task-assignments/:assignmentId",
     requireAuth,
+    requireMemeberPass,
     updateAssignmentStatusController
 );
 
@@ -205,7 +222,42 @@ TeamsRoutes.patch(
 TeamsRoutes.delete(
     "/team/task-assignments/:assignmentId",
     requireAuth,
+    requireMemeberPass,
     removeTaskAssignmentController
+);
+
+
+
+TeamsRoutes.post(
+ "/teams/:teamId/channels",
+ requireAuth,
+ requireTeamRole(['co-leader','leader']), 
+ createChannel
+);
+
+
+TeamsRoutes.get(
+ "/teams/:teamId/channels",
+ requireAuth,
+ getTeamChannels
+);
+
+
+
+TeamsRoutes.post(
+ "/channels/:channelId/messages",
+ requireAuth,
+ requireMemeberPass,
+ createMessage
+);
+
+
+
+TeamsRoutes.get(
+ "/channels/:channelId/messages",
+ requireAuth,
+ requireMemeberPass,
+ getMessages
 );
 
 

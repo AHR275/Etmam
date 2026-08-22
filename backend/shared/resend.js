@@ -1,8 +1,11 @@
 import { Resend } from "resend";
 import ENV from "./config.js";
+import pool from "./databases/db.js";
 import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
+
+
 
 
 // if (!process.env.RESEND_API_KEY) {
@@ -21,8 +24,31 @@ import { fileURLToPath } from "url";
   
 // }
 
+async function validEmail(email) {
+
+  const result = await pool.query(`
+      select
+       is_verified as verified ,
+       is_enabled as enabled 
+      from contacts 
+      where contact_value=$1
+      AND  contact_type='email';  
+    `,
+    [email]
+  )
+  const data = result.rows[0];
+  if (!data) {
+      return false;
+  }
+
+  return data.verified && data.enabled;
+}
+
 export default async function sendEmail({from='Etmam <no-reply@etmam.app>', to ,subject , html}) {
 
+    if (!(await validEmail(to))) {
+        return;
+    }
     const resend = new Resend(ENV.RESEND_API_KEY);
     
     

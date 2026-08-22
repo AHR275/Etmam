@@ -146,6 +146,8 @@ export async function getUserProfile(userId){
         contacts
     };
 
+    // console.log("contacts : " , contacts);
+
 }
 
 

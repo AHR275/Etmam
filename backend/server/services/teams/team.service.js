@@ -143,7 +143,7 @@ export async function getTeamsByUser(userId) {
 
 export async function getTeamById(teamId) {
 
-    console.log("team id:", teamId);
+    // console.log("team id:", teamId);
 
 
     const result = await pool.query(

@@ -1,4 +1,7 @@
+import ENV from "../../shared/config.js";
 import pool from "../../shared/databases/db.js";
+import sendEmail from "../../shared/resend.js";
+import { taskStatusChangedEmailTemplate } from "../../templates/assignTask.temp.js";
 import {
   DEFAULT_TASK_STATUS,
   canTransitionTaskStatus,
@@ -7,13 +10,23 @@ import {
   isValidTaskStatus,
   normalizeTaskStatusHistory,
 } from "../helpers/tasks.helper.js";
+import { getTaskById, getTaskByIdForUser } from "../services/task.service.js";
+import { getTeamById } from "../services/teams/team.service.js";
+import { getUserProfile } from "../services/users.service.js";
 
 async function getOwnedTask(taskId, userId) {
   const result = await pool.query(
     `
-    SELECT id, user_id, title
-    FROM tasks
-    WHERE id = $1 AND user_id = $2
+    SELECT t.id, t.user_id, t.title
+    FROM tasks t 
+    LEFT JOIN task_assignments  ta
+    ON ta.task_id = t.id
+    WHERE t.id = $1 
+    AND
+     (t.user_id = $2
+        OR 
+      ta.assigned_to =$2)
+
     LIMIT 1
     `,
     [taskId, userId]
@@ -47,33 +60,37 @@ export async function createTaskStatusHistoryEntry(req, res) {
     const requestedDate = String(req.body?.date || "").trim();
     const compensationDate = req.body?.compensationDate||null;
 
-
+    // console.log("stage 1 ");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)) {
       return res.status(400).json({
         ok: false,
         message: "Invalid status date",
       });
     }
-
+    
+    // console.log("stage 2");
     if (!isValidTaskStatus(nextStatus)) {
       return res.status(400).json({
         ok: false,
         message: "Invalid task status",
       });
     }
-
-    const task = await getOwnedTask(taskId, userId);
-    if (!task) {
+    // console.log("stage 3 ");
+    
+    const simpTask = await getOwnedTask(taskId, userId);
+    if (!simpTask) {
       return res.status(404).json({
         ok: false,
         message: "Task not found",
       });
     }
-
+    // console.log("stage 4 ");
+    
     const currentRows = await getStatusHistoryRows(taskId);
     const currentStatusForRequestedDate =
-      getTaskStatusRecordForDate(currentRows, requestedDate)?.status ?? null;
-
+    getTaskStatusRecordForDate(currentRows, requestedDate)?.status ?? null;
+    
+    // console.log("stage 5 ");
     // if (!canTransitionTaskStatus(currentStatusForRequestedDate, nextStatus)) {
     //   return res.status(409).json({
     //     ok: false,
@@ -96,6 +113,28 @@ export async function createTaskStatusHistoryEntry(req, res) {
       `,
       [taskId, nextStatus, requestedDate ,compensationDate]
     );
+    const testTask= (await getTaskById({taskId}));
+    if(testTask?.scope?.type ==='team'){
+      const task = await getTaskByIdForUser({taskId});
+      const user = await getUserProfile(task?.scope?.assignment?.assignedTo);
+      const completer = await getUserProfile(userId)
+      const email = user?.contacts.find(c=> c.type==='email').value;
+      const team = getTeamById(task?.scope?.id)
+      sendEmail({to:email, subject:`A task has been ${nextStatus}`, 
+        html: taskStatusChangedEmailTemplate({
+          taskTitle:task?.title, 
+          taskUrl:ENV.VITE_API_URL, 
+          teamName: team?.name, 
+          completedBy: completer?.name ,
+          status: nextStatus, 
+        })
+  
+      })
+    }
+    const task = await getTaskByIdForUser({taskId});
+
+    // console.log("inserted or updated ");
+    
 
     const nextRows = await getStatusHistoryRows(taskId);
     const latestStatus =

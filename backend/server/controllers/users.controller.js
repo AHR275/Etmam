@@ -11,8 +11,6 @@ import { updateUserProfile, getUserProfile ,
     
 } from "../services/users.service.js";
 
-const isProd = ENV.NODE_ENV === "production";
-const isHttpsApi = ENV.VITE_API_URL?.startsWith("https://");
 
 
 

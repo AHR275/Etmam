@@ -4,6 +4,7 @@ import {
   getTaskByIdForUser,
   updateTaskForUser,
   deleteTaskForUser,
+  createServiceError,
 } from "../services/task.service.js";
 
 function handleControllerError(res, error, fallbackMessage) {
@@ -23,9 +24,10 @@ function handleControllerError(res, error, fallbackMessage) {
 export async function createTask(req, res) {
   try {
     const userId = req.user?.userId;
-    console.log("trying crateing task : ", req.body.task)
+    console.log("body of task ", req.body);
+    console.log("trying crateing task : ", req.body)
 
-    const task = await createTaskForUser(userId, req.body.task);
+    const task = await createTaskForUser(userId, req.body);
 
     return res.status(201).json({
       task,
@@ -57,6 +59,11 @@ export async function getTaskById(req, res) {
   try {
     const userId = req.user?.userId;
     const taskId = req.params.id;
+    if (!userId) {
+    throw createServiceError("Unauthorized", 401);
+    }
+
+    
 
     const task = await getTaskByIdForUser({
       userId,
